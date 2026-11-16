@@ -1,0 +1,38 @@
+using UnityEngine;
+
+namespace KnightTower.Enemies
+{
+    /// <summary>적 한 종류의 모든 수치. 새 일반 몹 = 이 에셋 1개 + 프리팹.</summary>
+    [CreateAssetMenu(menuName = "Knight and Tower/Enemy Data", fileName = "EnemyData")]
+    public class EnemyData : ScriptableObject
+    {
+        [Header("기본")]
+        public string id = "goblin";
+        public string displayName = "고블린";
+        public GameObject prefab;
+        public bool isBoss;
+
+        [Header("능력치 (거리 단위 = 타일 = 유닛)")]
+        public float maxHp = 60f;
+        public float attack = 10f;
+        [Tooltip("타일/초")] public float moveSpeed = 2f;
+        [Tooltip("몸 반경. 사거리·충돌 판정에 쓰인다")] public float bodyRadius = 0.35f;
+
+        [Header("공격")]
+        public AttackBehaviour attackBehaviour;
+        [Tooltip("몸 가장자리 기준 사거리(타일)")] public float attackRange = 1f;
+        [Tooltip("공격 간격(초)")] public float attackInterval = 1f;
+
+        [Header("어그로")]
+        [Tooltip("어그로 게이지 최대치. 일반 100, 보스 200")] public float aggroMax = 100f;
+        [Tooltip("받는 어그로 배율")] public float aggroMultiplier = 1f;
+
+        [Header("CC 면역")]
+        public bool immuneStun;
+        public bool immuneKnockback;
+
+        [Header("보상")]
+        public int exp = 10;
+        public int gold = 5;
+    }
+}

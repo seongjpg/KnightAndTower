@@ -1,0 +1,467 @@
+#if UNITY_EDITOR
+using System.IO;
+using KnightTower.Enemies;
+using KnightTower.Testing;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace KnightTower.EditorTools
+{
+    /// <summary>
+    /// 메뉴: Tools > Knight and Tower
+    ///  1. 적 데이터·프리팹·웨이브 생성 — 기획서 수치로 에셋 일괄 생성(이미 있으면 건너뜀)
+    ///  1-1. 기획서 수치로 덮어쓰기 — 수치와 프리팹을 기본값으로 다시 생성
+    ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사·스포너·웨이브 매니저
+    /// 플레이스홀더 스프라이트(원/사각, 64px = 1타일)도 함께 만든다.
+    /// </summary>
+    public static class KnightTowerSetup
+    {
+        const string Root = "Assets/KnightTower";
+        const string ArtDir = Root + "/Art/Placeholder";
+        const string DataDir = Root + "/Data/Enemies";
+        const string AttackDir = Root + "/Data/Attacks";
+        const string BossDir = Root + "/Data/Boss";
+        const string WaveDir = Root + "/Data/Waves";
+        const string PrefabDir = Root + "/Prefabs";
+
+        static Sprite circle, square;
+        static Material lineMat;
+
+        // ───────────────────────────── 메뉴 ─────────────────────────────
+
+        [MenuItem("Tools/Knight and Tower/1. 적 데이터·프리팹·웨이브 생성")]
+        static void GenerateKeep() => Generate(false);
+
+        [MenuItem("Tools/Knight and Tower/1-1. 기획서 수치로 덮어쓰기")]
+        static void GenerateOverwrite()
+        {
+            if (EditorUtility.DisplayDialog("덮어쓰기",
+                    "적 데이터·프리팹·웨이브를 기획서 기본값으로 다시 만듭니다.\n직접 바꾼 수치와 프리팹 수정이 사라집니다.",
+                    "덮어쓰기", "취소"))
+                Generate(true);
+        }
+
+        [MenuItem("Tools/Knight and Tower/2. 현재 씬에 테스트 환경 배치")]
+        static void SetupScene()
+        {
+            var waves = LoadWaves();
+            if (waves[0] == null)
+            {
+                if (!EditorUtility.DisplayDialog("에셋 없음", "먼저 1번 메뉴로 에셋을 생성할까요?", "생성", "취소")) return;
+                Generate(false);
+                waves = LoadWaves();
+            }
+            BuildTestScene(waves);
+        }
+
+        // ───────────────────────────── 에셋 생성 ─────────────────────────────
+
+        static void Generate(bool overwrite)
+        {
+            foreach (var d in new[] { ArtDir, DataDir, AttackDir, BossDir, WaveDir, PrefabDir }) EnsureFolder(d);
+            LoadArt();
+
+            // 공용 프리팹
+            var arrow = BuildOrLoad(PrefabDir + "/Arrow.prefab", overwrite, () =>
+            {
+                var go = new GameObject("Arrow");
+                AddSprite(go.transform, "Sprite", square, new Color(0.55f, 0.35f, 0.2f), new Vector3(0.45f, 0.08f, 1f), 5);
+                go.AddComponent<Projectile>();
+                return go;
+            });
+            var teleCircle = BuildOrLoad(PrefabDir + "/Telegraph_Circle.prefab", overwrite, () =>
+            {
+                var go = new GameObject("Telegraph_Circle");
+                AddSprite(go.transform, null, circle, new Color(1f, 0.15f, 0.1f, 0.35f), Vector3.one, -5, onRoot: go);
+                return go;
+            });
+            var teleRect = BuildOrLoad(PrefabDir + "/Telegraph_Rect.prefab", overwrite, () =>
+            {
+                var go = new GameObject("Telegraph_Rect");
+                AddSprite(go.transform, null, square, new Color(1f, 0.15f, 0.1f, 0.35f), Vector3.one, -5, onRoot: go);
+                return go;
+            });
+
+            // 공격
+            var melee = LoadOrCreate<MeleeAttack>(AttackDir + "/Melee.asset", overwrite, out bool newMelee);
+            if (newMelee) { melee.damageMultiplier = 1f; Dirty(melee); }
+            var ranged = LoadOrCreate<RangedAttack>(AttackDir + "/Ranged_Arrow.asset", overwrite, out bool newRanged);
+            if (newRanged)
+            {
+                ranged.damageMultiplier = 1f;
+                ranged.projectilePrefab = arrow.GetComponent<Projectile>();
+                ranged.projectileSpeed = 8f;
+                ranged.maxDistance = 8f;
+                Dirty(ranged);
+            }
+
+            // 적 데이터 (기획서 6.1 / 6.2 + 미결사항 결정 반영)
+            var goblin = Enemy("Goblin", "고블린", overwrite, d => Stats(d, 60, 10, 2, 0.35f, melee, 1f, 1f, 100, 1f, 10, 5));
+            var wolf = Enemy("Wolf", "늑대", overwrite, d => Stats(d, 35, 6, 4, 0.3f, melee, 1f, 1f, 100, 1f, 8, 4));
+            var archer = Enemy("SkeletonArcher", "스켈레톤 궁수", overwrite, d => Stats(d, 30, 6, 1, 0.3f, ranged, 6f, 1.5f, 100, 1f, 12, 6));
+            // 오크 방패병: 어그로 배율은 일단 1.0 (기획서 미결사항 결정)
+            var orc = Enemy("OrcShield", "오크 방패병", overwrite, d => Stats(d, 200, 18, 1.5f, 0.45f, melee, 1f, 1f, 100, 1f, 25, 12));
+            // 보스: 공격력·속도·기본공격은 추천값
+            var ogre = Enemy("IronOgre", "철갑 오우거", overwrite, d =>
+            {
+                Stats(d, 6000, 40, 1.2f, 0.8f, melee, 1.5f, 1.5f, 200, 1f, 300, 100);
+                d.isBoss = true;
+                d.immuneKnockback = true;
+            });
+
+            // 보스 패턴 (추천값)
+            var slam = LoadOrCreate<SlamPattern>(BossDir + "/Boss_Slam.asset", overwrite, out bool newSlam);
+            if (newSlam)
+            {
+                slam.displayName = "내려찍기"; slam.cooldown = 8f; slam.initialDelay = 3f;
+                slam.triggerDistance = 2.5f; slam.radius = 2f; slam.forwardOffset = 1.5f;
+                slam.telegraphTime = 1f; slam.damageMultiplier = 2f; slam.recoverTime = 0.6f;
+                Dirty(slam);
+            }
+            var charge = LoadOrCreate<ChargePattern>(BossDir + "/Boss_Charge.asset", overwrite, out bool newCharge);
+            if (newCharge)
+            {
+                charge.displayName = "돌진"; charge.cooldown = 12f; charge.initialDelay = 5f;
+                charge.minDistance = 4f; charge.windup = 0.8f; charge.speed = 10f; charge.maxDistance = 8f;
+                charge.width = 1.6f; charge.damageMultiplier = 1.5f; charge.recoverTime = 1f;
+                Dirty(charge);
+            }
+            var roar = LoadOrCreate<RoarPattern>(BossDir + "/Boss_Roar.asset", overwrite, out bool newRoar);
+            if (newRoar)
+            {
+                roar.displayName = "분노의 포효"; roar.cooldown = 0f; roar.initialDelay = 0f;
+                roar.summon = goblin; roar.summonCount = 8; roar.summonRadius = 2.5f;
+                roar.resetAllEnemies = true; roar.duration = 1.5f;
+                Dirty(roar);
+            }
+
+            // 프리팹
+            EnemyPrefab(goblin, new Color(0.40f, 0.75f, 0.30f), overwrite);
+            EnemyPrefab(wolf, new Color(0.60f, 0.60f, 0.68f), overwrite);
+            EnemyPrefab(archer, new Color(0.92f, 0.90f, 0.80f), overwrite);
+            EnemyPrefab(orc, new Color(0.25f, 0.45f, 0.20f), overwrite);
+            EnemyPrefab(ogre, new Color(0.45f, 0.45f, 0.55f), overwrite, boss =>
+            {
+                var module = boss.AddComponent<BossPatternModule>();
+                var so = new SerializedObject(module);
+                var list = so.FindProperty("patterns");
+                list.arraySize = 2;
+                list.GetArrayElementAtIndex(0).objectReferenceValue = slam;
+                list.GetArrayElementAtIndex(1).objectReferenceValue = charge;
+                var triggers = so.FindProperty("hpTriggers");
+                triggers.arraySize = 2;
+                SetTrigger(triggers.GetArrayElementAtIndex(0), 0.5f, roar);
+                SetTrigger(triggers.GetArrayElementAtIndex(1), 0.25f, roar);
+                so.FindProperty("telegraphCircle").objectReferenceValue = teleCircle;
+                so.FindProperty("telegraphRect").objectReferenceValue = teleRect;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            });
+
+            // 웨이브 (기획서 6.3 프로토타입 마릿수)
+            Wave(1, overwrite, (goblin, 20));
+            Wave(2, overwrite, (goblin, 24));
+            Wave(3, overwrite, (goblin, 28));
+            Wave(4, overwrite, (goblin, 24), (wolf, 12));
+            Wave(5, overwrite, (goblin, 24), (wolf, 16), (archer, 4));
+            Wave(6, overwrite, (goblin, 28), (wolf, 20), (archer, 6));
+            Wave(7, overwrite, (goblin, 24), (wolf, 16), (archer, 6), (orc, 6));
+            Wave(8, overwrite, (goblin, 28), (wolf, 20), (archer, 8), (orc, 8));
+            Wave(9, overwrite, (goblin, 32), (wolf, 24), (archer, 10), (orc, 12));
+            Wave(10, overwrite, (ogre, 1), (goblin, 12));
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"[KnightTower] 에셋 생성 완료 → {Root}");
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(DataDir);
+        }
+
+        static void Stats(EnemyData d, float hp, float atk, float speed, float bodyRadius, AttackBehaviour attack,
+            float range, float interval, float aggroMax, float aggroMul, int exp, int gold)
+        {
+            d.maxHp = hp; d.attack = atk; d.moveSpeed = speed; d.bodyRadius = bodyRadius;
+            d.attackBehaviour = attack; d.attackRange = range; d.attackInterval = interval;
+            d.aggroMax = aggroMax; d.aggroMultiplier = aggroMul;
+            d.exp = exp; d.gold = gold;
+            d.isBoss = false; d.immuneStun = false; d.immuneKnockback = false;
+        }
+
+        static EnemyData Enemy(string id, string displayName, bool overwrite, System.Action<EnemyData> fill)
+        {
+            var d = LoadOrCreate<EnemyData>($"{DataDir}/{id}.asset", overwrite, out bool fresh);
+            if (fresh)
+            {
+                d.id = id.ToLowerInvariant();
+                d.displayName = displayName;
+                fill(d);
+                Dirty(d);
+            }
+            return d;
+        }
+
+        static void EnemyPrefab(EnemyData data, Color color, bool overwrite, System.Action<GameObject> extra = null)
+        {
+            string path = $"{PrefabDir}/Enemy_{data.name}.prefab";
+            var prefab = BuildOrLoad(path, overwrite, () =>
+            {
+                var go = new GameObject("Enemy_" + data.name);
+                var controller = go.AddComponent<EnemyController>(); // Health/Aggro/Movement/Status 자동 추가
+                var view = go.AddComponent<EnemyView>();
+
+                float r = data.bodyRadius;
+                var body = AddSprite(go.transform, "Body", circle, color, new Vector3(r * 2f, r * 2f, 1f), 0);
+
+                // 머리 위 어그로 게이지
+                var bar = new GameObject("AggroBar").transform;
+                bar.SetParent(go.transform, false);
+                bar.localPosition = new Vector3(0f, r + 0.3f, 0f);
+                float w = Mathf.Max(0.8f, r * 2f);
+                AddSprite(bar, "Bg", square, new Color(0f, 0f, 0f, 0.6f), new Vector3(w, 0.1f, 1f), 10);
+                var pivot = new GameObject("FillPivot").transform;
+                pivot.SetParent(bar, false);
+                pivot.localPosition = new Vector3(-w * 0.5f, 0f, 0f);
+                var fill = AddSprite(pivot, "Fill", square, new Color(1f, 0.45f, 0.1f), new Vector3(w, 0.1f, 1f), 11);
+                fill.transform.localPosition = new Vector3(w * 0.5f, 0f, 0f);
+
+                // 도발(!) / 기절 아이콘
+                var taunt = new GameObject("TauntIcon").transform;
+                taunt.SetParent(go.transform, false);
+                taunt.localPosition = new Vector3(0f, r + 0.7f, 0f);
+                AddSprite(taunt, "Bar", square, new Color(1f, 0.85f, 0.1f), new Vector3(0.1f, 0.3f, 1f), 12).transform.localPosition = new Vector3(0f, 0.08f, 0f);
+                AddSprite(taunt, "Dot", square, new Color(1f, 0.85f, 0.1f), new Vector3(0.1f, 0.1f, 1f), 12).transform.localPosition = new Vector3(0f, -0.17f, 0f);
+                var stun = AddSprite(go.transform, "StunIcon", circle, new Color(0.3f, 0.85f, 1f), new Vector3(0.25f, 0.25f, 1f), 12);
+                stun.transform.localPosition = new Vector3(0.3f, r + 0.7f, 0f);
+
+                bar.gameObject.SetActive(false);
+                taunt.gameObject.SetActive(false);
+                stun.gameObject.SetActive(false);
+
+                var vso = new SerializedObject(view);
+                vso.FindProperty("body").objectReferenceValue = body;
+                vso.FindProperty("aggroBarRoot").objectReferenceValue = bar.gameObject;
+                vso.FindProperty("aggroBarFill").objectReferenceValue = pivot;
+                vso.FindProperty("tauntIcon").objectReferenceValue = taunt.gameObject;
+                vso.FindProperty("stunIcon").objectReferenceValue = stun.gameObject;
+                vso.ApplyModifiedPropertiesWithoutUndo();
+
+                var cso = new SerializedObject(controller);
+                cso.FindProperty("data").objectReferenceValue = data;
+                cso.ApplyModifiedPropertiesWithoutUndo();
+
+                extra?.Invoke(go);
+                return go;
+            });
+
+            if (data.prefab != prefab)
+            {
+                data.prefab = prefab;
+                Dirty(data);
+            }
+        }
+
+        static void SetTrigger(SerializedProperty element, float ratio, BossPattern pattern)
+        {
+            element.FindPropertyRelative("hpRatio").floatValue = ratio;
+            element.FindPropertyRelative("pattern").objectReferenceValue = pattern;
+        }
+
+        static void Wave(int index, bool overwrite, params (EnemyData enemy, int count)[] entries)
+        {
+            var w = LoadOrCreate<WaveData>($"{WaveDir}/Wave{index:00}.asset", overwrite, out bool fresh);
+            if (!fresh) return;
+            w.entries.Clear();
+            foreach (var e in entries)
+                w.entries.Add(new WaveData.Entry { enemy = e.enemy, count = e.count });
+            w.spawnInterval = 0.7f;
+            w.spawnPerTick = 2;
+            w.shuffle = true;
+            Dirty(w);
+        }
+
+        static WaveData[] LoadWaves()
+        {
+            var arr = new WaveData[10];
+            for (int i = 0; i < 10; i++)
+                arr[i] = AssetDatabase.LoadAssetAtPath<WaveData>($"{WaveDir}/Wave{i + 1:00}.asset");
+            return arr;
+        }
+
+        // ───────────────────────────── 테스트 씬 ─────────────────────────────
+
+        static void BuildTestScene(WaveData[] waves)
+        {
+            LoadArt();
+
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+                cam = camGo.AddComponent<Camera>();
+                Undo.RegisterCreatedObjectUndo(camGo, "Create Camera");
+            }
+            Undo.RecordObject(cam, "Setup Camera");
+            Undo.RecordObject(cam.transform, "Setup Camera");
+            cam.orthographic = true;
+            cam.orthographicSize = 8f;
+            cam.transform.position = new Vector3(0f, 0f, -10f);
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.36f, 0.55f, 0.32f);
+
+            // 타워
+            var tower = new GameObject("Tower (Dummy)");
+            Undo.RegisterCreatedObjectUndo(tower, "Create Tower");
+            AddSprite(tower.transform, "Body", square, new Color(0.62f, 0.6f, 0.55f), new Vector3(2f, 2f, 1f), 0);
+            SetHp(tower.AddComponent<Health>(), 1500f);
+            var dummyTower = tower.AddComponent<DummyTower>();
+            tower.AddComponent<TowerContactDamage>();
+            var line = tower.AddComponent<LineRenderer>();
+            line.sharedMaterial = lineMat;
+            line.startWidth = line.endWidth = 0.06f;
+            line.startColor = line.endColor = new Color(1f, 0.95f, 0.6f);
+            line.positionCount = 2;
+            line.sortingOrder = 20;
+            line.enabled = false;
+            var tso = new SerializedObject(dummyTower);
+            tso.FindProperty("shotLine").objectReferenceValue = line;
+            tso.ApplyModifiedPropertiesWithoutUndo();
+
+            // 기사
+            var knight = new GameObject("Knight (Debug)");
+            Undo.RegisterCreatedObjectUndo(knight, "Create Knight");
+            knight.transform.position = new Vector3(2.5f, 0f, 0f);
+            AddSprite(knight.transform, "Body", circle, new Color(0.25f, 0.45f, 0.95f), new Vector3(0.8f, 0.8f, 1f), 3);
+            var shield = AddSprite(knight.transform, "ShieldVisual", circle, new Color(0.6f, 0.8f, 1f, 0.3f), new Vector3(1.6f, 1.6f, 1f), 2);
+            shield.gameObject.SetActive(false);
+            SetHp(knight.AddComponent<Health>(), 400f);
+            var debugKnight = knight.AddComponent<DebugKnight>();
+            var kso = new SerializedObject(debugKnight);
+            kso.FindProperty("shieldVisual").objectReferenceValue = shield.gameObject;
+            kso.ApplyModifiedPropertiesWithoutUndo();
+
+            // 시스템
+            var systems = new GameObject("EnemySystems");
+            Undo.RegisterCreatedObjectUndo(systems, "Create Enemy Systems");
+            var spawner = systems.AddComponent<EnemySpawner>();
+            var manager = systems.AddComponent<WaveManager>();
+            var mso = new SerializedObject(manager);
+            mso.FindProperty("spawner").objectReferenceValue = spawner;
+            var list = mso.FindProperty("waves");
+            list.arraySize = waves.Length;
+            for (int i = 0; i < waves.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = waves[i];
+            mso.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            Selection.activeGameObject = systems;
+            Debug.Log("[KnightTower] 테스트 환경 배치 완료. 플레이하면 1웨이브부터 시작합니다. (N: 다음 웨이브, T: 전체 기절)");
+        }
+
+        static void SetHp(Health h, float hp)
+        {
+            var so = new SerializedObject(h);
+            so.FindProperty("maxHp").floatValue = hp;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ───────────────────────────── 유틸 ─────────────────────────────
+
+        static SpriteRenderer AddSprite(Transform parent, string name, Sprite sprite, Color color, Vector3 scale,
+            int order, GameObject onRoot = null)
+        {
+            GameObject go;
+            if (onRoot != null) go = onRoot;
+            else
+            {
+                go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+            }
+            go.transform.localScale = scale;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingOrder = order;
+            return sr;
+        }
+
+        static GameObject BuildOrLoad(string path, bool overwrite, System.Func<GameObject> build)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null && !overwrite) return existing;
+            var temp = build();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
+            Object.DestroyImmediate(temp);
+            return prefab;
+        }
+
+        static T LoadOrCreate<T>(string path, bool overwrite, out bool fresh) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null)
+            {
+                fresh = overwrite;
+                return asset;
+            }
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            fresh = true;
+            return asset;
+        }
+
+        static void Dirty(Object o) => EditorUtility.SetDirty(o);
+
+        static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path).Replace('\\', '/');
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+
+        static void LoadArt()
+        {
+            EnsureFolder(ArtDir);
+            circle = MakeSprite(ArtDir + "/Circle.png", (x, y, s) =>
+            {
+                float c = (s - 1) * 0.5f;
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                return Mathf.Clamp01(c + 0.5f - d);
+            });
+            square = MakeSprite(ArtDir + "/Square.png", (x, y, s) => 1f);
+
+            string matPath = ArtDir + "/Line.mat";
+            lineMat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (lineMat == null)
+            {
+                lineMat = new Material(Shader.Find("Sprites/Default"));
+                AssetDatabase.CreateAsset(lineMat, matPath);
+            }
+        }
+
+        /// <summary>64x64 흰색 플레이스홀더 스프라이트(64 PPU = 1타일). alpha(x, y, size)로 모양 지정.</summary>
+        static Sprite MakeSprite(string path, System.Func<int, int, int, float> alpha)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (existing != null) return existing;
+
+            const int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(x, y, size)));
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = size;
+            importer.filterMode = FilterMode.Point;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+    }
+}
+#endif

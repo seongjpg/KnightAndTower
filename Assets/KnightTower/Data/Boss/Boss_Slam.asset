@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1efe66500882f3a49b93f6ddc63989cf, type: 3}
+  m_Name: Boss_Slam
+  m_EditorClassIdentifier: 
+  displayName: "\uB0B4\uB824\uCC0D\uAE30"
+  cooldown: 8
+  initialDelay: 3
+  triggerDistance: 2.5
+  radius: 2
+  forwardOffset: 1.5
+  telegraphTime: 1
+  damageMultiplier: 2
+  recoverTime: 0.6
