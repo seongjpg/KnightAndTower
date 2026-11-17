@@ -36,6 +36,7 @@ namespace KnightTower.Enemies
             if (summon != null && summonCount > 0)
                 EnemySpawner.SpawnAround(summon, boss.Position, summonCount, summonRadius);
 
+            AttackFx.PlayStrike(AttackShape.Circle(summonRadius + 1f), boss.Position, Vector2.right, Team.Enemy, TelegraphStyle.Strong);
             if (boss.View != null) boss.View.PlayAttack();
             yield return new WaitForSeconds(duration);
         }

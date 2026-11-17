@@ -14,6 +14,8 @@ namespace KnightTower.Enemies
         [SerializeField] EnemySpawner spawner;
         [SerializeField] List<WaveData> waves = new List<WaveData>();
         [SerializeField] bool startOnPlay = true;
+        [Tooltip("플레이 시 시작할 웨이브(1부터). 보스만 테스트하려면 마지막 웨이브 번호")]
+        [SerializeField] int startFromWave = 1;
         [Tooltip("웨이브 클리어 후 자동으로 다음 웨이브(테스트용)")]
         [SerializeField] bool autoAdvance = true;
         [SerializeField] float delayBetweenWaves = 3f;
@@ -40,7 +42,33 @@ namespace KnightTower.Enemies
 #else
             if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
 #endif
+            CurrentWave = Mathf.Clamp(startFromWave, 1, Mathf.Max(1, waves.Count)) - 1;
             if (startOnPlay) StartNextWave();
+        }
+
+        /// <summary>(테스트) 남은 적을 조용히 치우고 지정 웨이브(1부터)를 바로 시작.</summary>
+        public void JumpToWave(int wave)
+        {
+            if (waves.Count == 0) return;
+            StopAllCoroutines();
+            spawner.StopSpawning();
+            for (int i = EnemyRegistry.Count - 1; i >= 0; i--) EnemyRegistry.Alive[i].DespawnSilently();
+            InWave = false;
+            CurrentWave = Mathf.Clamp(wave, 1, waves.Count) - 1;
+            StartNextWave();
+        }
+
+        public void JumpToBossWave() => JumpToWave(waves.Count);
+
+        /// <summary>(테스트) 진행 중인 웨이브를 건너뛰고 다음 웨이브 시작. 마지막 웨이브면 무시.</summary>
+        public void SkipToNextWave()
+        {
+            if (CurrentWave >= waves.Count)
+            {
+                Debug.Log("[Wave] 이미 마지막 웨이브입니다.");
+                return;
+            }
+            JumpToWave(CurrentWave + 1);
         }
 
         public void StartNextWave()

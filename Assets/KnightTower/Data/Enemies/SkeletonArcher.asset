@@ -23,6 +23,16 @@ MonoBehaviour:
   attackBehaviour: {fileID: 11400000, guid: 3f0a8ef6a90961b4e8c0ad4477ef773a, type: 2}
   attackRange: 6
   attackInterval: 1.5
+  attackShape:
+    type: 2
+    radius: 0
+    angle: 0
+    length: 6.3
+    width: 0.3
+    forwardOffset: 0
+  attackWindup: 0.8
+  attackRecover: 0.2
+  telegraphStyle: 0
   aggroMax: 100
   aggroMultiplier: 1
   immuneStun: 0

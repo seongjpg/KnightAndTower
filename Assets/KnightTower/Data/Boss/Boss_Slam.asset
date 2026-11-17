@@ -16,8 +16,13 @@ MonoBehaviour:
   cooldown: 8
   initialDelay: 3
   triggerDistance: 2.5
-  radius: 2
-  forwardOffset: 1.5
+  shape:
+    type: 0
+    radius: 2
+    angle: 360
+    length: 0
+    width: 0
+    forwardOffset: 1.5
   telegraphTime: 1
   damageMultiplier: 2
   recoverTime: 0.6

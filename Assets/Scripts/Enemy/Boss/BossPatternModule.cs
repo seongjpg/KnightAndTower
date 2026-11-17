@@ -27,13 +27,6 @@ namespace KnightTower.Enemies
         [Tooltip("패턴이 끝난 뒤 다음 패턴까지 최소 간격(초). 그 사이엔 기본 공격")]
         [SerializeField] float minGapBetweenPatterns = 1.5f;
 
-        [Header("예고 표시")]
-        [SerializeField] GameObject telegraphCircle;
-        [SerializeField] GameObject telegraphRect;
-
-        public GameObject TelegraphCircle => telegraphCircle;
-        public GameObject TelegraphRect => telegraphRect;
-
         EnemyController owner;
         readonly Dictionary<BossPattern, float> readyTime = new Dictionary<BossPattern, float>();
         readonly Queue<BossPattern> pending = new Queue<BossPattern>();
@@ -107,6 +100,7 @@ namespace KnightTower.Enemies
         public void Interrupt()
         {
             if (running == null) return;
+            if (logPatterns && CurrentPattern != null) Debug.Log($"[Boss] {CurrentPattern.displayName} 중단");
             StopCoroutine(running);
             Finish();
         }
@@ -123,8 +117,16 @@ namespace KnightTower.Enemies
             if (context == ctx) running = co;
         }
 
+        [Tooltip("패턴 시작/종료를 콘솔에 출력")]
+        [SerializeField] bool logPatterns = true;
+
         IEnumerator Run(BossPattern p, BossContext ctx)
         {
+            if (logPatterns)
+            {
+                string who = ctx.Target == null ? "없음" : ctx.Target.Kind == TargetKind.Player ? "기사" : "타워";
+                Debug.Log($"[Boss] {p.displayName} 시작 (타겟: {who}, HP {owner.Health.Ratio:P0})");
+            }
             PatternStarted?.Invoke(p);
             yield return p.Execute(ctx);
             Finish();

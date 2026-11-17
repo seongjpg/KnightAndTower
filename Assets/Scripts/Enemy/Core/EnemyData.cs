@@ -21,7 +21,14 @@ namespace KnightTower.Enemies
         [Header("공격")]
         public AttackBehaviour attackBehaviour;
         [Tooltip("몸 가장자리 기준 사거리(타일)")] public float attackRange = 1f;
-        [Tooltip("공격 간격(초)")] public float attackInterval = 1f;
+        [Tooltip("공격 간격(초). 예고 시작 시점부터 센다")] public float attackInterval = 1f;
+
+        [Header("공격 예고·모션")]
+        [Tooltip("판정 범위 = 예고 표시 범위. 부채꼴/원 반경은 몸 중심 기준")]
+        public AttackShape attackShape = AttackShape.Sector(1.35f, 90f);
+        [Tooltip("예고 시간(초). 이 동안 범위가 차오르고, 끝나는 순간 판정")] public float attackWindup = 0.4f;
+        [Tooltip("타격 후 경직(초)")] public float attackRecover = 0.2f;
+        [Tooltip("예고 표시 강도. 잡몹은 Faint 권장")] public TelegraphStyle telegraphStyle = TelegraphStyle.Strong;
 
         [Header("어그로")]
         [Tooltip("어그로 게이지 최대치. 일반 100, 보스 200")] public float aggroMax = 100f;

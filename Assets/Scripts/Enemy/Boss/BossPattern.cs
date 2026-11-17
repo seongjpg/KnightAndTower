@@ -20,6 +20,18 @@ namespace KnightTower.Enemies
         /// <summary>패턴 본체. 기절 등으로 중단되면 코루틴이 그대로 멈추고 ctx가 정리된다.</summary>
         public abstract IEnumerator Execute(BossContext ctx);
 
+        /// <summary>time초 동안 예고 안쪽을 0→100% 채운다.</summary>
+        protected static IEnumerator FillTelegraph(AttackVisual v, float time)
+        {
+            float t = 0f;
+            while (t < time)
+            {
+                t += Time.deltaTime;
+                if (v != null) v.SetProgress(t / time);
+                yield return null;
+            }
+        }
+
         protected static float EdgeDistance(EnemyController boss, ITargetable target) =>
             Vector2.Distance(boss.Position, target.Position) - boss.Radius - target.Radius;
     }
@@ -32,7 +44,7 @@ namespace KnightTower.Enemies
         public readonly ITargetable Target;
         public readonly BossPatternModule Module;
 
-        readonly List<GameObject> telegraphs = new List<GameObject>();
+        readonly List<AttackVisual> telegraphs = new List<AttackVisual>();
 
         public BossContext(EnemyController boss, ITargetable target, BossPatternModule module)
         {
@@ -41,32 +53,17 @@ namespace KnightTower.Enemies
             Module = module;
         }
 
-        /// <summary>원형 예고 표시(지름 1짜리 원 스프라이트 기준).</summary>
-        public GameObject ShowCircle(Vector2 center, float radius)
+        /// <summary>예고 표시(적 색, 진하게). 패턴이 끝나거나 끊기면 자동 정리.</summary>
+        public AttackVisual ShowTelegraph(AttackShape shape, Vector2 origin, Vector2 dir)
         {
-            var prefab = Module.TelegraphCircle;
-            if (prefab == null) return null;
-            var go = PrefabPool.Get(prefab, center, Quaternion.identity);
-            go.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
-            telegraphs.Add(go);
-            return go;
-        }
-
-        /// <summary>직선 예고 표시(1x1 사각 스프라이트 기준). from에서 dir 방향으로 length만큼.</summary>
-        public GameObject ShowRect(Vector2 from, Vector2 dir, float length, float width)
-        {
-            var prefab = Module.TelegraphRect;
-            if (prefab == null) return null;
-            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            var go = PrefabPool.Get(prefab, from + dir.normalized * (length * 0.5f), Quaternion.Euler(0f, 0f, angle));
-            go.transform.localScale = new Vector3(length, width, 1f);
-            telegraphs.Add(go);
-            return go;
+            var v = AttackFx.ShowTelegraph(shape, origin, dir, Team.Enemy, TelegraphStyle.Strong);
+            if (v != null) telegraphs.Add(v);
+            return v;
         }
 
         public void ClearTelegraphs()
         {
-            foreach (var t in telegraphs) PrefabPool.Release(t);
+            foreach (var t in telegraphs) AttackFx.Release(t);
             telegraphs.Clear();
         }
     }

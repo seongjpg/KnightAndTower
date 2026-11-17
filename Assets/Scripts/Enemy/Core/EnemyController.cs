@@ -34,7 +34,11 @@ namespace KnightTower.Enemies
         /// <summary>(이전 상태, 새 상태)</summary>
         public event Action<State, State> StateChanged;
 
+        /// <summary>현재 공격 진행(예고/후딜). 이벤트 구독용</summary>
+        public AttackRunner Attack => attack;
+
         IEnemyModule[] modules;
+        readonly AttackRunner attack = new AttackRunner();
         float attackCooldown;
         float despawnTimer;
 
@@ -77,6 +81,7 @@ namespace KnightTower.Enemies
                 return;
             }
 
+            attack.Cancel();
             Health.Init(data.maxHp);
             foreach (var m in modules)
             {
@@ -108,9 +113,10 @@ namespace KnightTower.Enemies
             Aggro.Tick(dt);
             attackCooldown -= dt;
 
-            // 1) 기절: 보스 패턴(돌진 포함)도 끊긴다
+            // 1) 기절: 예고 중인 공격과 보스 패턴(돌진 포함)이 끊긴다
             if (Status.IsStunned)
             {
+                attack.Cancel();
                 if (Boss != null) Boss.Interrupt();
                 Movement.Stop();
                 SetState(State.Stunned);
@@ -118,7 +124,17 @@ namespace KnightTower.Enemies
                 return;
             }
 
-            // 2) 보스 패턴
+            // 2) 공격 진행 중(예고/후딜): 끝날 때까지 제자리. 대상이 범위를 벗어나도 그대로 휘두른다
+            if (attack.Busy)
+            {
+                SetState(State.Attack);
+                Movement.Stop();
+                attack.Tick(dt);
+                Movement.Tick(dt);
+                return;
+            }
+
+            // 3) 보스 패턴
             if (Boss != null && (Boss.IsRunning || Boss.TryStartPattern()))
             {
                 SetState(State.Pattern);
@@ -126,7 +142,7 @@ namespace KnightTower.Enemies
                 return;
             }
 
-            // 3) 추격 / 공격
+            // 4) 추격 / 공격 시작
             var target = Aggro.CurrentTarget;
             if (!BattleTargets.IsValid(target))
             {
@@ -143,12 +159,7 @@ namespace KnightTower.Enemies
                 SetState(State.Attack);
                 Movement.Stop();
                 Movement.FaceTowards(target.Position);
-                if (attackCooldown <= 0f && data.attackBehaviour != null)
-                {
-                    data.attackBehaviour.Execute(this, target);
-                    attackCooldown = data.attackInterval;
-                    if (View != null) View.PlayAttack();
-                }
+                if (attackCooldown <= 0f && data.attackBehaviour != null) BeginAttack(target);
             }
             else
             {
@@ -157,6 +168,28 @@ namespace KnightTower.Enemies
             }
 
             Movement.Tick(dt);
+        }
+
+        /// <summary>예고 시작. 위치·방향·범위는 이 순간 고정된다.</summary>
+        void BeginAttack(ITargetable target)
+        {
+            var behaviour = data.attackBehaviour;
+            var ctx = new AttackContext
+            {
+                Self = this,
+                Target = target,
+                Origin = Position,
+                Direction = (target.Position - Position).normalized,
+                Shape = data.attackShape,
+            };
+            attackCooldown = data.attackInterval;
+            attack.Begin(ctx.Shape, ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
+                Team.Enemy, data.telegraphStyle, behaviour.PlaysStrikeFx, () =>
+                {
+                    if (!IsAlive) return;
+                    behaviour.Strike(this, ctx);
+                    if (View != null) View.PlayAttack();
+                });
         }
 
         void OnDamaged(DamageInfo info, float applied)
@@ -169,12 +202,22 @@ namespace KnightTower.Enemies
 
         void OnDied()
         {
+            attack.Cancel();
             if (Boss != null) Boss.Interrupt();
             Movement.Stop();
             SetState(State.Dead);
             EnemyRegistry.Remove(this);
             EnemyEvents.RaiseDied(this);
             despawnTimer = despawnDelay;
+        }
+
+        /// <summary>(테스트) 보상·사망 이벤트 없이 즉시 풀로 돌려보낸다.</summary>
+        public void DespawnSilently()
+        {
+            attack.Cancel();
+            if (Boss != null) Boss.Interrupt();
+            EnemyRegistry.Remove(this);
+            Despawn();
         }
 
         void Despawn()
@@ -185,6 +228,7 @@ namespace KnightTower.Enemies
 
         void OnDisable()
         {
+            attack.Cancel();
             EnemyRegistry.Remove(this);
             if (CurrentState != State.Inactive) SetState(State.Inactive);
         }

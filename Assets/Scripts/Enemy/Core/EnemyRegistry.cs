@@ -38,6 +38,17 @@ namespace KnightTower.Enemies
             }
         }
 
+        /// <summary>공격 범위 안의 적(몸 반경 포함)을 results에 담는다. 예고 표시와 같은 판정.</summary>
+        public static void GetInShape(AttackShape shape, Vector2 origin, Vector2 dir, List<EnemyController> results)
+        {
+            results.Clear();
+            for (int i = 0; i < alive.Count; i++)
+            {
+                var e = alive[i];
+                if (shape.Contains(origin, dir, e.Position, e.Radius)) results.Add(e);
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => alive.Clear();
     }

@@ -2,6 +2,7 @@
 using System.IO;
 using KnightTower.Enemies;
 using KnightTower.Testing;
+using KnightTower.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,9 @@ namespace KnightTower.EditorTools
     ///  1. 적 데이터·프리팹·웨이브 생성 — 기획서 수치로 에셋 일괄 생성(이미 있으면 건너뜀)
     ///  1-1. 기획서 수치로 덮어쓰기 — 수치와 프리팹을 기본값으로 다시 생성
     ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사·스포너·웨이브 매니저
+    ///  3. 보스 테스트 환경 배치 — 2번과 같고 10웨이브부터
+    ///  4. 공격 예고·모션 적용 — 예고 프리팹·설정 생성 + 기존 적 데이터에 예고 수치만 기입
+    ///  5. 체력 UI 추가 — 적 프리팹·현재 씬의 타워/기사에 머리 위 체력바, 씬에 HUD
     /// 플레이스홀더 스프라이트(원/사각, 64px = 1타일)도 함께 만든다.
     /// </summary>
     public static class KnightTowerSetup
@@ -24,6 +28,7 @@ namespace KnightTower.EditorTools
         const string BossDir = Root + "/Data/Boss";
         const string WaveDir = Root + "/Data/Waves";
         const string PrefabDir = Root + "/Prefabs";
+        const string ResourcesDir = Root + "/Resources";
 
         static Sprite circle, square;
         static Material lineMat;
@@ -43,7 +48,95 @@ namespace KnightTower.EditorTools
         }
 
         [MenuItem("Tools/Knight and Tower/2. 현재 씬에 테스트 환경 배치")]
-        static void SetupScene()
+        static void SetupScene() => SetupSceneFrom(1);
+
+        [MenuItem("Tools/Knight and Tower/3. 보스 테스트 환경 배치 (10웨이브부터)")]
+        static void SetupBossScene() => SetupSceneFrom(10);
+
+        [MenuItem("Tools/Knight and Tower/4. 공격 예고·모션 적용 (기존 수치 유지)")]
+        static void ApplyAttackVisuals()
+        {
+            EnsureFolder(DataDir);
+            LoadArt();
+            EnsureVisualAssets();
+            int n = 0;
+            foreach (var id in new[] { "Goblin", "Wolf", "SkeletonArcher", "OrcShield", "IronOgre" })
+            {
+                var d = AssetDatabase.LoadAssetAtPath<EnemyData>($"{DataDir}/{id}.asset");
+                if (d == null) continue;
+                ApplyAttackDefaults(id, d);
+                Dirty(d);
+                n++;
+            }
+            RestoreSlamCircle();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[KnightTower] 공격 예고 설정 완료 (적 데이터 {n}개 갱신, 다른 수치는 그대로)");
+        }
+
+        [MenuItem("Tools/Knight and Tower/5. 체력 UI 추가 (적 프리팹 + 현재 씬)")]
+        static void AddHealthUI()
+        {
+            int prefabs = 0;
+            foreach (var id in new[] { "Goblin", "Wolf", "SkeletonArcher", "OrcShield" })
+            {
+                string path = $"{PrefabDir}/Enemy_{id}.prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) continue;
+                var root = PrefabUtility.LoadPrefabContents(path);
+                if (root.GetComponent<WorldHealthBar>() == null)
+                {
+                    root.AddComponent<WorldHealthBar>();
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    prefabs++;
+                }
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            int sceneBars = 0;
+            foreach (var t in FindAll<DummyTower>())
+                if (AddSceneBar(t.gameObject, new Color(0.95f, 0.75f, 0.25f))) sceneBars++;
+            foreach (var k in FindAll<DebugKnight>())
+                if (AddSceneBar(k.gameObject, new Color(0.3f, 0.8f, 0.4f))) sceneBars++;
+
+            bool hudAdded = false;
+            if (FindAll<BattleHUD>().Length == 0)
+            {
+                var hud = new GameObject("BattleHUD");
+                Undo.RegisterCreatedObjectUndo(hud, "Create HUD");
+                hud.AddComponent<BattleHUD>();
+                hudAdded = true;
+            }
+
+            RestoreSlamCircle();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            Debug.Log($"[KnightTower] 체력 UI 추가 — 적 프리팹 {prefabs}개, 씬 체력바 {sceneBars}개, HUD {(hudAdded ? "추가" : "이미 있음")}");
+        }
+
+        static bool AddSceneBar(GameObject go, Color color)
+        {
+            if (go.GetComponent<WorldHealthBar>() != null) return false;
+            var bar = Undo.AddComponent<WorldHealthBar>(go);
+            var so = new SerializedObject(bar);
+            so.FindProperty("showWhenFull").boolValue = true;
+            so.FindProperty("fillColor").colorValue = color;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
+        /// <summary>내려찍기를 원래 판정(보스 앞 1.5 지점 중심, 반경 2 원)으로. 직접 바꾼 값은 건드리지 않는다.</summary>
+        static void RestoreSlamCircle()
+        {
+            var slam = AssetDatabase.LoadAssetAtPath<SlamPattern>(BossDir + "/Boss_Slam.asset");
+            if (slam == null) return;
+            var s = slam.shape;
+            bool isTemporarySector = s.type == ShapeType.Sector && Mathf.Approximately(s.radius, 3.5f) && Mathf.Approximately(s.angle, 120f);
+            if (!isTemporarySector) return;
+            slam.shape = AttackShape.Circle(2f, 1.5f);
+            Dirty(slam);
+            Debug.Log("[KnightTower] 보스 내려찍기를 원형(반경 2, 앞 1.5)으로 되돌렸습니다.");
+        }
+
+        static void SetupSceneFrom(int startWave)
         {
             var waves = LoadWaves();
             if (waves[0] == null)
@@ -52,14 +145,14 @@ namespace KnightTower.EditorTools
                 Generate(false);
                 waves = LoadWaves();
             }
-            BuildTestScene(waves);
+            BuildTestScene(waves, startWave);
         }
 
         // ───────────────────────────── 에셋 생성 ─────────────────────────────
 
         static void Generate(bool overwrite)
         {
-            foreach (var d in new[] { ArtDir, DataDir, AttackDir, BossDir, WaveDir, PrefabDir }) EnsureFolder(d);
+            foreach (var d in new[] { ArtDir, DataDir, AttackDir, BossDir, WaveDir, PrefabDir, ResourcesDir }) EnsureFolder(d);
             LoadArt();
 
             // 공용 프리팹
@@ -70,18 +163,7 @@ namespace KnightTower.EditorTools
                 go.AddComponent<Projectile>();
                 return go;
             });
-            var teleCircle = BuildOrLoad(PrefabDir + "/Telegraph_Circle.prefab", overwrite, () =>
-            {
-                var go = new GameObject("Telegraph_Circle");
-                AddSprite(go.transform, null, circle, new Color(1f, 0.15f, 0.1f, 0.35f), Vector3.one, -5, onRoot: go);
-                return go;
-            });
-            var teleRect = BuildOrLoad(PrefabDir + "/Telegraph_Rect.prefab", overwrite, () =>
-            {
-                var go = new GameObject("Telegraph_Rect");
-                AddSprite(go.transform, null, square, new Color(1f, 0.15f, 0.1f, 0.35f), Vector3.one, -5, onRoot: go);
-                return go;
-            });
+            EnsureVisualAssets();
 
             // 공격
             var melee = LoadOrCreate<MeleeAttack>(AttackDir + "/Melee.asset", overwrite, out bool newMelee);
@@ -115,7 +197,7 @@ namespace KnightTower.EditorTools
             if (newSlam)
             {
                 slam.displayName = "내려찍기"; slam.cooldown = 8f; slam.initialDelay = 3f;
-                slam.triggerDistance = 2.5f; slam.radius = 2f; slam.forwardOffset = 1.5f;
+                slam.triggerDistance = 2.5f; slam.shape = AttackShape.Circle(2f, 1.5f);
                 slam.telegraphTime = 1f; slam.damageMultiplier = 2f; slam.recoverTime = 0.6f;
                 Dirty(slam);
             }
@@ -153,8 +235,6 @@ namespace KnightTower.EditorTools
                 triggers.arraySize = 2;
                 SetTrigger(triggers.GetArrayElementAtIndex(0), 0.5f, roar);
                 SetTrigger(triggers.GetArrayElementAtIndex(1), 0.25f, roar);
-                so.FindProperty("telegraphCircle").objectReferenceValue = teleCircle;
-                so.FindProperty("telegraphRect").objectReferenceValue = teleRect;
                 so.ApplyModifiedPropertiesWithoutUndo();
             });
 
@@ -194,6 +274,7 @@ namespace KnightTower.EditorTools
                 d.id = id.ToLowerInvariant();
                 d.displayName = displayName;
                 fill(d);
+                ApplyAttackDefaults(id, d);
                 Dirty(d);
             }
             return d;
@@ -248,6 +329,7 @@ namespace KnightTower.EditorTools
                 cso.FindProperty("data").objectReferenceValue = data;
                 cso.ApplyModifiedPropertiesWithoutUndo();
 
+                if (!data.isBoss) go.AddComponent<WorldHealthBar>(); // 보스는 HUD 상단 바
                 extra?.Invoke(go);
                 return go;
             });
@@ -257,6 +339,81 @@ namespace KnightTower.EditorTools
                 data.prefab = prefab;
                 Dirty(data);
             }
+        }
+
+        /// <summary>
+        /// 공격 범위·예고 수치(공격 예고 기획서 3장). 부채꼴 반경 = 몸 반경 + 사거리.
+        /// 잡몹(고블린·늑대)은 옅게, 궁수·오크·보스는 진하게.
+        /// </summary>
+        static void ApplyAttackDefaults(string id, EnemyData d)
+        {
+            switch (id)
+            {
+                case "Goblin":
+                    Attack(d, AttackShape.Sector(d.bodyRadius + d.attackRange, 90f), 0.4f, 0.2f, TelegraphStyle.Faint); break;
+                case "Wolf":
+                    Attack(d, AttackShape.Sector(d.bodyRadius + d.attackRange, 90f), 0.25f, 0.15f, TelegraphStyle.Faint); break;
+                case "OrcShield":
+                    Attack(d, AttackShape.Sector(d.bodyRadius + d.attackRange, 90f), 0.4f, 0.25f, TelegraphStyle.Strong); break;
+                case "SkeletonArcher":
+                    Attack(d, AttackShape.Line(d.bodyRadius + d.attackRange, 0.3f), 0.5f, 0.2f, TelegraphStyle.Strong); break;
+                case "IronOgre":
+                    Attack(d, AttackShape.Sector(d.bodyRadius + d.attackRange, 100f), 0.5f, 0.3f, TelegraphStyle.Strong); break;
+            }
+        }
+
+        static void Attack(EnemyData d, AttackShape shape, float windup, float recover, TelegraphStyle style)
+        {
+            d.attackShape = shape;
+            d.attackWindup = windup;
+            d.attackRecover = recover;
+            d.telegraphStyle = style;
+        }
+
+        /// <summary>예고·모션용 머티리얼, 프리팹, Resources 설정 에셋(이미 있으면 유지).</summary>
+        static void EnsureVisualAssets()
+        {
+            EnsureFolder(PrefabDir);
+            EnsureFolder(ResourcesDir);
+
+            string matPath = ArtDir + "/Telegraph.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Sprites/Default"));
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+
+            var prefab = BuildOrLoad(PrefabDir + "/AttackVisual.prefab", false, () =>
+            {
+                var go = new GameObject("AttackVisual");
+                var visual = go.AddComponent<AttackVisual>();
+                var baseLayer = MeshLayer(go.transform, "Base", mat, -6);
+                var fillLayer = MeshLayer(go.transform, "Fill", mat, -5);
+                var so = new SerializedObject(visual);
+                so.FindProperty("baseFilter").objectReferenceValue = baseLayer.GetComponent<MeshFilter>();
+                so.FindProperty("baseRenderer").objectReferenceValue = baseLayer;
+                so.FindProperty("fillFilter").objectReferenceValue = fillLayer.GetComponent<MeshFilter>();
+                so.FindProperty("fillRenderer").objectReferenceValue = fillLayer;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                return go;
+            });
+
+            var settings = LoadOrCreate<AttackVisualSettings>(ResourcesDir + "/AttackVisualSettings.asset", false, out _);
+            if (settings.visualPrefab == null) settings.visualPrefab = prefab.GetComponent<AttackVisual>();
+            if (settings.targetMarkerSprite == null) settings.targetMarkerSprite = circle;
+            Dirty(settings);
+        }
+
+        static MeshRenderer MeshLayer(Transform parent, string name, Material mat, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>();
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.sortingOrder = order;
+            return r;
         }
 
         static void SetTrigger(SerializedProperty element, float ratio, BossPattern pattern)
@@ -288,7 +445,7 @@ namespace KnightTower.EditorTools
 
         // ───────────────────────────── 테스트 씬 ─────────────────────────────
 
-        static void BuildTestScene(WaveData[] waves)
+        static void BuildTestScene(WaveData[] waves, int startWave)
         {
             LoadArt();
 
@@ -338,6 +495,16 @@ namespace KnightTower.EditorTools
             kso.FindProperty("shieldVisual").objectReferenceValue = shield.gameObject;
             kso.ApplyModifiedPropertiesWithoutUndo();
 
+            // 체력 UI
+            AddSceneBar(tower, new Color(0.95f, 0.75f, 0.25f));
+            AddSceneBar(knight, new Color(0.3f, 0.8f, 0.4f));
+            if (FindAll<BattleHUD>().Length == 0)
+            {
+                var hud = new GameObject("BattleHUD");
+                Undo.RegisterCreatedObjectUndo(hud, "Create HUD");
+                hud.AddComponent<BattleHUD>();
+            }
+
             // 시스템
             var systems = new GameObject("EnemySystems");
             Undo.RegisterCreatedObjectUndo(systems, "Create Enemy Systems");
@@ -348,11 +515,12 @@ namespace KnightTower.EditorTools
             var list = mso.FindProperty("waves");
             list.arraySize = waves.Length;
             for (int i = 0; i < waves.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = waves[i];
+            mso.FindProperty("startFromWave").intValue = startWave;
             mso.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
-            Debug.Log("[KnightTower] 테스트 환경 배치 완료. 플레이하면 1웨이브부터 시작합니다. (N: 다음 웨이브, T: 전체 기절)");
+            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 {startWave}웨이브부터 시작합니다. (N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%, T 전체 기절)");
         }
 
         static void SetHp(Health h, float hp)
@@ -407,6 +575,15 @@ namespace KnightTower.EditorTools
         }
 
         static void Dirty(Object o) => EditorUtility.SetDirty(o);
+
+        static T[] FindAll<T>() where T : Object
+        {
+#if UNITY_2023_1_OR_NEWER
+            return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+#else
+            return Object.FindObjectsOfType<T>();
+#endif
+        }
 
         static void EnsureFolder(string path)
         {

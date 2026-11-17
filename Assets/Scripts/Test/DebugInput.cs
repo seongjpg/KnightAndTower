@@ -23,6 +23,8 @@ namespace KnightTower.Testing
         public static bool LancePressed => Keyboard.current != null && Keyboard.current.leftShiftKey.wasPressedThisFrame;
         public static bool StunAllPressed => Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame;
         public static bool NextWavePressed => Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame;
+        public static bool BossWavePressed => Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame;
+        public static bool HurtBossPressed => Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame;
         public static Vector2 MouseScreen => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
 #else
         public static Vector2 Move()
@@ -37,6 +39,8 @@ namespace KnightTower.Testing
         public static bool LancePressed => Input.GetKeyDown(KeyCode.LeftShift);
         public static bool StunAllPressed => Input.GetKeyDown(KeyCode.T);
         public static bool NextWavePressed => Input.GetKeyDown(KeyCode.N);
+        public static bool BossWavePressed => Input.GetKeyDown(KeyCode.B);
+        public static bool HurtBossPressed => Input.GetKeyDown(KeyCode.J);
         public static Vector2 MouseScreen => Input.mousePosition;
 #endif
 

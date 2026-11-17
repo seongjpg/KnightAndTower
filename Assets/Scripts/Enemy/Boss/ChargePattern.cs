@@ -5,7 +5,7 @@ using UnityEngine;
 namespace KnightTower.Enemies
 {
     /// <summary>
-    /// 패턴 2. 돌진 — 발동 순간의 어그로 대상 방향으로 방향을 고정하고 직진.
+    /// 패턴 2. 돌진 — 발동 순간의 어그로 대상 방향으로 방향을 고정하고, 경로 예고 후 직진.
     /// 도발 상태면 기사가 있던 쪽으로 가므로 피할 수 있고, 아니면 타워로 간다.
     /// 기절하면 끊긴다(BossPatternModule.Interrupt).
     /// </summary>
@@ -33,9 +33,12 @@ namespace KnightTower.Enemies
             boss.Movement.Stop();
             boss.Movement.FaceTowards(boss.Position + dir);
 
-            ctx.ShowRect(boss.Position, dir, maxDistance, width);
-            yield return new WaitForSeconds(windup);
+            // 돌진 경로 예고: 앞으로 차오르는 띠
+            var path = AttackShape.Line(maxDistance + boss.Radius, width);
+            var tele = ctx.ShowTelegraph(path, boss.Position, dir);
+            yield return FillTelegraph(tele, windup);
             ctx.ClearTelegraphs();
+            AttackFx.PlayStrike(path, boss.Position, dir, Team.Enemy, TelegraphStyle.Strong);
 
             float dmg = boss.Data.attack * damageMultiplier;
             var hit = new HashSet<ITargetable>();

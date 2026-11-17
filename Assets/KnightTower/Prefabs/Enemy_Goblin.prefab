@@ -99,6 +99,7 @@ GameObject:
   - component: {fileID: 4544154654643240271}
   - component: {fileID: 3221619213590732562}
   - component: {fileID: 2606762091725081920}
+  - component: {fileID: 386919806500904748}
   m_Layer: 0
   m_Name: Enemy_Goblin
   m_TagString: Untagged
@@ -214,6 +215,29 @@ MonoBehaviour:
   animator: {fileID: 0}
   hitFlashColor: {r: 1, g: 0.4, b: 0.4, a: 1}
   hitFlashTime: 0.1
+--- !u!114 &386919806500904748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2687844140080186343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1451800ef935c048a2f7e7a4941dc8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  showWhenFull: 0
+  fillColor: {r: 0.85, g: 0.2, b: 0.2, a: 1}
+  backColor: {r: 0, g: 0, b: 0, a: 0.65}
+  trailColor: {r: 1, g: 1, b: 1, a: 0.85}
+  autoLayout: 1
+  offset: {x: 0, y: 0.6}
+  width: 0.8
+  height: 0.09
+  sortingOrder: 13
+  trailDelay: 0.35
+  trailSpeed: 1.5
 --- !u!1 &3198862064887095304
 GameObject:
   m_ObjectHideFlags: 0

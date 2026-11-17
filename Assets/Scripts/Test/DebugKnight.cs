@@ -9,7 +9,7 @@ namespace KnightTower.Testing
     /// 수치는 기획서 3.3/3.4 기준. 패시브는 없음.
     ///   WASD 이동 / 좌클릭 기본 공격(+30) / 우클릭 유지 방패(피해 50%↓, 반경 3 도발 +100)
     ///   E 찍기(반경 2, +50, 기절 1초) / Shift 랜스 어택(마우스 방향 직선 4, +50)
-    ///   T 화면 내 모든 적 기절 2초(디버그) / N 다음 웨이브(디버그)
+    ///   T 모든 적 기절 2초 / N 진행 중 웨이브를 건너뛰고 다음 웨이브 / B 보스 웨이브로 / J 보스 HP 10% 깎기 (디버그)
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class DebugKnight : MonoBehaviour, ITargetable
@@ -67,6 +67,7 @@ namespace KnightTower.Testing
 
         void Update()
         {
+            HandleDebugKeys(); // 기사가 죽어도 디버그 키는 동작
             if (!IsAlive) return;
             float dt = Time.deltaTime;
             basicCd -= dt; slamCd -= dt; lanceCd -= dt;
@@ -83,9 +84,31 @@ namespace KnightTower.Testing
             if (DebugInput.SlamPressed && slamCd <= 0f) Slam();
             if (DebugInput.LancePressed && lanceCd <= 0f) Lance();
 
+        }
+
+        void HandleDebugKeys()
+        {
             if (DebugInput.StunAllPressed)
                 foreach (var e in EnemyRegistry.Alive) e.Status.ApplyStun(2f);
-            if (DebugInput.NextWavePressed && waves != null) waves.StartNextWave();
+            if (DebugInput.NextWavePressed)
+            {
+                if (waves != null) waves.SkipToNextWave();
+                else Debug.LogWarning("[Debug] 씬에 WaveManager가 없습니다.");
+            }
+            if (DebugInput.BossWavePressed && waves != null) waves.JumpToBossWave();
+            if (DebugInput.HurtBossPressed) HurtBoss();
+        }
+
+        // (디버그) 보스 최대 HP의 10% 피해 — 포효(50%/25%) 확인용. 어그로는 쌓지 않는다.
+        void HurtBoss()
+        {
+            for (int i = EnemyRegistry.Count - 1; i >= 0; i--)
+            {
+                var e = EnemyRegistry.Alive[i];
+                if (!e.Data.isBoss) continue;
+                e.Health.TakeDamage(DamageInfo.FromPlayer(gameObject, e.Health.MaxHp * 0.1f, 0f));
+                Debug.Log($"[Debug] 보스 HP {e.Health.Current:0}/{e.Health.MaxHp:0} ({e.Health.Ratio:P0})");
+            }
         }
 
         void UpdateShield(float dt)
@@ -99,6 +122,7 @@ namespace KnightTower.Testing
                 // 드는 순간 도발: 반경 3 안의 적 어그로 +100
                 EnemyRegistry.GetInRadius(Position, shieldTauntRadius, buffer);
                 foreach (var e in buffer) e.AddAggro(100f * aggroGain);
+                AttackFx.PlayStrike(AttackShape.Circle(shieldTauntRadius), Position, Vector2.right, Team.Ally, TelegraphStyle.Faint);
             }
             else if (shielding)
             {
@@ -123,12 +147,15 @@ namespace KnightTower.Testing
                 if (d <= basicRange && d < bestDist) { bestDist = d; best = e; }
             }
             if (best == null) return;
+            AttackFx.PlayStrike(AttackShape.Sector(basicRange + radius, 100f), Position, best.Position - Position,
+                Team.Ally, TelegraphStyle.Strong);
             best.Health.TakeDamage(DamageInfo.FromPlayer(gameObject, attack, 30f * aggroGain));
             basicCd = basicCooldown;
         }
 
         void Slam()
         {
+            AttackFx.PlayStrike(AttackShape.Circle(slamRadius), Position, Vector2.right, Team.Ally, TelegraphStyle.Strong);
             EnemyRegistry.GetInRadius(Position, slamRadius, buffer);
             foreach (var e in buffer)
                 e.Health.TakeDamage(DamageInfo.FromPlayer(gameObject, attack * 1.5f, 50f * aggroGain, slamStun));
@@ -141,20 +168,12 @@ namespace KnightTower.Testing
             Vector2 dir = DebugInput.MouseWorld() - Position;
             if (dir.sqrMagnitude < 0.0001f) dir = Vector2.right;
             dir.Normalize();
-            buffer.Clear();
-            foreach (var e in EnemyRegistry.Alive)
-            {
-                Vector2 rel = e.Position - Position;
-                float along = Vector2.Dot(rel, dir);
-                float side = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);
-                if (along >= 0f && along <= lanceLength + e.Radius && side <= lanceWidth * 0.5f + e.Radius)
-                    buffer.Add(e);
-            }
+            var shape = AttackShape.Line(lanceLength, lanceWidth);
+            AttackFx.PlayStrike(shape, Position, dir, Team.Ally, TelegraphStyle.Strong);
+            EnemyRegistry.GetInShape(shape, Position, dir, buffer);
             foreach (var e in buffer)
                 e.Health.TakeDamage(DamageInfo.FromPlayer(gameObject, attack * 1.5f, 50f * aggroGain));
-            buffer.Clear();
             lanceCd = lanceCooldown;
-            Debug.DrawLine(Position, Position + dir * lanceLength, Color.cyan, 0.3f);
         }
     }
 }
