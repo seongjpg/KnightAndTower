@@ -1,0 +1,116 @@
+using UnityEngine;
+
+namespace KnightTower.Enemies
+{
+    /// <summary>
+    /// 표시 전용. 다른 모듈의 이벤트를 구독만 하고 로직에는 관여하지 않는다.
+    /// 머리 위 어그로 게이지, 도발(!) 아이콘, 기절 아이콘, 피격 플래시, 좌우 반전.
+    /// </summary>
+    public class EnemyView : MonoBehaviour, IEnemyModule
+    {
+        [SerializeField] SpriteRenderer body;
+        [Tooltip("어그로 게이지 전체(0이면 숨김)")]
+        [SerializeField] GameObject aggroBarRoot;
+        [Tooltip("왼쪽 끝 피벗. localScale.x = 비율")]
+        [SerializeField] Transform aggroBarFill;
+        [SerializeField] GameObject tauntIcon;
+        [SerializeField] GameObject stunIcon;
+        [Tooltip("있으면 Attack / Hit / Dead 트리거를 보낸다")]
+        [SerializeField] Animator animator;
+        [SerializeField] Color hitFlashColor = new Color(1f, 0.4f, 0.4f);
+        [SerializeField] float hitFlashTime = 0.1f;
+
+        EnemyController owner;
+        Color baseColor = Color.white;
+        float flashTimer;
+        float punchTimer;
+        Vector3 baseScale = Vector3.one;
+
+        void Awake()
+        {
+            owner = GetComponent<EnemyController>();
+            if (body != null)
+            {
+                baseColor = body.color;
+                baseScale = body.transform.localScale;
+            }
+
+            var aggro = GetComponent<AggroModule>();
+            var status = GetComponent<StatusModule>();
+            var health = GetComponent<Health>();
+            aggro.GaugeChanged += OnGaugeChanged;
+            aggro.TauntChanged += t => { if (tauntIcon) tauntIcon.SetActive(t); };
+            status.StunChanged += s => { if (stunIcon) stunIcon.SetActive(s); };
+            health.Damaged += (_, applied) => { if (applied > 0f) Flash(); };
+            health.Died += () => { if (animator) animator.SetTrigger("Dead"); HideOverlays(); };
+        }
+
+        public void Setup(EnemyController o, EnemyData data) => owner = o;
+
+        public void ResetModule()
+        {
+            HideOverlays();
+            flashTimer = 0f;
+            punchTimer = 0f;
+            if (body != null)
+            {
+                body.color = baseColor;
+                body.transform.localScale = baseScale;
+            }
+        }
+
+        public void PlayAttack()
+        {
+            if (animator) animator.SetTrigger("Attack");
+            else punchTimer = 0.12f;
+        }
+
+        void Flash()
+        {
+            flashTimer = hitFlashTime;
+            if (animator) animator.SetTrigger("Hit");
+        }
+
+        void OnGaugeChanged(float gauge, float max)
+        {
+            if (aggroBarRoot) aggroBarRoot.SetActive(gauge > 0f && owner != null && owner.IsAlive);
+            if (aggroBarFill)
+            {
+                var s = aggroBarFill.localScale;
+                s.x = max > 0f ? Mathf.Clamp01(gauge / max) : 0f;
+                aggroBarFill.localScale = s;
+            }
+        }
+
+        void HideOverlays()
+        {
+            if (aggroBarRoot) aggroBarRoot.SetActive(false);
+            if (tauntIcon) tauntIcon.SetActive(false);
+            if (stunIcon) stunIcon.SetActive(false);
+        }
+
+        void LateUpdate()
+        {
+            if (body == null || owner == null) return;
+
+            if (owner.Movement != null && Mathf.Abs(owner.Movement.Facing.x) > 0.01f)
+                body.flipX = owner.Movement.Facing.x < 0f;
+
+            if (flashTimer > 0f)
+            {
+                flashTimer -= Time.deltaTime;
+                body.color = flashTimer > 0f ? hitFlashColor : baseColor;
+            }
+
+            if (punchTimer > 0f)
+            {
+                punchTimer -= Time.deltaTime;
+                float k = 1f + 0.15f * Mathf.Sin(Mathf.Clamp01(punchTimer / 0.12f) * Mathf.PI);
+                body.transform.localScale = baseScale * k;
+            }
+
+            if (owner.CurrentState == EnemyController.State.Dead)
+                body.color = new Color(baseColor.r, baseColor.g, baseColor.b, 0.4f);
+        }
+    }
+}
