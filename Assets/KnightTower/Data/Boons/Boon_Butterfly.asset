@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9ef28cf93ba5fb4caaa7c0ff700f979, type: 3}
+  m_Name: Boon_Butterfly
+  m_EditorClassIdentifier: 
+  _displayName: "\uB098\uBE44\uCC98\uB7FC \uB0A0\uC544\uC11C"
+  _description: "\uCC0D\uAE30 \uAE30\uC808 \uC2DC\uAC04\xB7\uD53C\uD574 \uC99D\uAC00"
+  _baseStunBonus: 0.5
+  _stunBonusPerLevel: 0.25
+  _maxStunBonus: 2
+  _baseDamageBonus: 0.25
+  _damageBonusPerLevel: 0.15
+  _maxDamageBonus: 1

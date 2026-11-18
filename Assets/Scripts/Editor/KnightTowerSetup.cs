@@ -1,6 +1,9 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
+using KnightTower.Data;
 using KnightTower.Enemies;
+using KnightTower.Players;
+using KnightTower.Players.Boons;
 using KnightTower.Testing;
 using KnightTower.UI;
 using UnityEditor;
@@ -13,7 +16,7 @@ namespace KnightTower.EditorTools
     /// 메뉴: Tools > Knight and Tower
     ///  1. 적 데이터·프리팹·웨이브 생성 — 기획서 수치로 에셋 일괄 생성(이미 있으면 건너뜀)
     ///  1-1. 기획서 수치로 덮어쓰기 — 수치와 프리팹을 기본값으로 다시 생성
-    ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사·스포너·웨이브 매니저
+    ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사(PlayerController)·스포너·웨이브 매니저·체력 UI
     ///  3. 보스 테스트 환경 배치 — 2번과 같고 10웨이브부터
     ///  4. 공격 예고·모션 적용 — 예고 프리팹·설정 생성 + 기존 적 데이터에 예고 수치만 기입
     ///  5. 체력 UI 추가 — 적 프리팹·현재 씬의 타워/기사에 머리 위 체력바, 씬에 HUD
@@ -96,6 +99,8 @@ namespace KnightTower.EditorTools
                 if (AddSceneBar(t.gameObject, new Color(0.95f, 0.75f, 0.25f))) sceneBars++;
             foreach (var k in FindAll<DebugKnight>())
                 if (AddSceneBar(k.gameObject, new Color(0.3f, 0.8f, 0.4f))) sceneBars++;
+            foreach (var p in FindAll<PlayerController>())
+                if (AddSceneBar(p.gameObject, new Color(0.3f, 0.8f, 0.4f))) sceneBars++;
 
             bool hudAdded = false;
             if (FindAll<BattleHUD>().Length == 0)
@@ -483,17 +488,56 @@ namespace KnightTower.EditorTools
             tso.ApplyModifiedPropertiesWithoutUndo();
 
             // 기사
-            var knight = new GameObject("Knight (Debug)");
+            EnsureFolder(Root + "/Data/Player");
+            var playerData = LoadOrCreate<PlayerData>(Root + "/Data/Player/PlayerData.asset", false, out _);
+            var skillData = LoadOrCreate<PlayerSkillData>(Root + "/Data/Player/PlayerSkillData.asset", false, out _);
+            var boons = CreatePlayerBoons();
+            var upgrades = CreatePlayerUpgrades(boons);
+            var knight = new GameObject("Knight");
             Undo.RegisterCreatedObjectUndo(knight, "Create Knight");
             knight.transform.position = new Vector3(2.5f, 0f, 0f);
-            AddSprite(knight.transform, "Body", circle, new Color(0.25f, 0.45f, 0.95f), new Vector3(0.8f, 0.8f, 1f), 3);
-            var shield = AddSprite(knight.transform, "ShieldVisual", circle, new Color(0.6f, 0.8f, 1f, 0.3f), new Vector3(1.6f, 1.6f, 1f), 2);
-            shield.gameObject.SetActive(false);
-            SetHp(knight.AddComponent<Health>(), 400f);
-            var debugKnight = knight.AddComponent<DebugKnight>();
-            var kso = new SerializedObject(debugKnight);
-            kso.FindProperty("shieldVisual").objectReferenceValue = shield.gameObject;
-            kso.ApplyModifiedPropertiesWithoutUndo();
+            var body = knight.AddComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            knight.AddComponent<Health>();
+
+            var viewRoot = new GameObject("View");
+            viewRoot.transform.SetParent(knight.transform, false);
+            var knightBody = AddSprite(viewRoot.transform, "Body", circle, new Color(0.25f, 0.45f, 0.95f), new Vector3(0.8f, 0.8f, 1f), 3);
+            var shieldVisual = AddSprite(viewRoot.transform, "Shield", circle, new Color(0.95f, 0.75f, 0.3f, 0.45f), new Vector3(1.3f, 1.3f, 1f), 2);
+            var passiveVisual = AddSprite(viewRoot.transform, "PassiveAura", circle, new Color(1f, 0.9f, 0.5f, 0.18f), Vector3.one, 1);
+            var attackArea = AddSprite(viewRoot.transform, "AttackArea", square, new Color(1f, 1f, 1f, 0.5f), Vector3.one, 4);
+            var slamArea = AddSprite(viewRoot.transform, "SlamArea", circle, new Color(0.95f, 0.75f, 0.3f, 0.3f), Vector3.one, 1);
+            var slamStunArea = AddSprite(viewRoot.transform, "SlamStunArea", circle, new Color(1f, 1f, 1f, 0.45f), Vector3.one, 4);
+            var lanceArea = AddSprite(viewRoot.transform, "LanceArea", square, new Color(0.95f, 0.75f, 0.3f, 0.35f), Vector3.one, 4);
+            var playerView = viewRoot.AddComponent<PlayerView>();
+            var vso = new SerializedObject(playerView);
+            vso.FindProperty("_renderer").objectReferenceValue = knightBody;
+            vso.FindProperty("_shieldVisual").objectReferenceValue = shieldVisual;
+            vso.FindProperty("_passiveVisual").objectReferenceValue = passiveVisual;
+            vso.FindProperty("_attackArea").objectReferenceValue = attackArea;
+            vso.FindProperty("_slamArea").objectReferenceValue = slamArea;
+            vso.FindProperty("_slamStunArea").objectReferenceValue = slamStunArea;
+            vso.FindProperty("_lanceArea").objectReferenceValue = lanceArea;
+            vso.ApplyModifiedPropertiesWithoutUndo();
+
+            var player = knight.AddComponent<PlayerController>();
+            var pso = new SerializedObject(player);
+            pso.FindProperty("_data").objectReferenceValue = playerData;
+            pso.FindProperty("_skillData").objectReferenceValue = skillData;
+            pso.FindProperty("_startingBoon").objectReferenceValue = boons[0];
+            pso.FindProperty("_view").objectReferenceValue = playerView;
+            pso.FindProperty("_camera").objectReferenceValue = cam;
+            pso.ApplyModifiedPropertiesWithoutUndo();
+            var tester = knight.AddComponent<PlayerDebugTester>();
+            var upgradeDriver = knight.AddComponent<PlayerUpgradeTestDriver>();
+            var uso = new SerializedObject(upgradeDriver);
+            uso.FindProperty("_player").objectReferenceValue = player;
+            var upgradeList = uso.FindProperty("_upgrades");
+            upgradeList.arraySize = upgrades.Length;
+            for (int i = 0; i < upgrades.Length; i++) upgradeList.GetArrayElementAtIndex(i).objectReferenceValue = upgrades[i];
+            uso.ApplyModifiedPropertiesWithoutUndo();
 
             // 체력 UI
             AddSceneBar(tower, new Color(0.95f, 0.75f, 0.25f));
@@ -517,10 +561,81 @@ namespace KnightTower.EditorTools
             for (int i = 0; i < waves.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = waves[i];
             mso.FindProperty("startFromWave").intValue = startWave;
             mso.ApplyModifiedPropertiesWithoutUndo();
+            var dso = new SerializedObject(tester);
+            dso.FindProperty("_player").objectReferenceValue = player;
+            dso.FindProperty("_waves").objectReferenceValue = manager;
+            dso.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
-            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 {startWave}웨이브부터 시작합니다. (N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%, T 전체 기절)");
+            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 {startWave}웨이브부터 시작합니다. (1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F4 능력치 강화, F5~F8 특수능력 교체, F9 특수능력 업그레이드, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
+        }
+
+        /// <summary>플레이어 특수능력 4종(기획서 3.5). 이미 있으면 그대로 쓴다.</summary>
+        static PlayerBoon[] CreatePlayerBoons()
+        {
+            string dir = Root + "/Data/Boons";
+            EnsureFolder(dir);
+            return new PlayerBoon[]
+            {
+                CreateBoon<ThornsBoon>(dir, "Boon_Thorns", "가시 갑옷", "받은 근접 피해의 일부를 반사"),
+                CreateBoon<IronWallBoon>(dir, "Boon_IronWall", "철벽", "도발 상태 적에게 받는 피해 감소"),
+                CreateBoon<ButterflyBoon>(dir, "Boon_Butterfly", "나비처럼 날아서", "찍기 기절 시간·피해 증가"),
+                CreateBoon<MarkBoon>(dir, "Boon_Mark", "표식 강화", "랜스 어택 쿨타임 감소"),
+            };
+        }
+
+        static T CreateBoon<T>(string dir, string file, string displayName, string description) where T : PlayerBoon
+        {
+            var boon = LoadOrCreate<T>($"{dir}/{file}.asset", false, out bool fresh);
+            if (!fresh) return boon;
+            var so = new SerializedObject(boon);
+            so.FindProperty("_displayName").stringValue = displayName;
+            so.FindProperty("_description").stringValue = description;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Dirty(boon);
+            AssetDatabase.SaveAssets();
+            return boon;
+        }
+
+        /// <summary>
+        /// 플레이어 강화 카드. F1~F4 능력치(기획서 3.4), F5~F8 특수능력 교체, F9 특수능력 업그레이드. 이미 있으면 그대로 쓴다.
+        /// </summary>
+        static UpgradeData[] CreatePlayerUpgrades(PlayerBoon[] boons)
+        {
+            string dir = Root + "/Data/Upgrades";
+            EnsureFolder(dir);
+            return new[]
+            {
+                CreateUpgrade(dir, "Player_MaxHealth", "체력 강화", "최대 체력 +20%", UpgradeKind.Stat, StatType.MaxHealth, 0.2f, null),
+                CreateUpgrade(dir, "Player_MoveSpeed", "이동 속도 강화", "이동 속도 +10%", UpgradeKind.Stat, StatType.MoveSpeed, 0.1f, null),
+                CreateUpgrade(dir, "Player_AggroGain", "어그로 획득량 강화", "어그로 획득량 +25%", UpgradeKind.Stat, StatType.AggroGain, 0.25f, null),
+                CreateUpgrade(dir, "Player_AttackPower", "공격력 강화", "공격력 +15%", UpgradeKind.Stat, StatType.AttackPower, 0.15f, null),
+                CreateUpgrade(dir, "Player_Swap_Thorns", "가시 갑옷으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[0]),
+                CreateUpgrade(dir, "Player_Swap_Bulwark", "철벽으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[1]),
+                CreateUpgrade(dir, "Player_Swap_Butterfly", "나비처럼 날아서로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[2]),
+                CreateUpgrade(dir, "Player_Swap_Mark", "표식 강화로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[3]),
+                CreateUpgrade(dir, "Player_BoonUpgrade", "특수능력 업그레이드", "보유 특수능력 레벨 +1", UpgradeKind.BoonUpgrade, StatType.MaxHealth, 0f, null),
+            };
+        }
+
+        static UpgradeData CreateUpgrade(string dir, string file, string displayName, string description,
+            UpgradeKind kind, StatType stat, float rate, BoonData boon)
+        {
+            var upgrade = LoadOrCreate<UpgradeData>($"{dir}/{file}.asset", false, out bool fresh);
+            if (!fresh) return upgrade;
+            var so = new SerializedObject(upgrade);
+            so.FindProperty("_displayName").stringValue = displayName;
+            so.FindProperty("_description").stringValue = description;
+            so.FindProperty("_target").enumValueIndex = (int)UpgradeTarget.Player;
+            so.FindProperty("_kind").enumValueIndex = (int)kind;
+            so.FindProperty("_statType").enumValueIndex = (int)stat;
+            so.FindProperty("_bonusRate").floatValue = rate;
+            so.FindProperty("_boon").objectReferenceValue = boon;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Dirty(upgrade);
+            AssetDatabase.SaveAssets();
+            return upgrade;
         }
 
         static void SetHp(Health h, float hp)
