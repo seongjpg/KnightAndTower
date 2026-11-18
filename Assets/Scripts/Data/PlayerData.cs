@@ -2,7 +2,7 @@
 
 namespace KnightTower.Data
 {
-    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선 수치
+    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선, 특수능력 업그레이드 상한
     [CreateAssetMenu(fileName = "PlayerData", menuName = "Knight and Tower/Player Data")]
     public class PlayerData : ScriptableObject
     {
@@ -15,6 +15,9 @@ namespace KnightTower.Data
         [Header("판정")]
         [SerializeField] private float _bodyRadius = 0.4f;
 
+        [Header("특수능력")]
+        [SerializeField] private int _maxBoonUpgradeCount = 5;
+
         [Header("경험치")]
         [SerializeField] private float _baseRequiredExperience = 100f;
         [SerializeField] private float _requiredExperienceGrowth = 1.2f;
@@ -24,6 +27,7 @@ namespace KnightTower.Data
         public float AggroGain => _aggroGain;
         public float AttackPower => _attackPower;
         public float BodyRadius => _bodyRadius;
+        public int MaxBoonUpgradeCount => _maxBoonUpgradeCount;
         public float BaseRequiredExperience => _baseRequiredExperience;
         public float RequiredExperienceGrowth => _requiredExperienceGrowth;
     }

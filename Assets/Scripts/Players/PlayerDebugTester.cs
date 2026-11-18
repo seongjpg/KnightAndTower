@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace KnightTower.Players
 {
-    // 기능 테스트용. 숫자키로 피해·회복·경험치·도발을, T·N으로 적 기절·다음 웨이브를 실행한다
+    // 기능 테스트용. 숫자키로 피해·회복·경험치·도발을, T·N으로 적 기절·다음 웨이브를 실행하고 피격 결과를 찍는다
     public class PlayerDebugTester : MonoBehaviour
     {
         [SerializeField] private PlayerController _player;
@@ -26,6 +26,7 @@ namespace KnightTower.Players
             model.Health.Died += HandleDied;
             model.Experience.Changed += HandleExperienceChanged;
             model.Experience.LeveledUp += HandleLeveledUp;
+            _player.DamageReceiver.Processed += HandleDamageProcessed;
         }
 
         private void OnDestroy()
@@ -40,6 +41,7 @@ namespace KnightTower.Players
             model.Health.Died -= HandleDied;
             model.Experience.Changed -= HandleExperienceChanged;
             model.Experience.LeveledUp -= HandleLeveledUp;
+            _player.DamageReceiver.Processed -= HandleDamageProcessed;
         }
 
         private void Update()
@@ -53,7 +55,7 @@ namespace KnightTower.Players
 
             if (keyboard.digit1Key.wasPressedThisFrame)
             {
-                _player.Model.Health.TakeDamage(DamageInfo.FromEnemy(gameObject, _damageAmount));
+                _player.Damageable.TakeDamage(DamageInfo.FromEnemy(gameObject, _damageAmount));
             }
 
             if (keyboard.digit2Key.wasPressedThisFrame)
@@ -101,6 +103,11 @@ namespace KnightTower.Players
             {
                 alive[i].Status.ApplyStun(_stunAllDuration);
             }
+        }
+
+        private void HandleDamageProcessed(float rawAmount, float appliedAmount, float reflectedAmount)
+        {
+            Debug.Log($"[Player] 피격 {rawAmount} → {appliedAmount} (반사 {reflectedAmount})");
         }
 
         private void HandleHealthChanged(float current, float max)
