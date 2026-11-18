@@ -1,6 +1,8 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
+using KnightTower.Data;
 using KnightTower.Enemies;
+using KnightTower.Players;
 using KnightTower.Testing;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,7 +14,7 @@ namespace KnightTower.EditorTools
     /// 메뉴: Tools > Knight and Tower
     ///  1. 적 데이터·프리팹·웨이브 생성 — 기획서 수치로 에셋 일괄 생성(이미 있으면 건너뜀)
     ///  1-1. 기획서 수치로 덮어쓰기 — 수치와 프리팹을 기본값으로 다시 생성
-    ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사·스포너·웨이브 매니저
+    ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사(PlayerController)·스포너·웨이브 매니저
     /// 플레이스홀더 스프라이트(원/사각, 64px = 1타일)도 함께 만든다.
     /// </summary>
     public static class KnightTowerSetup
@@ -326,17 +328,29 @@ namespace KnightTower.EditorTools
             tso.ApplyModifiedPropertiesWithoutUndo();
 
             // 기사
-            var knight = new GameObject("Knight (Debug)");
+            string playerDataPath = Root + "/Data/Player/PlayerData.asset";
+            EnsureFolder(Root + "/Data/Player");
+            var playerData = LoadOrCreate<PlayerData>(playerDataPath, false, out _);
+            var knight = new GameObject("Knight");
             Undo.RegisterCreatedObjectUndo(knight, "Create Knight");
             knight.transform.position = new Vector3(2.5f, 0f, 0f);
-            AddSprite(knight.transform, "Body", circle, new Color(0.25f, 0.45f, 0.95f), new Vector3(0.8f, 0.8f, 1f), 3);
-            var shield = AddSprite(knight.transform, "ShieldVisual", circle, new Color(0.6f, 0.8f, 1f, 0.3f), new Vector3(1.6f, 1.6f, 1f), 2);
-            shield.gameObject.SetActive(false);
-            SetHp(knight.AddComponent<Health>(), 400f);
-            var debugKnight = knight.AddComponent<DebugKnight>();
-            var kso = new SerializedObject(debugKnight);
-            kso.FindProperty("shieldVisual").objectReferenceValue = shield.gameObject;
-            kso.ApplyModifiedPropertiesWithoutUndo();
+            var body = knight.AddComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            knight.AddComponent<Health>();
+            var knightBody = AddSprite(knight.transform, "Body", circle, new Color(0.25f, 0.45f, 0.95f), new Vector3(0.8f, 0.8f, 1f), 3);
+            var playerView = knightBody.gameObject.AddComponent<PlayerView>();
+            var vso = new SerializedObject(playerView);
+            vso.FindProperty("_renderer").objectReferenceValue = knightBody;
+            vso.ApplyModifiedPropertiesWithoutUndo();
+            var player = knight.AddComponent<PlayerController>();
+            var pso = new SerializedObject(player);
+            pso.FindProperty("_data").objectReferenceValue = playerData;
+            pso.FindProperty("_view").objectReferenceValue = playerView;
+            pso.FindProperty("_camera").objectReferenceValue = cam;
+            pso.ApplyModifiedPropertiesWithoutUndo();
+            var tester = knight.AddComponent<PlayerDebugTester>();
 
             // 시스템
             var systems = new GameObject("EnemySystems");
@@ -349,10 +363,14 @@ namespace KnightTower.EditorTools
             list.arraySize = waves.Length;
             for (int i = 0; i < waves.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = waves[i];
             mso.ApplyModifiedPropertiesWithoutUndo();
+            var dso = new SerializedObject(tester);
+            dso.FindProperty("_player").objectReferenceValue = player;
+            dso.FindProperty("_waves").objectReferenceValue = manager;
+            dso.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
-            Debug.Log("[KnightTower] 테스트 환경 배치 완료. 플레이하면 1웨이브부터 시작합니다. (N: 다음 웨이브, T: 전체 기절)");
+            Debug.Log("[KnightTower] 테스트 환경 배치 완료. 플레이하면 1웨이브부터 시작합니다. (1 피해, 2 회복, 3 경험치, 4 주변 도발, T 전체 기절, N 다음 웨이브)");
         }
 
         static void SetHp(Health h, float hp)
