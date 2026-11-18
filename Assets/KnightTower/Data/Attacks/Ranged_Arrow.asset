@@ -16,4 +16,3 @@ MonoBehaviour:
   projectilePrefab: {fileID: 7227760561844144331, guid: 305b826145e861e488a1b21670d25070, type: 3}
   projectileSpeed: 8
   maxDistance: 8
-  muzzleOffset: {x: 0, y: 0.2}

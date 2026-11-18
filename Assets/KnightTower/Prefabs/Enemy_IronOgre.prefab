@@ -637,8 +637,7 @@ MonoBehaviour:
   - hpRatio: 0.25
     pattern: {fileID: 11400000, guid: 3bb5dbe2465054c45896630f90a010a4, type: 2}
   minGapBetweenPatterns: 1.5
-  telegraphCircle: {fileID: 7987490513412451531, guid: a210dad1e55d2a14398251142e2d2b00, type: 3}
-  telegraphRect: {fileID: 7873191818812408227, guid: e99b6d088fd66824499828247c3614ac, type: 3}
+  logPatterns: 1
 --- !u!1 &7572468999215580546
 GameObject:
   m_ObjectHideFlags: 0

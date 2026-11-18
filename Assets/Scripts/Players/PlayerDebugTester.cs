@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace KnightTower.Players
 {
-    // 기능 테스트용. 숫자키로 피해·회복·경험치·도발을, T·N으로 적 기절·다음 웨이브를 실행하고 피격 결과를 찍는다
+    // 기능 테스트용. 숫자키로 피해·회복·경험치·도발을, T·N·B·J로 적 기절·다음 웨이브·보스 웨이브·보스 피해를 실행하고 피격 결과를 찍는다
     public class PlayerDebugTester : MonoBehaviour
     {
         [SerializeField] private PlayerController _player;
@@ -78,9 +78,39 @@ namespace KnightTower.Players
                 StunAll();
             }
 
+            // 진행 중인 웨이브도 건너뛴다(StartNextWave는 웨이브 중에는 무시됨)
             if (keyboard.nKey.wasPressedThisFrame && _waves != null)
             {
-                _waves.StartNextWave();
+                _waves.SkipToNextWave();
+            }
+
+            if (keyboard.bKey.wasPressedThisFrame && _waves != null)
+            {
+                _waves.JumpToBossWave();
+            }
+
+            if (keyboard.jKey.wasPressedThisFrame)
+            {
+                HurtBoss();
+            }
+        }
+
+        // 보스 최대 체력의 10% 피해. 포효(50%·25%) 확인용이며 어그로는 쌓지 않는다
+        private void HurtBoss()
+        {
+            IReadOnlyList<EnemyController> alive = EnemyRegistry.Alive;
+
+            for (int i = alive.Count - 1; i >= 0; i--)
+            {
+                EnemyController enemy = alive[i];
+
+                if (enemy.Data == null || !enemy.Data.isBoss)
+                {
+                    continue;
+                }
+
+                enemy.Health.TakeDamage(DamageInfo.FromPlayer(gameObject, enemy.Health.MaxHp * 0.1f, 0f));
+                Debug.Log($"[Debug] 보스 HP {enemy.Health.Current:0}/{enemy.Health.MaxHp:0} ({enemy.Health.Ratio:P0})");
             }
         }
 
