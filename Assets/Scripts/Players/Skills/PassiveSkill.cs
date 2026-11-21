@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace KnightTower.Players.Skills
 {
-    // 패시브. 순수 좌우로 일정 시간 이동하면 발동해 이동 속도가 오르고 닿는 적을 밀친다
+    // 패시브. 순수 좌우로 일정 시간 이동하면 발동해 이동 속도가 오르고 닿는 적을 밀친다. 발동 중에는 W·S 단독 수직 이동을 막는다
     public class PassiveSkill
     {
         private readonly PlayerSkillContext _context;
@@ -39,6 +39,13 @@ namespace KnightTower.Players.Skills
             {
                 UpdateCharge(moveInput, isShieldActive, deltaTime);
             }
+        }
+
+        // 발동 중 W·S 단독 입력은 미입력으로 바꾼다. 미입력이 이어지면 해제 규칙대로 패시브가 풀린다
+        public Vector2 FilterMoveInput(Vector2 moveInput)
+        {
+            bool isPureVertical = Mathf.Approximately(moveInput.x, 0f) && !Mathf.Approximately(moveInput.y, 0f);
+            return IsActive && isPureVertical ? Vector2.zero : moveInput;
         }
 
         // 방패 들기·찍기 사용 시 패시브와 충전을 초기화한다

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11091a0f93393884abe3d3dd94e0ba8c, type: 3}
+  m_Name: TowerData
+  m_EditorClassIdentifier: 
+  _maxHealth: 1500
+  _attackPower: 25
+  _attackSpeed: 1
+  _bodyRadius: 1
+  _arrowSpeed: 22
+  _arrowDamageRate: 1
+  _maxSkillUpgradeCount: 5
+  _skillDamageBonusPerLevel: 0.2
+  _contactRange: 1
+  _contactInterval: 0.5
+  _contactDamageRate: 0.2

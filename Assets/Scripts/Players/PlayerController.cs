@@ -3,12 +3,13 @@ using KnightTower.Data;
 using KnightTower.Enemies;
 using KnightTower.Players.Boons;
 using KnightTower.Players.Skills;
+using KnightTower.Towers;
 using UnityEngine;
 
 namespace KnightTower.Players
 {
-    // 입력을 모델과 스킬에 넘기고 Rigidbody2D 이동, 뷰 갱신, 적 시스템과의 연결을 맡는다
-    [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
+    // 입력을 모델·스킬·타워 특수능력에 넘기고 Rigidbody2D 이동(타워 벽과 물리 충돌), 뷰 갱신, 적 시스템과의 연결을 맡는다
+    [RequireComponent(typeof(Rigidbody2D), typeof(Health), typeof(CircleCollider2D))]
     public class PlayerController : MonoBehaviour, ITargetable
     {
         [SerializeField] private PlayerData _data;
@@ -16,6 +17,7 @@ namespace KnightTower.Players
         [SerializeField] private PlayerBoon _startingBoon;
         [SerializeField] private PlayerView _view;
         [SerializeField] private Camera _camera;
+        [SerializeField] private TowerController _tower;
 
         private Rigidbody2D _rigidbody;
         private Health _health;
@@ -50,6 +52,9 @@ namespace KnightTower.Players
             _input = new PlayerInputReader();
             _model = new PlayerModel(_data, _health);
             _model.Position = _rigidbody.position;
+            CircleCollider2D bodyCollider = GetComponent<CircleCollider2D>();
+            bodyCollider.offset = Vector2.zero;
+            bodyCollider.radius = _model.BodyRadius;
 
             _model.SetBoon(_startingBoon);
 
@@ -107,7 +112,7 @@ namespace KnightTower.Players
 
             float deltaTime = Time.deltaTime;
             _model.Position = _rigidbody.position;
-            _model.MoveInput = _input.Move;
+            _model.MoveInput = _passive.FilterMoveInput(_input.Move);
             UpdateAim();
             _view.SetFacing(_model.AimDirection.x);
 
@@ -132,6 +137,7 @@ namespace KnightTower.Players
             }
 
             _passive.Tick(_model.MoveInput, _shield.IsActive, deltaTime);
+            UpdateTowerSkillInput();
         }
 
         private void FixedUpdate()
@@ -163,6 +169,11 @@ namespace KnightTower.Players
             return _model.ApplyUpgrade(upgrade);
         }
 
+        public void RecoverByMaxHealthRatio(float ratio)
+        {
+            _model.RecoverByMaxHealthRatio(ratio);
+        }
+
         // 찍기는 방패를 내리고 패시브를 초기화한다. 패시브 중이면 강화 찍기
         private void UseSlam()
         {
@@ -192,12 +203,37 @@ namespace KnightTower.Players
             _view.ShowLance(_lance.LastOrigin, _lance.LastDirection, _lance.LastLength, _lance.LastWidth, isEnhanced);
         }
 
+        // Q를 누르면 조준 시작, 누르는 동안 조준 갱신, 떼면 타워 특수능력 발동
+        private void UpdateTowerSkillInput()
+        {
+            if (_tower == null)
+            {
+                return;
+            }
+
+            if (_input.WasTowerSkillPressed)
+            {
+                _tower.BeginSkillAim();
+            }
+
+            if (_input.IsTowerSkillHeld)
+            {
+                _tower.UpdateSkillAim(_model.AimPoint);
+            }
+
+            if (_input.WasTowerSkillReleased)
+            {
+                _tower.ReleaseSkill(_model.AimPoint);
+            }
+        }
+
         // 마우스 위치를 월드 좌표로 바꿔 바라보는 방향을 구한다
         private void UpdateAim()
         {
             Vector3 pointerScreen = _input.PointerScreenPosition;
             pointerScreen.z = -_camera.transform.position.z;
-            Vector2 toPointer = (Vector2)_camera.ScreenToWorldPoint(pointerScreen) - _model.Position;
+            _model.AimPoint = _camera.ScreenToWorldPoint(pointerScreen);
+            Vector2 toPointer = _model.AimPoint - _model.Position;
 
             if (toPointer.sqrMagnitude > Mathf.Epsilon)
             {
@@ -239,6 +275,12 @@ namespace KnightTower.Players
         {
             _shield.Cancel();
             _passive.Reset();
+
+            if (_tower != null)
+            {
+                _tower.CancelSkillAim();
+            }
+
             _model.MoveInput = Vector2.zero;
             _rigidbody.velocity = Vector2.zero;
             _input.Disable();

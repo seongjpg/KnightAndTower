@@ -1,0 +1,138 @@
+﻿using System;
+using KnightTower.Data;
+using KnightTower.Towers.Skills;
+using UnityEngine;
+
+namespace KnightTower.Towers
+{
+    // 타워 본체. 적의 타겟으로 등록되고, 자동 공격·접촉 피해·특수능력·벽 판정을 돌리며, 피격·파괴를 뷰에 전달한다
+    [RequireComponent(typeof(Health), typeof(BoxCollider2D))]
+    public class TowerController : MonoBehaviour, ITargetable
+    {
+        [SerializeField] private TowerData _data;
+        [SerializeField] private TowerView _view;
+        [SerializeField] private TowerArrow _arrowPrefab;
+        [SerializeField] private TowerSkill _startingSkill;
+
+        private Health _health;
+        private TowerModel _model;
+        private TowerDamageReceiver _damageReceiver;
+        private TowerAutoAttack _autoAttack;
+        private TowerContactAttack _contactAttack;
+        private TowerSkillSlot _skillSlot;
+        private TowerWall _wall;
+
+        public event Action Destroyed;
+
+        public TowerModel Model => _model;
+        public TowerAutoAttack AutoAttack => _autoAttack;
+        public TowerDamageReceiver DamageReceiver => _damageReceiver;
+        public TowerSkillSlot SkillSlot => _skillSlot;
+        public Vector2 Position => _model != null ? _model.Position : (Vector2)transform.position;
+        public float Radius => _model.BodyRadius;
+        public bool IsAlive => _model != null && !_model.IsDead;
+        public TargetKind Kind => TargetKind.Tower;
+        public IDamageable Damageable => _damageReceiver;
+
+        private void Awake()
+        {
+            _health = GetComponent<Health>();
+            _model = new TowerModel(_data, _health, transform.position);
+            _damageReceiver = new TowerDamageReceiver(_health);
+            _autoAttack = new TowerAutoAttack(_model, _data, _arrowPrefab, gameObject);
+            _contactAttack = new TowerContactAttack(_model, _data, gameObject);
+            _model.SetSkill(_startingSkill);
+            TowerSkillContext skillContext = new TowerSkillContext(_model, _view, _autoAttack, gameObject);
+            _skillSlot = new TowerSkillSlot(_model, skillContext);
+            _wall = new TowerWall(transform.position, _data.WallSize);
+            BoxCollider2D wallCollider = GetComponent<BoxCollider2D>();
+            wallCollider.offset = Vector2.zero;
+            wallCollider.size = _data.WallSize;
+        }
+
+        private void OnEnable()
+        {
+            _health.Damaged += HandleDamaged;
+            _health.Died += HandleDied;
+            BattleTargets.RegisterTower(this);
+        }
+
+        private void OnDisable()
+        {
+            _health.Damaged -= HandleDamaged;
+            _health.Died -= HandleDied;
+            BattleTargets.Unregister(this);
+        }
+
+        private void OnDestroy()
+        {
+            _model.Release();
+        }
+
+        private void Update()
+        {
+            if (_model.IsDead)
+            {
+                return;
+            }
+
+            float deltaTime = Time.deltaTime;
+            _autoAttack.Tick(deltaTime);
+            _contactAttack.Tick(deltaTime);
+            _skillSlot.Tick(deltaTime);
+        }
+
+        // 적이 이번 프레임 이동을 마친 뒤 벽 밖으로 밀어낸다
+        private void LateUpdate()
+        {
+            _wall.PushOutEnemies();
+        }
+
+        public bool ApplyUpgrade(UpgradeData upgrade)
+        {
+            return _model.ApplyUpgrade(upgrade);
+        }
+
+        // 웨이브 클리어 시 호출한다. 회복 비율은 TowerData에서 정한다
+        public void RecoverOnWaveClear()
+        {
+            _model.RecoverByMaxHealthRatio(_data.WaveClearHealRatio);
+        }
+
+        public void BeginSkillAim()
+        {
+            _skillSlot.BeginAim();
+        }
+
+        public void UpdateSkillAim(Vector2 aimPoint)
+        {
+            _skillSlot.UpdateAim(aimPoint);
+        }
+
+        public void ReleaseSkill(Vector2 aimPoint)
+        {
+            _skillSlot.Release(aimPoint);
+        }
+
+        public void CancelSkillAim()
+        {
+            _skillSlot.CancelAim();
+        }
+
+        private void HandleDamaged(DamageInfo info, float applied)
+        {
+            if (applied > 0f)
+            {
+                _view.PlayHit();
+            }
+        }
+
+        private void HandleDied()
+        {
+            _skillSlot.Shutdown();
+            _view.PlayDestroyed();
+            Debug.Log("[Tower] 파괴");
+            Destroyed?.Invoke();
+        }
+    }
+}
