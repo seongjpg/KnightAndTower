@@ -1,3 +1,4 @@
+using KnightTower.Audio;
 using UnityEngine;
 
 namespace KnightTower.Enemies
@@ -29,6 +30,10 @@ namespace KnightTower.Enemies
         [Tooltip("예고 시간(초). 이 동안 범위가 차오르고, 끝나는 순간 판정")] public float attackWindup = 0.4f;
         [Tooltip("타격 후 경직(초)")] public float attackRecover = 0.2f;
         [Tooltip("예고 표시 강도. 잡몹은 Faint 권장")] public TelegraphStyle telegraphStyle = TelegraphStyle.Strong;
+
+        [Header("사운드")]
+        [Tooltip("타격(원거리는 발사) 순간 재생")] public SoundCue attackSound;
+        [Tooltip("예고 시작 때 재생(선택)")] public SoundCue windupSound;
 
         [Header("어그로")]
         [Tooltip("어그로 게이지 최대치. 일반 100, 보스 200")] public float aggroMax = 100f;

@@ -34,6 +34,7 @@ namespace KnightTower.Enemies
             ctx.ClearTelegraphs();
 
             AttackFx.PlayStrike(shape, origin, dir, Team.Enemy, TelegraphStyle.Strong);
+            PlayImpact(boss);
             float dmg = boss.Data.attack * damageMultiplier;
             CombatQuery.ForEachAllyInShape(shape, origin, dir,
                 t => t.Damageable?.TakeDamage(DamageInfo.FromEnemy(boss.gameObject, dmg)));

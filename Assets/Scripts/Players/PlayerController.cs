@@ -29,6 +29,10 @@ namespace KnightTower.Players
         private PlayerDamageReceiver _damageReceiver;
 
         public event Action Died;
+        // 사운드 등 표현 계층용 이벤트. 인자는 강화 여부
+        public event Action BasicAttacked;
+        public event Action<bool> Slammed;
+        public event Action<bool> Lanced;
 
         public PlayerModel Model => _model;
         public BasicAttackSkill BasicAttack => _basicAttack;
@@ -129,6 +133,7 @@ namespace KnightTower.Players
             if (_input.IsAttackHeld && _basicAttack.TryUse())
             {
                 _view.ShowAttack(_model.Position, _model.AimDirection, _skillData.BasicRange);
+                BasicAttacked?.Invoke();
             }
 
             _passive.Tick(_model.MoveInput, _shield.IsActive, deltaTime);
@@ -176,6 +181,7 @@ namespace KnightTower.Players
             _passive.Reset();
             _slam.TryUse(isEnhanced);
             _view.ShowSlam(_model.Position, _skillData.SlamRadius, _skillData.SlamStunRadius, isEnhanced);
+            Slammed?.Invoke(isEnhanced);
         }
 
         // 랜스 어택은 방패를 내리지만 패시브는 유지한다. 패시브 중이면 강화 랜스 어택
@@ -190,6 +196,7 @@ namespace KnightTower.Players
             _shield.Cancel();
             _lance.TryUse(isEnhanced);
             _view.ShowLance(_lance.LastOrigin, _lance.LastDirection, _lance.LastLength, _lance.LastWidth, isEnhanced);
+            Lanced?.Invoke(isEnhanced);
         }
 
         // 마우스 위치를 월드 좌표로 바꿔 바라보는 방향을 구한다

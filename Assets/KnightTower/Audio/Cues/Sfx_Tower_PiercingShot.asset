@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c2e1dcb45de894f8decbb7df0c418d, type: 3}
+  m_Name: Sfx_Tower_PiercingShot
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 1da4254a1f549b643ae1d8424ff006f9, type: 3}
+  group: 2
+  volume: 0.85
+  volumeVariance: 0.1
+  pitchMin: 0.95
+  pitchMax: 1.05
+  minInterval: 0
+  maxVoices: 2
+  panByPosition: 1

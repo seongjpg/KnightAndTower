@@ -1,4 +1,5 @@
 using System.Collections;
+using KnightTower.Audio;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,11 +15,17 @@ namespace KnightTower.Enemies
         [Tooltip("사용 후 다시 쓸 수 있기까지(초)")] public float cooldown = 8f;
         [Tooltip("스폰 후 첫 사용까지 대기(초)")] public float initialDelay = 2f;
 
+        [Header("사운드")]
+        [Tooltip("패턴 시작(예고) 때 재생")] public SoundCue startSound;
+        [Tooltip("타격·돌진 등 실제로 터지는 순간 재생")] public SoundCue impactSound;
+
         /// <summary>지금 시작할 수 있는가(거리 조건 등). HP 트리거 전용 패턴은 false.</summary>
         public virtual bool CanStart(EnemyController boss, ITargetable target) => true;
 
         /// <summary>패턴 본체. 기절 등으로 중단되면 코루틴이 그대로 멈추고 ctx가 정리된다.</summary>
         public abstract IEnumerator Execute(BossContext ctx);
+
+        protected void PlayImpact(EnemyController boss) => impactSound.PlayAt(boss.Position);
 
         /// <summary>time초 동안 예고 안쪽을 0→100% 채운다.</summary>
         protected static IEnumerator FillTelegraph(AttackVisual v, float time)

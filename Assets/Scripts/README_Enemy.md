@@ -17,6 +17,7 @@
 | 3. 보스 테스트 환경 배치 | 2번과 같고 10웨이브(보스)부터 시작 | 보스만 볼 때 |
 | 4. 공격 예고·모션 적용 | 예고용 프리팹과 `Resources/AttackVisualSettings`를 만들고, 기존 적 데이터에 예고 수치만 넣는다(다른 수치 유지). 보스 내려찍기가 부채꼴로 저장돼 있으면 원형으로 되돌린다 | 1번을 예고 기능 추가 전에 실행했다면 1회 |
 | 5. 체력 UI 추가 | 적 프리팹과 지금 열린 씬의 타워·기사에 머리 위 체력바, 씬에 HUD를 붙인다. 4번과 같은 내려찍기 복원도 한다 | 체력 UI 추가 전에 만든 씬이라면 1회 |
+| 6. 사운드 설정 | 임시 효과음 19개 합성, 효과음별 SoundCue 생성, 적·보스·타워·기사에 연결, 프로젝트의 오디오 믹서를 그룹 이름으로 자동 연결 | 처음 1회, 믹서를 만든 뒤 1회 더 |
 
 새로 시작한다면 **1번 → 2번(또는 3번) → 플레이**면 끝입니다.
 
@@ -57,6 +58,53 @@
 - 새 씬은 3번 메뉴, 기존 씬은 WaveManager의 **Start From Wave**를 10으로 바꾸거나 플레이 중 **B**를 누릅니다.
 - 콘솔에 `[Boss] 내려찍기 시작 (타겟: 기사, HP 80%)`처럼 패턴 시작과 중단이 찍힙니다. 보스 프리팹의 BossPatternModule에서 Log Patterns로 끌 수 있습니다.
 - 기사가 가까이(2.5타일 안) 있으면 내려찍기, 4타일 이상 떨어지면 돌진입니다. 도발 중이면 기사 쪽으로, 아니면 타워 쪽으로 돌진합니다. 돌진 중 E나 T로 기절시키면 끊깁니다.
+
+## 사운드
+
+공격할 때 소리가 나고, 오디오 믹서에서 그룹별로 나눠 조절합니다.
+
+### 설정 순서
+
+1. **6번 메뉴**를 실행합니다. `Assets/KnightTower/Audio/`에 임시 효과음(`Placeholder/*.wav`)과 효과음별 SoundCue(`Cues/Sfx_*.asset`)가 생기고, 적 데이터·보스 패턴·타워·씬의 기사에 연결됩니다. 이 상태로도 소리는 바로 납니다(믹서 없이 출력).
+2. 오디오 믹서를 만듭니다. 유니티는 코드로 믹서를 만들 수 없어서 이것만 직접 합니다.
+   - Project 창에서 우클릭 > Create > **Audio Mixer**, 이름은 자유(예: `GameMixer`)
+   - 현재 구성:
+
+     ```
+     Master
+     ├─ Sfx
+     │  ├─ Knight    ← 기사 스킬 6종
+     │  ├─ Monster   ← 고블린·늑대·궁수·오크
+     │  └─ Boss      ← 철갑 오우거 공격, 내려찍기·돌진·포효
+     └─ Setting      ← 설정·UI 소리
+     ```
+
+   - 그룹은 이름으로 찾습니다(대소문자 무관, 한글 몬스터/기사/보스/설정도 인식). 전용 그룹이 없는 소리는 **Sfx**로 갑니다. 지금은 Tower 그룹이 없어서 타워 소리가 Sfx로 나갑니다. 타워만 따로 조절하고 싶으면 Sfx 아래에 Tower 그룹을 추가하고 6번 메뉴를 다시 실행하면 됩니다.
+   - 볼륨 슬라이더를 쓸 거라면 각 그룹 Inspector의 Volume을 우클릭 > Expose하고, Exposed Parameters에서 이름을 `MasterVolume`, `SfxVolume`, `KnightVolume`, `MonsterVolume`, `BossVolume`, `SettingVolume`으로 바꿉니다.
+3. **6번 메뉴를 한 번 더** 실행하면 믹서와 그룹이 `KnightTower/Resources/SoundSettings`에 자동 연결됩니다.
+
+### 효과음 목록
+
+| 구분 | 항목 | 연결 위치 | 재생 시점 |
+| --- | --- | --- | --- |
+| 몬스터 | 고블린 / 늑대 / 오크 방패병 | 각 EnemyData의 Attack Sound | 예고가 끝나고 타격하는 순간 |
+| 보스 | 철갑 오우거 기본 공격 | EnemyData의 Attack Sound | 예고가 끝나고 타격하는 순간 |
+| 몬스터 | 스켈레톤 궁수 | EnemyData의 Attack Sound | 화살을 쏘는 순간 |
+| 보스 | 내려찍기 / 돌진 / 분노의 포효 | 보스 패턴 에셋의 Impact Sound | 내려찍는 순간 / 돌진 출발 / 포효 |
+| 기사 | 기본 공격, 방패 들기, 찍기, 강화 찍기, 랜스 어택, 강화 랜스 어택 | 기사의 PlayerAudio 컴포넌트 | 각 스킬을 쓰는 순간 |
+| 타워 | 타워 공격 | `Audio/TowerSounds`의 Attack | 화살 발사 |
+| 타워 | 원거리 광역 / 레이저 / 단일 고출력 / 범위(주변 반경) | `Audio/TowerSounds`의 특수능력 칸 | 타워 특수능력(Q) 구현 시 연결 필요 |
+
+- 적에게는 예고 시작 때 나는 Windup Sound, 보스 패턴에는 시작 때 나는 Start Sound 칸도 있습니다(비워 두면 안 남).
+- **진짜 음원으로 바꿀 때:** `Cues/Sfx_*.asset`의 Clips에 넣기만 하면 됩니다. 여러 개 넣으면 무작위로 골라 재생합니다.
+- **볼륨·피치:** Cue마다 볼륨, 볼륨 랜덤, 피치 범위를 조절합니다. 그룹 전체는 믹서에서 조절합니다.
+- **몰림 방지:** 고블린 20마리가 동시에 때려도 Cue별 최소 간격(Min Interval)과 최대 동시 재생 수(Max Voices)로 걸러집니다. 전체 동시 재생은 24개(SoundSettings의 Voice Count)입니다.
+- 화면 왼쪽에서 난 소리는 왼쪽, 오른쪽은 오른쪽으로 살짝 치우쳐 들립니다(SoundSettings의 Pan Amount).
+- **설정 화면 슬라이더:** `SoundVolume.SetMaster(0~1)`, `SoundVolume.SetSfx(0~1)`, `SoundVolume.Set(SoundGroup.Boss, 0~1)` 등.
+- **그룹은 Cue의 Group 칸으로 정합니다:** Monster, Boss, Knight, Tower, UI(=Setting), Bgm.
+- **타워 특수능력 구현 시:** 발동하는 곳에서 `sounds.PlaySpecial(TowerSpecialType.Laser, 위치)`처럼 부르면 됩니다.
+- **새 몬스터·패턴:** 데이터 에셋의 사운드 칸에 Cue만 넣으면 됩니다. 코드 수정은 없습니다.
+- **코드에서 직접 재생:** `cue.PlayAt(위치)`(Cue가 비어 있어도 에러 없음).
 
 ## 공격 범위 예고·모션
 
@@ -99,6 +147,7 @@
 
 ```
 Scripts/
+  Audio/          SoundCue, SoundSettings, SoundPlayer·SoundVolume, TowerSoundSet
   Common/         ITargetable, IDamageable, DamageInfo, BattleTargets, Health, PrefabPool, PooledObject, RuntimeSprites
     Combat/       AttackShape, AttackRunner, AttackFx, AttackVisual, AttackVisualSettings, ShapeMesh
   Enemy/
@@ -109,7 +158,8 @@ Scripts/
     Spawn/        WaveData(SO), EnemySpawner, WaveManager
   UI/             WorldHealthBar, BattleHUD
   Test/           DummyTower, TowerContactDamage, DebugKnight, DebugInput   ← 임시
-  Editor/         KnightTowerSetup (에셋·씬 자동 생성 메뉴)
+  Players/        PlayerController 등 기사(동료 작업) + PlayerAudio(기사 사운드)
+  Editor/         KnightTowerSetup (에셋·씬 자동 생성 메뉴 1~5), KnightTowerSoundSetup (6번 사운드 메뉴)
 ```
 
 - **새 일반 몹:** EnemyData 에셋 하나를 만들고, 기존 적 프리팹을 복제해 `EnemyController.data`만 바꾸면 됩니다. 코드 수정은 없습니다.
@@ -157,3 +207,6 @@ Scripts/
 | 2026-11-18 | 보스 내려찍기를 원래 원형 판정으로 복원 |
 | 2026-11-18 | 체력 UI(머리 위 체력바, HUD), 5번 메뉴 |
 | 2026-11-18 | N 키 수정: 진행 중인 웨이브도 건너뛰도록. 디버그 키가 기사 사망 후에도 동작 |
+| 2026-11-18 | 플레이어(동료 작업) 병합. 테스트 키를 PlayerDebugTester로 통합 |
+| 2026-11-22 | 사운드: SoundCue·믹서 그룹(몬스터/기사/타워), 공격 사운드 19종 임시 효과음, 6번 메뉴 |
+| 2026-11-22 | 믹서 구성 반영: Boss 그룹 추가(오우거·보스 패턴), 전용 그룹이 없으면 Sfx로, Setting 그룹 인식 |

@@ -1,4 +1,5 @@
 using System;
+using KnightTower.Audio;
 using UnityEngine;
 
 namespace KnightTower.Enemies
@@ -183,10 +184,12 @@ namespace KnightTower.Enemies
                 Shape = data.attackShape,
             };
             attackCooldown = data.attackInterval;
+            if (data.attackWindup > 0f) data.windupSound.PlayAt(ctx.Origin);
             attack.Begin(ctx.Shape, ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
                 Team.Enemy, data.telegraphStyle, behaviour.PlaysStrikeFx, () =>
                 {
                     if (!IsAlive) return;
+                    data.attackSound.PlayAt(Position);
                     behaviour.Strike(this, ctx);
                     if (View != null) View.PlayAttack();
                 });

@@ -33,6 +33,8 @@ MonoBehaviour:
   attackWindup: 0.8
   attackRecover: 0.2
   telegraphStyle: 1
+  attackSound: {fileID: 11400000, guid: 5aa9dd6ff1de4cf4ca9de4bd4227e1a2, type: 2}
+  windupSound: {fileID: 0}
   aggroMax: 100
   aggroMultiplier: 1
   immuneStun: 0

@@ -39,6 +39,7 @@ namespace KnightTower.Enemies
             yield return FillTelegraph(tele, windup);
             ctx.ClearTelegraphs();
             AttackFx.PlayStrike(path, boss.Position, dir, Team.Enemy, TelegraphStyle.Strong);
+            PlayImpact(boss); // 돌진 출발
 
             float dmg = boss.Data.attack * damageMultiplier;
             var hit = new HashSet<ITargetable>();
