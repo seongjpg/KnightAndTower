@@ -25,6 +25,11 @@ namespace KnightTower.Enemies
         /// <summary>타격 순간 범위 이펙트(휘두르기 등)를 재생할지. 원거리는 투사체가 모션이라 false.</summary>
         public virtual bool PlaysStrikeFx => true;
 
+        /// <summary>
+        /// 대상 한 명만 노리는 공격인가. 참이면 예고가 바닥 범위 대신 대상 발밑 표식으로 뜨고 대상을 따라간다.
+        /// </summary>
+        public virtual bool IsSingleTarget(EnemyController self) => false;
+
         /// <summary>예고가 끝나는 순간 호출.</summary>
         public abstract void Strike(EnemyController self, AttackContext ctx);
 
