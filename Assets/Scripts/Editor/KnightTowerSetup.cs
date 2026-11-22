@@ -21,6 +21,7 @@ namespace KnightTower.EditorTools
     ///  4. 공격 예고·모션 적용 — 예고 프리팹·설정 생성 + 기존 적 데이터에 예고 수치만 기입
     ///  5. 체력 UI 추가 — 적 프리팹·현재 씬의 타워/기사에 머리 위 체력바, 씬에 HUD
     ///  6. 사운드 설정 — KnightTowerSoundSetup.cs (임시 효과음, Cue, 믹서 연결)
+    ///  7. 설정창 추가 — KnightTowerUiSetup.cs (설정·일시정지 창)
     /// 플레이스홀더 스프라이트(원/사각, 64px = 1타일)도 함께 만든다.
     /// </summary>
     public static class KnightTowerSetup
@@ -568,6 +569,7 @@ namespace KnightTower.EditorTools
             dso.ApplyModifiedPropertiesWithoutUndo();
 
             KnightTowerSoundSetup.ApplyToScene(); // 사운드 에셋이 있으면 기사·타워에 연결(6번 메뉴)
+            KnightTowerUiSetup.AddSettingsMenu(); // 설정·일시정지 창(7번 메뉴)
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
             Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 {startWave}웨이브부터 시작합니다. (1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F4 능력치 강화, F5~F8 특수능력 교체, F9 특수능력 업그레이드, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");

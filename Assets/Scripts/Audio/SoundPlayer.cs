@@ -26,6 +26,9 @@ namespace KnightTower.Audio
         /// <summary>전체 음소거(일시정지 메뉴 등)</summary>
         public static bool Muted { get; set; }
 
+        /// <summary>효과음 전체 배율. 믹서에 SfxVolume 파라미터가 없을 때 설정창 효과음 볼륨이 여기로 들어온다.</summary>
+        public static float VolumeScale { get; set; } = 1f;
+
         public static AudioSource Play(SoundCue cue, Vector2 position)
         {
             if (Muted || cue == null || !cue.HasClip) return null;
@@ -41,7 +44,7 @@ namespace KnightTower.Audio
             var src = voice.Source;
             src.clip = cue.PickClip();
             src.outputAudioMixerGroup = settings != null ? settings.GroupOf(cue.group) : null;
-            src.volume = cue.volume * (1f - Random.Range(0f, cue.volumeVariance));
+            src.volume = cue.volume * (1f - Random.Range(0f, cue.volumeVariance)) * VolumeScale;
             src.pitch = Random.Range(Mathf.Min(cue.pitchMin, cue.pitchMax), Mathf.Max(cue.pitchMin, cue.pitchMax));
             src.panStereo = cue.panByPosition ? PanOf(position, settings != null ? settings.panAmount : 0.5f) : 0f;
             src.Play();
@@ -132,29 +135,37 @@ namespace KnightTower.Audio
             lastPlayed.Clear();
             root = null;
             Muted = false;
+            VolumeScale = 1f;
         }
     }
 
-    /// <summary>믹서 그룹별 볼륨 조절(설정 화면 슬라이더용). 0~1 → dB로 변환한다.</summary>
+    /// <summary>믹서 그룹별 볼륨 조절(설정창 슬라이더용). 0~1 → dB로 변환한다.</summary>
     public static class SoundVolume
     {
         static bool warned;
 
-        public static void SetMaster(float linear) => SetParam(SoundSettings.Instance?.masterVolumeParam, linear);
-        public static void SetSfx(float linear) => SetParam(SoundSettings.Instance?.sfxVolumeParam, linear);
-        public static void Set(SoundGroup group, float linear) => SetParam(SoundSettings.Instance?.ParamOf(group), linear);
+        public static void SetMaster(float linear) => TrySetMaster(linear);
+        public static void SetSfx(float linear) => TrySetSfx(linear);
+        public static void Set(SoundGroup group, float linear) => TrySet(group, linear);
+
+        /// <summary>적용됐으면 true. 믹서나 Exposed Parameter가 없으면 false.</summary>
+        public static bool TrySetMaster(float linear) => SetParam(SoundSettings.Instance?.masterVolumeParam, linear, true);
+        public static bool TrySetSfx(float linear) => SetParam(SoundSettings.Instance?.sfxVolumeParam, linear, true);
+        public static bool TrySet(SoundGroup group, float linear, bool warn = true) => SetParam(SoundSettings.Instance?.ParamOf(group), linear, warn);
 
         public static float ToDecibel(float linear) => Mathf.Log10(Mathf.Clamp(linear, 0.0001f, 1f)) * 20f;
 
-        static void SetParam(string param, float linear)
+        static bool SetParam(string param, float linear, bool warn)
         {
             var settings = SoundSettings.Instance;
-            if (settings == null || settings.mixer == null || string.IsNullOrEmpty(param)) return;
-            if (!settings.mixer.SetFloat(param, ToDecibel(linear)) && !warned)
+            if (settings == null || settings.mixer == null || string.IsNullOrEmpty(param)) return false;
+            if (settings.mixer.SetFloat(param, ToDecibel(linear))) return true;
+            if (warn && !warned)
             {
                 warned = true;
-                Debug.LogWarning($"[Sound] 믹서에 '{param}' Exposed Parameter가 없습니다. 그룹 Volume을 우클릭해 Expose 후 이름을 맞춰 주세요.");
+                Debug.LogWarning($"[Sound] 믹서에 '{param}' Exposed Parameter가 없어 코드 볼륨으로 대신합니다. 그룹 Volume을 우클릭해 Expose 후 이름을 맞추면 믹서로 조절됩니다.");
             }
+            return false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

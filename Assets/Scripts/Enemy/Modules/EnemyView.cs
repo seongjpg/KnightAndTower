@@ -25,6 +25,7 @@ namespace KnightTower.Enemies
         float flashTimer;
         float punchTimer;
         Vector3 baseScale = Vector3.one;
+        AggroModule aggroModule;
 
         void Awake()
         {
@@ -36,16 +37,28 @@ namespace KnightTower.Enemies
             }
 
             var aggro = GetComponent<AggroModule>();
+            aggroModule = aggro;
             var status = GetComponent<StatusModule>();
             var health = GetComponent<Health>();
             aggro.GaugeChanged += OnGaugeChanged;
-            aggro.TauntChanged += t => { if (tauntIcon) tauntIcon.SetActive(t); };
+            aggro.TauntChanged += t => { if (tauntIcon) tauntIcon.SetActive(t && GameSettings.ShowAggro); };
             status.StunChanged += s => { if (stunIcon) stunIcon.SetActive(s); };
             health.Damaged += (_, applied) => { if (applied > 0f) Flash(); };
             health.Died += () => { if (animator) animator.SetTrigger("Dead"); HideOverlays(); };
         }
 
         public void Setup(EnemyController o, EnemyData data) => owner = o;
+
+        // 설정창에서 어그로 표시를 켜고 끄면 바로 반영
+        void OnEnable() => GameSettings.Changed += RefreshAggroVisibility;
+        void OnDisable() => GameSettings.Changed -= RefreshAggroVisibility;
+
+        void RefreshAggroVisibility()
+        {
+            if (aggroModule == null || owner == null || !owner.IsAlive) return;
+            OnGaugeChanged(aggroModule.Gauge, aggroModule.Max);
+            if (tauntIcon) tauntIcon.SetActive(aggroModule.IsTaunted && GameSettings.ShowAggro);
+        }
 
         public void ResetModule()
         {
@@ -73,7 +86,7 @@ namespace KnightTower.Enemies
 
         void OnGaugeChanged(float gauge, float max)
         {
-            if (aggroBarRoot) aggroBarRoot.SetActive(gauge > 0f && owner != null && owner.IsAlive);
+            if (aggroBarRoot) aggroBarRoot.SetActive(gauge > 0f && owner != null && owner.IsAlive && GameSettings.ShowAggro);
             if (aggroBarFill)
             {
                 var s = aggroBarFill.localScale;

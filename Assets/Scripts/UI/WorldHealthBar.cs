@@ -54,6 +54,7 @@ namespace KnightTower.UI
 
         void OnEnable()
         {
+            GameSettings.Changed += Refresh;
             // 풀에서 다시 나온 적: 가득 찬 상태로
             if (root == null) return;
             ratio = trailRatio = 1f;
@@ -122,10 +123,13 @@ namespace KnightTower.UI
             }
         }
 
+        void OnDisable() => GameSettings.Changed -= Refresh;
+
         void Refresh()
         {
             if (root == null) return;
-            bool visible = !health.IsDead && (showWhenFull || ratio < 0.999f);
+            // showWhenFull = 이 바의 기본 동작(기사·타워 항상). 설정창 "머리 위 체력바"가 덮어쓴다
+            bool visible = !health.IsDead && GameSettings.HealthBarVisible(showWhenFull, ratio < 0.999f);
             root.gameObject.SetActive(visible);
             SetScale(fillPivot, ratio);
             SetScale(trailPivot, trailRatio);

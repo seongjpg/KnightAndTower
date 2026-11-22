@@ -185,8 +185,10 @@ namespace KnightTower.Enemies
             };
             attackCooldown = data.attackInterval;
             if (data.attackWindup > 0f) data.windupSound.PlayAt(ctx.Origin);
+            // 설정창 "몬스터 공격 예고"를 반영. 보스 예고는 항상 데이터대로(진하게)
+            var style = data.isBoss ? data.telegraphStyle : GameSettings.ResolveMobTelegraph(data.telegraphStyle);
             attack.Begin(ctx.Shape, ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
-                Team.Enemy, data.telegraphStyle, behaviour.PlaysStrikeFx, () =>
+                Team.Enemy, style, behaviour.PlaysStrikeFx, () =>
                 {
                     if (!IsAlive) return;
                     data.attackSound.PlayAt(Position);

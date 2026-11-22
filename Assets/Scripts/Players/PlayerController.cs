@@ -3,6 +3,7 @@ using KnightTower.Data;
 using KnightTower.Enemies;
 using KnightTower.Players.Boons;
 using KnightTower.Players.Skills;
+using KnightTower.UI;
 using UnityEngine;
 
 namespace KnightTower.Players
@@ -109,6 +110,12 @@ namespace KnightTower.Players
                 return;
             }
 
+            // 일시정지(설정창 등) 중에는 입력을 받지 않는다
+            if (GamePause.IsPaused)
+            {
+                return;
+            }
+
             float deltaTime = Time.deltaTime;
             _model.Position = _rigidbody.position;
             _model.MoveInput = _input.Move;
@@ -130,7 +137,8 @@ namespace KnightTower.Players
                 UseLance();
             }
 
-            if (_input.IsAttackHeld && _basicAttack.TryUse())
+            // UI 버튼을 누른 클릭은 공격으로 치지 않는다
+            if (_input.IsAttackHeld && !UiFactory.PointerOverUI && _basicAttack.TryUse())
             {
                 _view.ShowAttack(_model.Position, _model.AimDirection, _skillData.BasicRange);
                 BasicAttacked?.Invoke();

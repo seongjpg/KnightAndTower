@@ -1,4 +1,5 @@
 using KnightTower.Enemies;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,30 +16,28 @@ namespace KnightTower.UI
         [SerializeField] Color towerColor = new Color(0.95f, 0.75f, 0.25f);
         [SerializeField] Color knightColor = new Color(0.3f, 0.8f, 0.4f);
         [SerializeField] Color bossColor = new Color(0.85f, 0.2f, 0.2f);
-        [SerializeField] int fontSize = 22;
+        [SerializeField] float fontSize = 24f;
 
         class Bar
         {
             public GameObject Root;
             public RectTransform Fill, Trail;
-            public Text Label, Value;
+            public TMP_Text Label, Value;
             public float Ratio = 1f, TrailRatio = 1f, TrailWait;
         }
 
         Bar tower, knight, boss;
-        Text waveText;
-        Font font;
+        TMP_Text waveText;
         WaveManager waves;
         EnemyController currentBoss;
 
         void Start()
         {
-            font = LoadFont();
             var canvas = BuildCanvas();
             tower = BuildBar(canvas, "Tower", new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(720f, 28f), towerColor);
             boss = BuildBar(canvas, "Boss", new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(900f, 22f), bossColor);
             knight = BuildBar(canvas, "Knight", new Vector2(0f, 0f), new Vector2(40f, 50f), new Vector2(360f, 22f), knightColor);
-            waveText = BuildText(canvas, "Wave", new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(500f, 40f), TextAnchor.UpperLeft);
+            waveText = BuildText(canvas, "Wave", new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(500f, 40f), TextAlignmentOptions.TopLeft);
             boss.Root.SetActive(false);
 #if UNITY_2023_1_OR_NEWER
             waves = FindFirstObjectByType<WaveManager>();
@@ -133,8 +132,8 @@ namespace KnightTower.UI
             bar.Trail = Img(root, "Trail", new Color(1f, 1f, 1f, 0.8f), Vector2.zero, Vector2.zero);
             bar.Fill = Img(root, "Fill", color, Vector2.zero, Vector2.zero);
 
-            bar.Label = BuildText(root, "Label", new Vector2(0f, 1f), new Vector2(0f, 4f), new Vector2(size.x, 30f), TextAnchor.LowerLeft);
-            bar.Value = BuildText(root, "Value", new Vector2(1f, 1f), new Vector2(0f, 4f), new Vector2(size.x, 30f), TextAnchor.LowerRight);
+            bar.Label = BuildText(root, "Label", new Vector2(0f, 1f), new Vector2(0f, 4f), new Vector2(size.x, 30f), TextAlignmentOptions.BottomLeft);
+            bar.Value = BuildText(root, "Value", new Vector2(1f, 1f), new Vector2(0f, 4f), new Vector2(size.x, 30f), TextAlignmentOptions.BottomRight);
             ((RectTransform)bar.Label.transform).pivot = new Vector2(0f, 0f);
             ((RectTransform)bar.Value.transform).pivot = new Vector2(1f, 0f);
             return bar;
@@ -156,18 +155,11 @@ namespace KnightTower.UI
             return rt;
         }
 
-        Text BuildText(RectTransform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, TextAnchor align)
+        TMP_Text BuildText(RectTransform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, TextAlignmentOptions align)
         {
-            var rt = Rect(parent, name, anchor, anchor, pos, size);
-            var text = rt.gameObject.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
-            text.alignment = align;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var outline = rt.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            // TextMeshPro + 외곽선(밝은 맵 위에서도 읽히게)
+            var text = UiFactory.Label(parent, name, "", fontSize, align, Color.white, anchor, anchor, pos, size);
+            UiFactory.Outline(text, 0.22f);
             return text;
         }
 
@@ -182,13 +174,6 @@ namespace KnightTower.UI
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
             return rt;
-        }
-
-        /// <summary>한글이 나오도록 OS 폰트 사용(윈도우 맑은 고딕, 맥 애플 SD 고딕).</summary>
-        Font LoadFont()
-        {
-            var f = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Arial" }, fontSize);
-            return f;
         }
     }
 }
