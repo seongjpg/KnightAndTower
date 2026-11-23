@@ -33,11 +33,14 @@ namespace KnightTower
         bool playStrikeFx;
         Action onStrike;
         AttackVisual telegraph;
+        Func<Vector2> follow;
 
+        /// <param name="followTarget">있으면 예고·타격 이펙트 위치가 매 프레임 이 위치를 따라간다(단일 대상 표식)</param>
         public void Begin(AttackShape attackShape, Vector2 attackOrigin, Vector2 direction, float windupTime, float recoverTime,
-            Team side, TelegraphStyle telegraphStyle, bool playFx, Action strike)
+            Team side, TelegraphStyle telegraphStyle, bool playFx, Action strike, Func<Vector2> followTarget = null)
         {
             Cancel();
+            follow = followTarget;
             shape = attackShape;
             origin = attackOrigin;
             dir = direction.sqrMagnitude > 0.000001f ? direction.normalized : Vector2.right;
@@ -61,6 +64,11 @@ namespace KnightTower
             {
                 case Phase.Windup:
                     timer += dt;
+                    if (follow != null)
+                    {
+                        origin = follow();
+                        if (telegraph != null) telegraph.MoveTo(shape.Anchor(origin, dir));
+                    }
                     if (telegraph != null) telegraph.SetProgress(WindupProgress);
                     if (timer >= windup) Strike();
                     break;
@@ -79,6 +87,7 @@ namespace KnightTower
             AttackFx.Release(telegraph);
             telegraph = null;
             onStrike = null;
+            follow = null;
             Current = Phase.Idle;
         }
 

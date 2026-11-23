@@ -417,7 +417,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8048fedef89007f429c7a96a3083d091, type: 2}
   - {fileID: 11400000, guid: cc9e99909de719240847c40ce3ef18f0, type: 2}
   startOnPlay: 1
-  startFromWave: 1
+  startFromWave: 0
   autoAdvance: 1
   delayBetweenWaves: 3
 --- !u!114 &577309087
@@ -872,6 +872,7 @@ MonoBehaviour:
   attackSpeed: 1
   shotLine: {fileID: 1090925473}
   markerColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  sounds: {fileID: 11400000, guid: fafab5dac3ce93746be13f74caec144c, type: 2}
 --- !u!114 &1090925476
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1070,6 +1071,51 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &1344336577
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1344336579}
+  - component: {fileID: 1344336578}
+  m_Layer: 0
+  m_Name: SettingsMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1344336578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344336577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83d9054899f51dd41b4b5e7911e02e01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sortingOrder: 200
+--- !u!4 &1344336579
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344336577}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1382112890
 GameObject:
   m_ObjectHideFlags: 0
@@ -1309,6 +1355,7 @@ GameObject:
   - component: {fileID: 1821741073}
   - component: {fileID: 1821741072}
   - component: {fileID: 1821741071}
+  - component: {fileID: 1821741078}
   m_Layer: 0
   m_Name: Knight
   m_TagString: Untagged
@@ -1456,6 +1503,27 @@ Transform:
   - {fileID: 691345301}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1821741078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1821741070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1772898cc153494d8115af0396428af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  basicAttack: {fileID: 11400000, guid: fda8c53960b640d4492b41111994d009, type: 2}
+  shieldRaise: {fileID: 11400000, guid: 2c4d0566586e4a94abea2f9f47cb9398, type: 2}
+  slam: {fileID: 11400000, guid: 6589aed71ee5dd043826b2aaffa42535, type: 2}
+  enhancedSlam: {fileID: 11400000, guid: 0e5b41d85095af142afc0b1f245434e8, type: 2}
+  lance: {fileID: 11400000, guid: 30ab671f0d2baa14bb271ce59e217083, type: 2}
+  enhancedLance: {fileID: 11400000, guid: 3409eeb919d77474d851fa502ed9a9de, type: 2}
+  footstep: {fileID: 11400000, guid: a6e7bbc285046124a8d7013e5b4169c2, type: 2}
+  stepDistance: 0.9
+  minStepSpeed: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1465,3 +1533,4 @@ SceneRoots:
   - {fileID: 1821741077}
   - {fileID: 1382112892}
   - {fileID: 577309088}
+  - {fileID: 1344336579}

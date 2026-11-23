@@ -1,4 +1,5 @@
 using System;
+using KnightTower.Audio;
 using UnityEngine;
 
 namespace KnightTower.Enemies
@@ -174,22 +175,29 @@ namespace KnightTower.Enemies
         void BeginAttack(ITargetable target)
         {
             var behaviour = data.attackBehaviour;
+            bool single = behaviour.IsSingleTarget(this);
             var ctx = new AttackContext
             {
                 Self = this,
                 Target = target,
                 Origin = Position,
                 Direction = (target.Position - Position).normalized,
-                Shape = data.attackShape,
+                // 단일 공격: 대상 발밑에 몸보다 조금 큰 원 표식
+                Shape = single ? AttackShape.Single(target.Radius + 0.25f) : data.attackShape,
             };
             attackCooldown = data.attackInterval;
-            attack.Begin(ctx.Shape, ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
-                Team.Enemy, data.telegraphStyle, behaviour.PlaysStrikeFx, () =>
+            if (data.attackWindup > 0f) data.windupSound.PlayAt(ctx.Origin);
+            // 설정창 "몬스터 공격 예고"를 반영. 보스 예고는 항상 데이터대로(진하게)
+            var style = data.isBoss ? data.telegraphStyle : GameSettings.ResolveMobTelegraph(data.telegraphStyle);
+            attack.Begin(ctx.Shape, single ? target.Position : ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
+                Team.Enemy, style, behaviour.PlaysStrikeFx, () =>
                 {
                     if (!IsAlive) return;
+                    data.attackSound.PlayAt(Position);
                     behaviour.Strike(this, ctx);
                     if (View != null) View.PlayAttack();
-                });
+                },
+                single ? (Func<Vector2>)(() => BattleTargets.IsValid(target) ? target.Position : Position) : null);
         }
 
         void OnDamaged(DamageInfo info, float applied)

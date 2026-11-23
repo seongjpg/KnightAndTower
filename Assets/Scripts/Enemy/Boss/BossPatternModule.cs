@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using KnightTower.Audio;
 using UnityEngine;
 
 namespace KnightTower.Enemies
@@ -127,6 +128,7 @@ namespace KnightTower.Enemies
                 string who = ctx.Target == null ? "없음" : ctx.Target.Kind == TargetKind.Player ? "기사" : "타워";
                 Debug.Log($"[Boss] {p.displayName} 시작 (타겟: {who}, HP {owner.Health.Ratio:P0})");
             }
+            p.startSound.PlayAt(owner.Position);
             PatternStarted?.Invoke(p);
             yield return p.Execute(ctx);
             Finish();

@@ -52,6 +52,9 @@ namespace KnightTower
             SetProgress(0f);
         }
 
+        /// <summary>표시 위치만 옮긴다(대상을 따라가는 예고).</summary>
+        public void MoveTo(Vector2 anchor) => transform.position = anchor;
+
         /// <summary>예고 진행도 0~1. 원·부채꼴은 바깥으로, 직선은 앞으로 차오른다.</summary>
         public void SetProgress(float p)
         {

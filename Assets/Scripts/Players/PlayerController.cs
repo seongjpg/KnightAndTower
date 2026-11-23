@@ -3,13 +3,13 @@ using KnightTower.Data;
 using KnightTower.Enemies;
 using KnightTower.Players.Boons;
 using KnightTower.Players.Skills;
-using KnightTower.Towers;
+using KnightTower.UI;
 using UnityEngine;
 
 namespace KnightTower.Players
 {
-    // 입력을 모델·스킬·타워 특수능력에 넘기고 Rigidbody2D 이동(타워 벽과 물리 충돌), 뷰 갱신, 적 시스템과의 연결을 맡는다
-    [RequireComponent(typeof(Rigidbody2D), typeof(Health), typeof(CircleCollider2D))]
+    // 입력을 모델과 스킬에 넘기고 Rigidbody2D 이동, 뷰 갱신, 적 시스템과의 연결을 맡는다
+    [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class PlayerController : MonoBehaviour, ITargetable
     {
         [SerializeField] private PlayerData _data;
@@ -17,7 +17,6 @@ namespace KnightTower.Players
         [SerializeField] private PlayerBoon _startingBoon;
         [SerializeField] private PlayerView _view;
         [SerializeField] private Camera _camera;
-        [SerializeField] private TowerController _tower;
 
         private Rigidbody2D _rigidbody;
         private Health _health;
@@ -31,6 +30,10 @@ namespace KnightTower.Players
         private PlayerDamageReceiver _damageReceiver;
 
         public event Action Died;
+        // 사운드 등 표현 계층용 이벤트. 인자는 강화 여부
+        public event Action BasicAttacked;
+        public event Action<bool> Slammed;
+        public event Action<bool> Lanced;
 
         public PlayerModel Model => _model;
         public BasicAttackSkill BasicAttack => _basicAttack;
@@ -39,8 +42,6 @@ namespace KnightTower.Players
         public LanceSkill Lance => _lance;
         public PassiveSkill Passive => _passive;
         public PlayerDamageReceiver DamageReceiver => _damageReceiver;
-        public PlayerSkillData SkillData => _skillData;
-        public float LanceCooldown => _model.GetLanceCooldown(_skillData.LanceCooldown);
         public Vector2 Position => _rigidbody != null ? _rigidbody.position : (Vector2)transform.position;
         public float Radius => _model.BodyRadius;
         public bool IsAlive => _model != null && !_model.IsDead;
@@ -54,9 +55,6 @@ namespace KnightTower.Players
             _input = new PlayerInputReader();
             _model = new PlayerModel(_data, _health);
             _model.Position = _rigidbody.position;
-            CircleCollider2D bodyCollider = GetComponent<CircleCollider2D>();
-            bodyCollider.offset = Vector2.zero;
-            bodyCollider.radius = _model.BodyRadius;
 
             _model.SetBoon(_startingBoon);
 
@@ -112,9 +110,15 @@ namespace KnightTower.Players
                 return;
             }
 
+            // 일시정지(설정창 등) 중에는 입력을 받지 않는다
+            if (GamePause.IsPaused)
+            {
+                return;
+            }
+
             float deltaTime = Time.deltaTime;
             _model.Position = _rigidbody.position;
-            _model.MoveInput = _passive.FilterMoveInput(_input.Move);
+            _model.MoveInput = _input.Move;
             UpdateAim();
             _view.SetFacing(_model.AimDirection.x);
 
@@ -133,13 +137,14 @@ namespace KnightTower.Players
                 UseLance();
             }
 
-            if (_input.IsAttackHeld && _basicAttack.TryUse())
+            // UI 버튼을 누른 클릭은 공격으로 치지 않는다
+            if (_input.IsAttackHeld && !UiFactory.PointerOverUI && _basicAttack.TryUse())
             {
                 _view.ShowAttack(_model.Position, _model.AimDirection, _skillData.BasicRange);
+                BasicAttacked?.Invoke();
             }
 
             _passive.Tick(_model.MoveInput, _shield.IsActive, deltaTime);
-            UpdateTowerSkillInput();
         }
 
         private void FixedUpdate()
@@ -171,34 +176,6 @@ namespace KnightTower.Players
             return _model.ApplyUpgrade(upgrade);
         }
 
-        public void RecoverByMaxHealthRatio(float ratio)
-        {
-            _model.RecoverByMaxHealthRatio(ratio);
-        }
-
-        // 강화 카드 선택·결과 화면처럼 게임이 멈춘 동안 입력을 끊는다. 이동과 타워 조준도 멈춘다
-        public void SetControlEnabled(bool isEnabled)
-        {
-            if (isEnabled)
-            {
-                if (!_model.IsDead && enabled)
-                {
-                    _input.Enable();
-                }
-
-                return;
-            }
-
-            _input.Disable();
-            _model.MoveInput = Vector2.zero;
-            _rigidbody.velocity = Vector2.zero;
-
-            if (_tower != null)
-            {
-                _tower.CancelSkillAim();
-            }
-        }
-
         // 찍기는 방패를 내리고 패시브를 초기화한다. 패시브 중이면 강화 찍기
         private void UseSlam()
         {
@@ -212,6 +189,7 @@ namespace KnightTower.Players
             _passive.Reset();
             _slam.TryUse(isEnhanced);
             _view.ShowSlam(_model.Position, _skillData.SlamRadius, _skillData.SlamStunRadius, isEnhanced);
+            Slammed?.Invoke(isEnhanced);
         }
 
         // 랜스 어택은 방패를 내리지만 패시브는 유지한다. 패시브 중이면 강화 랜스 어택
@@ -226,30 +204,7 @@ namespace KnightTower.Players
             _shield.Cancel();
             _lance.TryUse(isEnhanced);
             _view.ShowLance(_lance.LastOrigin, _lance.LastDirection, _lance.LastLength, _lance.LastWidth, isEnhanced);
-        }
-
-        // Q를 누르면 조준 시작, 누르는 동안 조준 갱신, 떼면 타워 특수능력 발동
-        private void UpdateTowerSkillInput()
-        {
-            if (_tower == null)
-            {
-                return;
-            }
-
-            if (_input.WasTowerSkillPressed)
-            {
-                _tower.BeginSkillAim();
-            }
-
-            if (_input.IsTowerSkillHeld)
-            {
-                _tower.UpdateSkillAim(_model.AimPoint);
-            }
-
-            if (_input.WasTowerSkillReleased)
-            {
-                _tower.ReleaseSkill(_model.AimPoint);
-            }
+            Lanced?.Invoke(isEnhanced);
         }
 
         // 마우스 위치를 월드 좌표로 바꿔 바라보는 방향을 구한다
@@ -257,8 +212,7 @@ namespace KnightTower.Players
         {
             Vector3 pointerScreen = _input.PointerScreenPosition;
             pointerScreen.z = -_camera.transform.position.z;
-            _model.AimPoint = _camera.ScreenToWorldPoint(pointerScreen);
-            Vector2 toPointer = _model.AimPoint - _model.Position;
+            Vector2 toPointer = (Vector2)_camera.ScreenToWorldPoint(pointerScreen) - _model.Position;
 
             if (toPointer.sqrMagnitude > Mathf.Epsilon)
             {
@@ -300,12 +254,6 @@ namespace KnightTower.Players
         {
             _shield.Cancel();
             _passive.Reset();
-
-            if (_tower != null)
-            {
-                _tower.CancelSkillAim();
-            }
-
             _model.MoveInput = Vector2.zero;
             _rigidbody.velocity = Vector2.zero;
             _input.Disable();

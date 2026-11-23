@@ -1,3 +1,4 @@
+using KnightTower.Audio;
 using KnightTower.Enemies;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace KnightTower.Testing
         [Tooltip("회/초")] public float attackSpeed = 1f;
         [SerializeField] LineRenderer shotLine;
         [Tooltip("표식 색")] [SerializeField] Color markerColor = new Color(1f, 0.9f, 0.2f);
+        [Tooltip("타워 소리 묶음(기본 공격 + 특수능력)")] public TowerSoundSet sounds;
 
         Health health;
         float cooldown;
@@ -54,6 +56,7 @@ namespace KnightTower.Testing
                 target.Health.TakeDamage(DamageInfo.FromTower(gameObject, attack));
                 cooldown = 1f / Mathf.Max(0.01f, attackSpeed);
                 ShowShot(at);
+                if (sounds != null) sounds.PlayAttack(transform.position);
                 AttackFx.PlayStrike(AttackShape.Single(0.45f), at, Vector2.right, Team.Ally, TelegraphStyle.Strong);
             }
 

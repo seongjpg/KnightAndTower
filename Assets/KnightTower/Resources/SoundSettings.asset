@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dbdfaeb5bb2bad4ab55097f98bbd07e, type: 3}
+  m_Name: SoundSettings
+  m_EditorClassIdentifier: 
+  mixer: {fileID: 24100000, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  sfxGroup: {fileID: -6417125725908260626, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  monsterGroup: {fileID: 727920055794264967, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  bossGroup: {fileID: 4209937402941389220, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  knightGroup: {fileID: 8185311627087355818, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  towerGroup: {fileID: 2329345614953335834, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  uiGroup: {fileID: -2146827494833675725, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  bgmGroup: {fileID: 4710122068837571402, guid: 48fdbf2f791ab5546aefed768cd2422e, type: 2}
+  masterVolumeParam: MasterVolume
+  sfxVolumeParam: SfxVolume
+  monsterVolumeParam: MonsterVolume
+  bossVolumeParam: BossVolume
+  knightVolumeParam: KnightVolume
+  towerVolumeParam: TowerVolume
+  uiVolumeParam: UIVolume
+  bgmVolumeParam: BgmVolume
+  voiceCount: 24
+  panAmount: 0.5

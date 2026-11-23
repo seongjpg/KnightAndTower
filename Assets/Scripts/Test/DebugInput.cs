@@ -25,6 +25,19 @@ namespace KnightTower.Testing
         public static bool NextWavePressed => Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame;
         public static bool BossWavePressed => Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame;
         public static bool HurtBossPressed => Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame;
+        public static bool ShiftHeld => Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
+        /// <summary>Shift+1~4 → 0~3, 아니면 -1</summary>
+        public static int DebugSpawnSlot()
+        {
+            var k = Keyboard.current;
+            if (k == null || !ShiftHeld) return -1;
+            if (k.digit1Key.wasPressedThisFrame) return 0;
+            if (k.digit2Key.wasPressedThisFrame) return 1;
+            if (k.digit3Key.wasPressedThisFrame) return 2;
+            if (k.digit4Key.wasPressedThisFrame) return 3;
+            return -1;
+        }
+        public static bool DebugWaveZeroPressed => ShiftHeld && Keyboard.current.digit0Key.wasPressedThisFrame;
         public static Vector2 MouseScreen => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
 #else
         public static Vector2 Move()
@@ -41,6 +54,17 @@ namespace KnightTower.Testing
         public static bool NextWavePressed => Input.GetKeyDown(KeyCode.N);
         public static bool BossWavePressed => Input.GetKeyDown(KeyCode.B);
         public static bool HurtBossPressed => Input.GetKeyDown(KeyCode.J);
+        public static bool ShiftHeld => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        public static int DebugSpawnSlot()
+        {
+            if (!ShiftHeld) return -1;
+            if (Input.GetKeyDown(KeyCode.Alpha1)) return 0;
+            if (Input.GetKeyDown(KeyCode.Alpha2)) return 1;
+            if (Input.GetKeyDown(KeyCode.Alpha3)) return 2;
+            if (Input.GetKeyDown(KeyCode.Alpha4)) return 3;
+            return -1;
+        }
+        public static bool DebugWaveZeroPressed => ShiftHeld && Input.GetKeyDown(KeyCode.Alpha0);
         public static Vector2 MouseScreen => Input.mousePosition;
 #endif
 
