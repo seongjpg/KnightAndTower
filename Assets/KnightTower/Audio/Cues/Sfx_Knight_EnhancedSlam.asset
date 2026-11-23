@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_Knight_EnhancedSlam
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 707493bac41994345b84564dec47ad59, type: 3}
+  - {fileID: 8300000, guid: 8f3c1ed05d00a064395cb1d61c57f4fb, type: 3}
   group: 1
-  volume: 0.9
+  volume: 0.7
   volumeVariance: 0.1
   pitchMin: 0.95
   pitchMax: 1.05

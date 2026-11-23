@@ -6,7 +6,7 @@ AudioMixerGroupController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Sfx
+  m_Name: SfxVolume
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: 604a1605e5d6fb34387cc13bac56f3c0
   m_Children:
@@ -237,7 +237,7 @@ AudioMixerGroupController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: BGM
+  m_Name: BgmVolume
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: cfc64e92cee07b248ae7cc7b65368286
   m_Children: []

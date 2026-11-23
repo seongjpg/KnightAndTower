@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_IronOgre_Attack
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 1b855563af78a2343aff4facceaceaa1, type: 3}
+  - {fileID: 8300000, guid: 0d9162ac0970ecf469a4bebe038fe56a, type: 3}
   group: 5
   volume: 0.8
   volumeVariance: 0.1

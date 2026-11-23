@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_OrcShield_Attack
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 96a82cf687e642449be0e3682018425d, type: 3}
+  - {fileID: 8300000, guid: 2f78c4d3e9180d348a8ecf5cc35784f9, type: 3}
   group: 0
-  volume: 0.65
+  volume: 0.3
   volumeVariance: 0.1
   pitchMin: 0.95
   pitchMax: 1.05

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Boss_Slam
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 99469350604cc094793b294461830b2e, type: 3}
+  - {fileID: 8300000, guid: 2f2b66782207ffc4188b61ee355d22d7, type: 3}
   group: 5
   volume: 1
   volumeVariance: 0.1

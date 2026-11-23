@@ -58,7 +58,9 @@ namespace KnightTower.UI
             if (currentBoss != null) UpdateBar(boss, currentBoss.Health, currentBoss.Data.displayName);
 
             if (waves != null)
-                waveText.text = $"WAVE {Mathf.Max(1, waves.CurrentWave)} / {waves.WaveCount}    남은 적 {waves.RemainingEnemies}";
+                waveText.text = waves.IsDebugWave
+                    ? $"WAVE 0 (디버그)    적 {EnemyRegistry.Count}    Shift+1~4 소환"
+                    : $"WAVE {Mathf.Max(1, waves.CurrentWave)} / {waves.WaveCount}    남은 적 {waves.RemainingEnemies}";
             else
                 waveText.text = $"적 {EnemyRegistry.Count}";
         }

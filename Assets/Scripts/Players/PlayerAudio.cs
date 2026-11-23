@@ -17,13 +17,55 @@ namespace KnightTower.Players
         [SerializeField] SoundCue lance;
         [SerializeField] SoundCue enhancedLance;
 
+        [Header("걸음 소리")]
+        [SerializeField] SoundCue footstep;
+        [Tooltip("이만큼 이동할 때마다 걸음 소리 한 번(월드 단위)")]
+        [SerializeField] float stepDistance = 0.9f;
+        [Tooltip("이보다 느리게 움직이면 걷는 것으로 치지 않음(밀려나는 정도의 미끄러짐 무시)")]
+        [SerializeField] float minStepSpeed = 0.5f;
+
+        Vector2 lastPos;
+        float stepAccum;
+
         PlayerController player;
         bool subscribed;
 
         void Awake() => player = GetComponent<PlayerController>();
 
         // 스킬 객체는 PlayerController.Awake에서 만들어지므로 Start에서 구독
-        void Start() => Subscribe();
+        void Start()
+        {
+            Subscribe();
+            lastPos = Pos;
+            stepAccum = stepDistance * 0.5f; // 걷기 시작하면 첫 걸음이 빨리 나도록
+        }
+
+        // 실제로 이동한 거리로 걸음 소리를 낸다. 입력이 없거나(넉백) 멈춰 있으면 소리 없음.
+        // 기사 위치(Rigidbody)는 물리 스텝에서만 바뀌므로 Update가 아니라 FixedUpdate에서 잰다.
+        // (Update에서 재면 물리 스텝이 없는 프레임마다 '멈춤'으로 보여 걸음이 계속 초기화된다)
+        void FixedUpdate()
+        {
+            if (player == null) return;
+            Vector2 pos = Pos;
+            Vector2 delta = pos - lastPos;
+            lastPos = pos;
+
+            float dt = Time.fixedDeltaTime;
+            bool walking = footstep != null && dt > 0f && player.IsAlive
+                           && player.Model != null && player.Model.MoveInput.sqrMagnitude > 0.01f
+                           && delta.magnitude / dt >= minStepSpeed;
+            if (!walking)
+            {
+                stepAccum = stepDistance * 0.5f;
+                return;
+            }
+
+            // 순간이동 등으로 크게 움직여도 한 프레임에 한 걸음까지만
+            stepAccum += Mathf.Min(delta.magnitude, stepDistance);
+            if (stepAccum < stepDistance) return;
+            stepAccum = 0f;
+            footstep.PlayAt(pos);
+        }
 
         void OnEnable()
         {

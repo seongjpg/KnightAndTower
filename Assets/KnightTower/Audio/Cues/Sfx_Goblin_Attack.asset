@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Goblin_Attack
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 550f8a03d5d095d4aa695d708af374ec, type: 3}
+  - {fileID: 8300000, guid: 1232567b5b74d2644a1509820441332e, type: 3}
   group: 0
   volume: 0.55
   volumeVariance: 0.1

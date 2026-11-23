@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Boss_Charge
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 01d6ab4704db6c341bcc3eb251c8c465, type: 3}
+  - {fileID: 8300000, guid: 587a8199f27b1aa48b4e12c6f4dc9d07, type: 3}
   group: 5
   volume: 0.9
   volumeVariance: 0.1

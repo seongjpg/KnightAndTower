@@ -143,6 +143,8 @@ namespace KnightTower.Audio
     public static class SoundVolume
     {
         static bool warned;
+        // 믹서에 없는 파라미터. Unity가 SetFloat마다 경고를 찍으므로 한 번 실패하면 다시 시도하지 않는다
+        static readonly HashSet<string> missing = new HashSet<string>();
 
         public static void SetMaster(float linear) => TrySetMaster(linear);
         public static void SetSfx(float linear) => TrySetSfx(linear);
@@ -159,7 +161,9 @@ namespace KnightTower.Audio
         {
             var settings = SoundSettings.Instance;
             if (settings == null || settings.mixer == null || string.IsNullOrEmpty(param)) return false;
+            if (missing.Contains(param)) return false;
             if (settings.mixer.SetFloat(param, ToDecibel(linear))) return true;
+            missing.Add(param);
             if (warn && !warned)
             {
                 warned = true;
@@ -169,6 +173,10 @@ namespace KnightTower.Audio
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => warned = false;
+        static void ResetStatics()
+        {
+            warned = false;
+            missing.Clear();
+        }
     }
 }

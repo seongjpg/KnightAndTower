@@ -53,22 +53,25 @@ namespace KnightTower.Players
                 return;
             }
 
-            if (keyboard.digit1Key.wasPressedThisFrame)
+            // Shift+숫자는 몬스터 소환(DebugMonsterSpawner)용이라 여기서는 무시
+            bool shift = keyboard.shiftKey.isPressed;
+
+            if (!shift && keyboard.digit1Key.wasPressedThisFrame)
             {
                 _player.Damageable.TakeDamage(DamageInfo.FromEnemy(gameObject, _damageAmount));
             }
 
-            if (keyboard.digit2Key.wasPressedThisFrame)
+            if (!shift && keyboard.digit2Key.wasPressedThisFrame)
             {
                 _player.Model.Health.Heal(_healAmount);
             }
 
-            if (keyboard.digit3Key.wasPressedThisFrame)
+            if (!shift && keyboard.digit3Key.wasPressedThisFrame)
             {
                 _player.AddExperience(_experienceAmount);
             }
 
-            if (keyboard.digit4Key.wasPressedThisFrame)
+            if (!shift && keyboard.digit4Key.wasPressedThisFrame)
             {
                 TauntNearby();
             }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Boss_Roar
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: e8bc888d524f6d24a871ba83e991309e, type: 3}
+  - {fileID: 8300000, guid: 77f48d9f19eb67f44a5d275bcd988841, type: 3}
   group: 5
   volume: 1
   volumeVariance: 0.1

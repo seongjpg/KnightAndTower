@@ -56,6 +56,7 @@ namespace KnightTower.EditorTools
             new SfxDef("Knight_EnhancedSlam", SoundGroup.Knight, 0.9f, 0.03f, 2, SfxKnightSlamEnhanced),
             new SfxDef("Knight_Lance", SoundGroup.Knight, 0.75f, 0.03f, 2, SfxLance),
             new SfxDef("Knight_EnhancedLance", SoundGroup.Knight, 0.85f, 0.03f, 2, SfxLanceEnhanced),
+            new SfxDef("Knight_Footstep", SoundGroup.Knight, 0.3f, 0.15f, 2, SfxFootstep),
             // 타워
             new SfxDef("Tower_Attack", SoundGroup.Tower, 0.45f, 0.05f, 2, SfxTowerAttack),
             new SfxDef("Tower_RangedBlast", SoundGroup.Tower, 0.85f, 0f, 2, SfxTowerBlast),
@@ -99,6 +100,7 @@ namespace KnightTower.EditorTools
                 cue.volume = s.volume;
                 cue.minInterval = s.interval;
                 cue.maxVoices = s.voices;
+                if (s.id == "Knight_Footstep") { cue.pitchMin = 0.85f; cue.pitchMax = 1.15f; cue.volumeVariance = 0.25f; } // 걸음마다 조금씩 다르게
                 EditorUtility.SetDirty(cue);
             }
 
@@ -128,6 +130,7 @@ namespace KnightTower.EditorTools
                 SetIfEmpty(so, "enhancedSlam", Cue("Knight_EnhancedSlam"));
                 SetIfEmpty(so, "lance", Cue("Knight_Lance"));
                 SetIfEmpty(so, "enhancedLance", Cue("Knight_EnhancedLance"));
+                SetIfEmpty(so, "footstep", Cue("Knight_Footstep"));
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             var towerSounds = AssetDatabase.LoadAssetAtPath<TowerSoundSet>($"{AudioDir}/TowerSounds.asset");
@@ -390,6 +393,14 @@ namespace KnightTower.EditorTools
             Noise(b, 0, 0.25f, 0.7f, 0.7f, 0.3f, 0.005f, 0.08f);
             Tone(b, 0, 0.22f, 1300, 300, 0.45f, Wave.Saw, 0.001f, 0.09f);
             Tone(b, 0, 0.22f, 650, 150, 0.3f, Wave.Square, 0.001f, 0.09f);
+            return b;
+        }
+        static float[] SfxFootstep()
+        {
+            var b = Buf(0.14f);
+            Noise(b, 0, 0.12f, 0.8f, 0.12f, 0.04f, 0.003f, 0.03f);   // 흙 밟는 둔탁한 소리
+            Tone(b, 0, 0.08f, 95, 55, 0.5f, Wave.Sine, 0.002f, 0.025f); // 무게감
+            Tone(b, 0.01f, 0.05f, 2300, 2200, 0.05f, Wave.Triangle, 0.001f, 0.012f); // 갑옷 살짝 짤랑
             return b;
         }
 

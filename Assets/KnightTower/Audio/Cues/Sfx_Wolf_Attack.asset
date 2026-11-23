@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Wolf_Attack
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 5c2425cc5fa534c4d88148e08cb91cc3, type: 3}
+  - {fileID: 8300000, guid: f404591b7fb6a5d40ba1e083114c0b78, type: 3}
   group: 0
   volume: 0.55
   volumeVariance: 0.1
