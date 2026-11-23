@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_SkeletonArcher_Attack
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 7af833d684a21aa4daab82293f434681, type: 3}
+  - {fileID: 8300000, guid: 7de170f044572fb4b9be2df987667de0, type: 3}
   group: 0
   volume: 0.5
   volumeVariance: 0.1

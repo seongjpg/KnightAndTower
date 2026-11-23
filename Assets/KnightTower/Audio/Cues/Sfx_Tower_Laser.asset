@@ -16,9 +16,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 86919c8d51dcc364e9a8f7975339a942, type: 3}
   group: 2
   volume: 0.7
-  volumeVariance: 0.1
-  pitchMin: 0.95
-  pitchMax: 1.05
+  volumeVariance: 0
+  pitchMin: 0.7
+  pitchMax: 0.7
   minInterval: 0
   maxVoices: 1
   panByPosition: 1

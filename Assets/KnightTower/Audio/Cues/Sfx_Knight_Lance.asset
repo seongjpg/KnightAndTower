@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Knight_Lance
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: be652956a1625d74a8a756a0bdd8e3b0, type: 3}
+  - {fileID: 8300000, guid: ab7d5cf2d686d2a48835d017e7ca2dda, type: 3}
   group: 1
   volume: 0.75
   volumeVariance: 0.1

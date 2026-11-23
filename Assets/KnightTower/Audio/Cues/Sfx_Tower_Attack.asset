@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_Tower_Attack
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 4b2e7ddf9e50ecf47852efea3af822c2, type: 3}
+  - {fileID: 8300000, guid: fbe010d3824e76c40adc471f97eed8f1, type: 3}
   group: 2
-  volume: 0.45
+  volume: 0.3
   volumeVariance: 0.1
-  pitchMin: 0.95
-  pitchMax: 1.05
+  pitchMin: 1.3
+  pitchMax: 1.4
   minInterval: 0.05
   maxVoices: 2
   panByPosition: 1

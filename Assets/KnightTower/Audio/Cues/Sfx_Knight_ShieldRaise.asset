@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Knight_ShieldRaise
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 6f4e2cf07311c5b4ab6aa9316eaabb2a, type: 3}
+  - {fileID: 8300000, guid: 64a5af7593b7b6d4a9f6ed590bd7280a, type: 3}
   group: 1
   volume: 0.75
   volumeVariance: 0.1

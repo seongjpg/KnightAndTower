@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_Tower_PiercingShot
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 1da4254a1f549b643ae1d8424ff006f9, type: 3}
+  - {fileID: 8300000, guid: fbe010d3824e76c40adc471f97eed8f1, type: 3}
   group: 2
-  volume: 0.85
+  volume: 0.7
   volumeVariance: 0.1
-  pitchMin: 0.95
-  pitchMax: 1.05
+  pitchMin: 0.5
+  pitchMax: 0.6
   minInterval: 0
   maxVoices: 2
   panByPosition: 1
