@@ -2,7 +2,7 @@
 
 namespace KnightTower.Data
 {
-    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선, 특수능력 업그레이드 상한
+    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선, 특수능력 업그레이드 상한, 레벨업 회복 비율
     [CreateAssetMenu(fileName = "PlayerData", menuName = "Knight and Tower/Player Data")]
     public class PlayerData : ScriptableObject
     {
@@ -22,6 +22,9 @@ namespace KnightTower.Data
         [SerializeField] private float _baseRequiredExperience = 100f;
         [SerializeField] private float _requiredExperienceGrowth = 1.2f;
 
+        [Header("회복")]
+        [SerializeField] private float _levelUpHealRatio = 0.3f;
+
         public float MaxHealth => _maxHealth;
         public float MoveSpeed => _moveSpeed;
         public float AggroGain => _aggroGain;
@@ -30,5 +33,6 @@ namespace KnightTower.Data
         public int MaxBoonUpgradeCount => _maxBoonUpgradeCount;
         public float BaseRequiredExperience => _baseRequiredExperience;
         public float RequiredExperienceGrowth => _requiredExperienceGrowth;
+        public float LevelUpHealRatio => _levelUpHealRatio;
     }
 }

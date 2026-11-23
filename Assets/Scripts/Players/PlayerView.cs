@@ -2,7 +2,7 @@
 
 namespace KnightTower.Players
 {
-    // 플레이어의 표시 담당. 좌우 반전, 피격 점멸, 사망, 스킬 범위 임시 표시를 처리한다
+    // 플레이어의 표시 담당. 좌우 반전, 피격 점멸, 사망, 스킬 범위 임시 표시를 처리하고 무기 모션을 같은 타이밍에 재생한다
     public class PlayerView : MonoBehaviour
     {
         [Header("몸")]
@@ -10,6 +10,9 @@ namespace KnightTower.Players
         [SerializeField] private Color _hitColor = Color.red;
         [SerializeField] private Color _deadColor = Color.gray;
         [SerializeField] private float _hitFlashDuration = 0.15f;
+
+        [Header("무기")]
+        [SerializeField] private PlayerWeaponView _weapon;
 
         [Header("스킬 임시 표시")]
         [SerializeField] private SpriteRenderer _shieldVisual;
@@ -73,6 +76,7 @@ namespace KnightTower.Players
             }
 
             _renderer.flipX = directionX < 0f;
+            _weapon.SetFacing(directionX);
         }
 
         public void PlayHit()
@@ -91,11 +95,13 @@ namespace KnightTower.Players
             _isDead = true;
             _renderer.color = _deadColor;
             HideAllEffects();
+            _weapon.Stop();
         }
 
         public void SetShield(bool isActive)
         {
             _shieldVisual.gameObject.SetActive(isActive);
+            _weapon.SetShield(isActive);
         }
 
         public void SetPassive(bool isActive, float pushRadius)
@@ -113,6 +119,7 @@ namespace KnightTower.Players
             SetRect(_attackArea, origin, direction, range, _attackAreaWidth);
             _attackArea.gameObject.SetActive(true);
             _attackTimer = _attackShowDuration;
+            _weapon.PlayThrust(direction, range, _attackShowDuration);
         }
 
         public void ShowSlam(Vector2 center, float radius, float stunRadius, bool isEnhanced)
@@ -123,6 +130,7 @@ namespace KnightTower.Players
             _slamArea.gameObject.SetActive(true);
             _slamStunArea.gameObject.SetActive(!isEnhanced);
             _slamTimer = _skillShowDuration;
+            _weapon.PlaySlam(_skillShowDuration);
         }
 
         public void ShowLance(Vector2 origin, Vector2 direction, float length, float width, bool isEnhanced)
@@ -131,6 +139,7 @@ namespace KnightTower.Players
             _lanceArea.color = isEnhanced ? _enhancedColor : _lanceColor;
             _lanceArea.gameObject.SetActive(true);
             _lanceTimer = _skillShowDuration;
+            _weapon.PlayThrust(direction, length, _skillShowDuration);
         }
 
         private void HideAllEffects()

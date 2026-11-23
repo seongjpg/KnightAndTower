@@ -2,9 +2,12 @@
 using System.IO;
 using KnightTower.Data;
 using KnightTower.Enemies;
+using KnightTower.Items;
 using KnightTower.Players;
 using KnightTower.Players.Boons;
 using KnightTower.Testing;
+using KnightTower.Towers;
+using KnightTower.Towers.Skills;
 using KnightTower.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,11 +19,12 @@ namespace KnightTower.EditorTools
     /// 메뉴: Tools > Knight and Tower
     ///  1. 적 데이터·프리팹·웨이브 생성 — 기획서 수치로 에셋 일괄 생성(이미 있으면 건너뜀)
     ///  1-1. 기획서 수치로 덮어쓰기 — 수치와 프리팹을 기본값으로 다시 생성
-    ///  2. 현재 씬에 테스트 환경 배치 — 더미 타워·기사(PlayerController)·스포너·웨이브 매니저·체력 UI
+    ///  2. 현재 씬에 테스트 환경 배치 — 타워(TowerController)·기사(PlayerController)·스포너·웨이브 매니저·체력 UI·인게임 매니저·HUD(6번)
     ///  3. 보스 테스트 환경 배치 — 2번과 같고 10웨이브부터
     ///  4. 공격 예고·모션 적용 — 예고 프리팹·설정 생성 + 기존 적 데이터에 예고 수치만 기입
     ///  5. 체력 UI 추가 — 적 프리팹·현재 씬의 타워/기사에 머리 위 체력바, 씬에 HUD
     ///  6. 사운드 설정 — KnightTowerSoundSetup.cs (임시 효과음, Cue, 믹서 연결)
+    ///  6. 인게임 매니저·HUD 배치 — IngameUISetup.cs (GameManager·UpgradeManager·HUD·강화 카드 팝업)
     ///  7. 설정창 추가 — KnightTowerUiSetup.cs (설정·일시정지 창)
     /// 플레이스홀더 스프라이트(원/사각, 64px = 1타일)도 함께 만든다.
     /// </summary>
@@ -98,6 +102,8 @@ namespace KnightTower.EditorTools
 
             int sceneBars = 0;
             foreach (var t in FindAll<DummyTower>())
+                if (AddSceneBar(t.gameObject, new Color(0.95f, 0.75f, 0.25f))) sceneBars++;
+            foreach (var t in FindAll<TowerController>())
                 if (AddSceneBar(t.gameObject, new Color(0.95f, 0.75f, 0.25f))) sceneBars++;
             foreach (var k in FindAll<DebugKnight>())
                 if (AddSceneBar(k.gameObject, new Color(0.3f, 0.8f, 0.4f))) sceneBars++;
@@ -472,21 +478,44 @@ namespace KnightTower.EditorTools
             cam.backgroundColor = new Color(0.36f, 0.55f, 0.32f);
 
             // 타워
-            var tower = new GameObject("Tower (Dummy)");
+            EnsureFolder(Root + "/Data/Tower");
+            EnsureFolder(PrefabDir);
+            var towerData = LoadOrCreate<TowerData>(Root + "/Data/Tower/TowerData.asset", false, out _);
+            var towerArrow = BuildOrLoad(PrefabDir + "/TowerArrow.prefab", false, () =>
+            {
+                var go = new GameObject("TowerArrow");
+                AddSprite(go.transform, "Sprite", square, new Color(1f, 0.95f, 0.75f), new Vector3(0.5f, 0.1f, 1f), 15);
+                go.AddComponent<TowerArrow>();
+                return go;
+            });
+            var tower = new GameObject("Tower");
             Undo.RegisterCreatedObjectUndo(tower, "Create Tower");
-            AddSprite(tower.transform, "Body", square, new Color(0.62f, 0.6f, 0.55f), new Vector3(2f, 2f, 1f), 0);
-            SetHp(tower.AddComponent<Health>(), 1500f);
-            var dummyTower = tower.AddComponent<DummyTower>();
-            tower.AddComponent<TowerContactDamage>();
-            var line = tower.AddComponent<LineRenderer>();
-            line.sharedMaterial = lineMat;
-            line.startWidth = line.endWidth = 0.06f;
-            line.startColor = line.endColor = new Color(1f, 0.95f, 0.6f);
-            line.positionCount = 2;
-            line.sortingOrder = 20;
-            line.enabled = false;
-            var tso = new SerializedObject(dummyTower);
-            tso.FindProperty("shotLine").objectReferenceValue = line;
+            tower.AddComponent<Health>();
+            var towerViewRoot = new GameObject("View");
+            towerViewRoot.transform.SetParent(tower.transform, false);
+            var towerBody = AddSprite(towerViewRoot.transform, "Body", square, new Color(0.62f, 0.6f, 0.55f), new Vector3(2f, 2f, 1f), 0);
+            var aimCircle = AddSprite(towerViewRoot.transform, "AimCircle", circle, new Color(1f, 0.85f, 0.4f, 0.25f), Vector3.one, 6);
+            var aimLine = AddSprite(towerViewRoot.transform, "AimLine", square, new Color(1f, 0.85f, 0.4f, 0.25f), Vector3.one, 6);
+            var impactArea = AddSprite(towerViewRoot.transform, "ImpactArea", circle, new Color(1f, 0.85f, 0.4f, 0.45f), Vector3.one, 7);
+            var shotLine = AddSprite(towerViewRoot.transform, "ShotLine", square, new Color(1f, 1f, 1f, 0.9f), Vector3.one, 16);
+            var beam = AddSprite(towerViewRoot.transform, "Beam", square, new Color(1f, 0.95f, 0.6f, 0.6f), Vector3.one, 16);
+            var towerView = towerViewRoot.AddComponent<TowerView>();
+            var tvso = new SerializedObject(towerView);
+            tvso.FindProperty("_renderer").objectReferenceValue = towerBody;
+            tvso.FindProperty("_aimCircle").objectReferenceValue = aimCircle;
+            tvso.FindProperty("_aimLine").objectReferenceValue = aimLine;
+            tvso.FindProperty("_impactArea").objectReferenceValue = impactArea;
+            tvso.FindProperty("_shotLine").objectReferenceValue = shotLine;
+            tvso.FindProperty("_beam").objectReferenceValue = beam;
+            tvso.ApplyModifiedPropertiesWithoutUndo();
+            var towerskills = CreateTowerskills();
+            var towerUpgrades = CreateTowerUpgrades(towerskills);
+            var towerController = tower.AddComponent<TowerController>();
+            var tso = new SerializedObject(towerController);
+            tso.FindProperty("_data").objectReferenceValue = towerData;
+            tso.FindProperty("_view").objectReferenceValue = towerView;
+            tso.FindProperty("_arrowPrefab").objectReferenceValue = towerArrow.GetComponent<TowerArrow>();
+            tso.FindProperty("_startingSkill").objectReferenceValue = towerskills[0];
             tso.ApplyModifiedPropertiesWithoutUndo();
 
             // 기사
@@ -513,6 +542,23 @@ namespace KnightTower.EditorTools
             var slamArea = AddSprite(viewRoot.transform, "SlamArea", circle, new Color(0.95f, 0.75f, 0.3f, 0.3f), Vector3.one, 1);
             var slamStunArea = AddSprite(viewRoot.transform, "SlamStunArea", circle, new Color(1f, 1f, 1f, 0.45f), Vector3.one, 4);
             var lanceArea = AddSprite(viewRoot.transform, "LanceArea", square, new Color(0.95f, 0.75f, 0.3f, 0.35f), Vector3.one, 4);
+
+            // 무기(몸과 분리). 랜스 기준점은 손잡이, 스프라이트는 기준점에서 +x로 길이만큼 뻗는다
+            var weaponRoot = new GameObject("Weapons");
+            weaponRoot.transform.SetParent(viewRoot.transform, false);
+            var lance = new GameObject("Lance");
+            lance.transform.SetParent(weaponRoot.transform, false);
+            const float lanceLength = 1.2f;
+            var lanceSprite = AddSprite(lance.transform, "Sprite", square, new Color(0.85f, 0.85f, 0.9f), new Vector3(lanceLength, 0.12f, 1f), 5);
+            lanceSprite.transform.localPosition = new Vector3(lanceLength * 0.5f, 0f, 0f);
+            var heldShield = AddSprite(weaponRoot.transform, "HeldShield", square, new Color(0.6f, 0.4f, 0.2f), new Vector3(0.22f, 0.6f, 1f), 5);
+            var weaponView = weaponRoot.AddComponent<PlayerWeaponView>();
+            var wso = new SerializedObject(weaponView);
+            wso.FindProperty("_lance").objectReferenceValue = lance.transform;
+            wso.FindProperty("_lanceRenderer").objectReferenceValue = lanceSprite;
+            wso.FindProperty("_lanceLength").floatValue = lanceLength;
+            wso.FindProperty("_shieldRenderer").objectReferenceValue = heldShield;
+            wso.ApplyModifiedPropertiesWithoutUndo();
             var playerView = viewRoot.AddComponent<PlayerView>();
             var vso = new SerializedObject(playerView);
             vso.FindProperty("_renderer").objectReferenceValue = knightBody;
@@ -522,6 +568,7 @@ namespace KnightTower.EditorTools
             vso.FindProperty("_slamArea").objectReferenceValue = slamArea;
             vso.FindProperty("_slamStunArea").objectReferenceValue = slamStunArea;
             vso.FindProperty("_lanceArea").objectReferenceValue = lanceArea;
+            vso.FindProperty("_weapon").objectReferenceValue = weaponView;
             vso.ApplyModifiedPropertiesWithoutUndo();
 
             var player = knight.AddComponent<PlayerController>();
@@ -531,25 +578,13 @@ namespace KnightTower.EditorTools
             pso.FindProperty("_startingBoon").objectReferenceValue = boons[0];
             pso.FindProperty("_view").objectReferenceValue = playerView;
             pso.FindProperty("_camera").objectReferenceValue = cam;
+            pso.FindProperty("_tower").objectReferenceValue = towerController;
             pso.ApplyModifiedPropertiesWithoutUndo();
             var tester = knight.AddComponent<PlayerDebugTester>();
-            var upgradeDriver = knight.AddComponent<PlayerUpgradeTestDriver>();
-            var uso = new SerializedObject(upgradeDriver);
-            uso.FindProperty("_player").objectReferenceValue = player;
-            var upgradeList = uso.FindProperty("_upgrades");
-            upgradeList.arraySize = upgrades.Length;
-            for (int i = 0; i < upgrades.Length; i++) upgradeList.GetArrayElementAtIndex(i).objectReferenceValue = upgrades[i];
-            uso.ApplyModifiedPropertiesWithoutUndo();
 
             // 체력 UI
             AddSceneBar(tower, new Color(0.95f, 0.75f, 0.25f));
             AddSceneBar(knight, new Color(0.3f, 0.8f, 0.4f));
-            if (FindAll<BattleHUD>().Length == 0)
-            {
-                var hud = new GameObject("BattleHUD");
-                Undo.RegisterCreatedObjectUndo(hud, "Create HUD");
-                hud.AddComponent<BattleHUD>();
-            }
 
             // 시스템
             var systems = new GameObject("EnemySystems");
@@ -563,6 +598,23 @@ namespace KnightTower.EditorTools
             for (int i = 0; i < waves.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = waves[i];
             mso.FindProperty("startFromWave").intValue = startWave;
             mso.ApplyModifiedPropertiesWithoutUndo();
+
+            // 체력 회복 아이템
+            var healthPickup = BuildOrLoad(PrefabDir + "/HealthPickup.prefab", false, () =>
+            {
+                var go = new GameObject("HealthPickup");
+                AddSprite(go.transform, "Sprite", circle, new Color(0.35f, 0.95f, 0.45f), new Vector3(0.4f, 0.4f, 1f), 2);
+                go.AddComponent<HealthPickup>();
+                return go;
+            });
+            var items = new GameObject("Items");
+            Undo.RegisterCreatedObjectUndo(items, "Create Items");
+            var dropper = items.AddComponent<HealthPickupDropper>();
+            var ison = new SerializedObject(dropper);
+            ison.FindProperty("_player").objectReferenceValue = player;
+            ison.FindProperty("_pickupPrefab").objectReferenceValue = healthPickup.GetComponent<HealthPickup>();
+            ison.ApplyModifiedPropertiesWithoutUndo();
+
             var dso = new SerializedObject(tester);
             dso.FindProperty("_player").objectReferenceValue = player;
             dso.FindProperty("_waves").objectReferenceValue = manager;
@@ -570,9 +622,13 @@ namespace KnightTower.EditorTools
 
             KnightTowerSoundSetup.ApplyToScene(); // 사운드 에셋이 있으면 기사·타워에 연결(6번 메뉴)
             KnightTowerUiSetup.AddSettingsMenu(); // 설정·일시정지 창(7번 메뉴)
+
+            // 인게임 매니저·HUD (GameManager가 웨이브 시작·진행을 맡는다)
+            InGameUISetup.Setup(upgrades, towerUpgrades);
+
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
-            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 {startWave}웨이브부터 시작합니다. (1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F4 능력치 강화, F5~F8 특수능력 교체, F9 특수능력 업그레이드, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
+            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 준비 5초 뒤 {startWave}웨이브부터 시작합니다. (강화 카드는 마우스 클릭, 1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F9 플레이어 카드, 키패드 1~8 타워 카드, 키패드 0 타워 웨이브 클리어 회복, Q 타워 특수능력, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
         }
 
         /// <summary>플레이어 특수능력 4종(기획서 3.5). 이미 있으면 그대로 쓴다.</summary>
@@ -616,22 +672,71 @@ namespace KnightTower.EditorTools
                 CreateUpgrade(dir, "Player_AggroGain", "어그로 획득량 강화", "어그로 획득량 +25%", UpgradeKind.Stat, StatType.AggroGain, 0.25f, null),
                 CreateUpgrade(dir, "Player_AttackPower", "공격력 강화", "공격력 +15%", UpgradeKind.Stat, StatType.AttackPower, 0.15f, null),
                 CreateUpgrade(dir, "Player_Swap_Thorns", "가시 갑옷으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[0]),
-                CreateUpgrade(dir, "Player_Swap_Bulwark", "철벽으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[1]),
+                CreateUpgrade(dir, "Player_Swap_IronWall", "철벽으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[1]),
                 CreateUpgrade(dir, "Player_Swap_Butterfly", "나비처럼 날아서로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[2]),
                 CreateUpgrade(dir, "Player_Swap_Mark", "표식 강화로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, boons[3]),
                 CreateUpgrade(dir, "Player_BoonUpgrade", "특수능력 업그레이드", "보유 특수능력 레벨 +1", UpgradeKind.BoonUpgrade, StatType.MaxHealth, 0f, null),
             };
         }
 
+        /// <summary>타워 특수능력 4종(기획서 4.3). 이미 있으면 그대로 쓴다.</summary>
+        static TowerSkill[] CreateTowerskills()
+        {
+            string dir = Root + "/Data/Towerskills";
+            EnsureFolder(dir);
+            return new TowerSkill[]
+            {
+                CreateTowerSkill<SelectedSpotSkill>(dir, "TowerSkill_SelectedSpot", "원거리 광역", "마우스 위치 주변 광역 피해"),
+                CreateTowerSkill<LaserSkill>(dir, "TowerSkill_Laser", "레이저", "마우스 방향 직선 지속 피해"),
+                CreateTowerSkill<PointShotSkill>(dir, "TowerSkill_PointShot", "단일 고출력", "공격 중인 적에게 강한 한 발"),
+                CreateTowerSkill<AroundTowerSkill>(dir, "TowerSkill_AroundTower", "범위 (주변 반경)", "타워 주변 피해 + 넉백"),
+            };
+        }
+
+        static T CreateTowerSkill<T>(string dir, string file, string displayName, string description) where T : TowerSkill
+        {
+            var Skill = LoadOrCreate<T>($"{dir}/{file}.asset", false, out bool fresh);
+            if (!fresh) return Skill;
+            var so = new SerializedObject(Skill);
+            so.FindProperty("_displayName").stringValue = displayName;
+            so.FindProperty("_description").stringValue = description;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Dirty(Skill);
+            AssetDatabase.SaveAssets();
+            return Skill;
+        }
+
+        /// <summary>
+        /// 타워 강화 카드. 키패드 1~3 능력치(기획서 4.2), 4~7 특수능력 교체, 8 특수능력 업그레이드. 이미 있으면 그대로 쓴다.
+        /// </summary>
+        static UpgradeData[] CreateTowerUpgrades(TowerSkill[] skills)
+        {
+            string dir = Root + "/Data/Upgrades";
+            EnsureFolder(dir);
+            const UpgradeTarget t = UpgradeTarget.Tower;
+            return new[]
+            {
+                CreateUpgrade(dir, "Tower_MaxHealth", "타워 체력 강화", "최대 HP +25%", UpgradeKind.Stat, StatType.MaxHealth, 0.25f, null, t),
+                CreateUpgrade(dir, "Tower_AttackPower", "타워 공격력 강화", "공격력 +20%", UpgradeKind.Stat, StatType.AttackPower, 0.2f, null, t),
+                CreateUpgrade(dir, "Tower_AttackSpeed", "타워 공격 속도 강화", "공격 속도 +15%", UpgradeKind.Stat, StatType.AttackSpeed, 0.15f, null, t),
+                CreateUpgrade(dir, "Tower_Swap_SelectedSpotShot", "원거리 광역으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, skills[0], t),
+                CreateUpgrade(dir, "Tower_Swap_Laser", "레이저로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, skills[1], t),
+                CreateUpgrade(dir, "Tower_Swap_PointShot", "단일 고출력으로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, skills[2], t),
+                CreateUpgrade(dir, "Tower_Swap_AroundTower", "범위로 교체", "특수능력 교체, 레벨 유지", UpgradeKind.BoonSwap, StatType.MaxHealth, 0f, skills[3], t),
+                CreateUpgrade(dir, "Tower_SkillUpgrade", "타워 특수능력 업그레이드", "보유 특수능력 레벨 +1", UpgradeKind.BoonUpgrade, StatType.MaxHealth, 0f, null, t),
+            };
+        }
+
         static UpgradeData CreateUpgrade(string dir, string file, string displayName, string description,
-            UpgradeKind kind, StatType stat, float rate, BoonData boon)
+            UpgradeKind kind, StatType stat, float rate, BoonData boon,
+            UpgradeTarget target = UpgradeTarget.Player)
         {
             var upgrade = LoadOrCreate<UpgradeData>($"{dir}/{file}.asset", false, out bool fresh);
             if (!fresh) return upgrade;
             var so = new SerializedObject(upgrade);
             so.FindProperty("_displayName").stringValue = displayName;
             so.FindProperty("_description").stringValue = description;
-            so.FindProperty("_target").enumValueIndex = (int)UpgradeTarget.Player;
+            so.FindProperty("_target").enumValueIndex = (int)target;
             so.FindProperty("_kind").enumValueIndex = (int)kind;
             so.FindProperty("_statType").enumValueIndex = (int)stat;
             so.FindProperty("_bonusRate").floatValue = rate;

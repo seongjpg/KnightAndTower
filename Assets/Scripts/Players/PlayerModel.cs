@@ -10,6 +10,7 @@ namespace KnightTower.Players
     {
         private readonly Stat _maxHealthStat;
         private readonly int _maxBoonLevel;
+        private readonly float _levelUpHealRatio;
         private float _appliedMaxHealth;
 
         public event Action BoonChanged;
@@ -28,6 +29,8 @@ namespace KnightTower.Players
             _maxHealthStat.Changed += HandleMaxHealthChanged;
 
             Experience = new PlayerExperience(data.BaseRequiredExperience, data.RequiredExperienceGrowth);
+            _levelUpHealRatio = data.LevelUpHealRatio;
+            Experience.LeveledUp += HandleLeveledUp;
             BodyRadius = data.BodyRadius;
             _maxBoonLevel = GameConstants.StartLevel + Mathf.Max(0, data.MaxBoonUpgradeCount);
             AimDirection = Vector2.right;
@@ -44,6 +47,7 @@ namespace KnightTower.Players
         public Vector2 Position { get; set; }
         public Vector2 MoveInput { get; set; }
         public Vector2 AimDirection { get; set; }
+        public Vector2 AimPoint { get; set; }
         public bool IsDead => Health.IsDead;
         public float MoveSpeed => Stats.GetValue(StatType.MoveSpeed);
         public float AggroGain => Stats.GetValue(StatType.AggroGain);
@@ -118,11 +122,24 @@ namespace KnightTower.Players
             }
         }
 
+        // 최대 체력 대비 비율만큼 회복한다. 레벨업·회복 아이템이 쓴다
+        public void RecoverByMaxHealthRatio(float ratio)
+        {
+            if (ratio <= 0f)
+            {
+                return;
+            }
+
+            Health.Heal(Health.MaxHp * ratio);
+        }
+
         public void Release()
         {
             _maxHealthStat.Changed -= HandleMaxHealthChanged;
+            Experience.LeveledUp -= HandleLeveledUp;
         }
 
+        // 체력 강화는 늘어난 최대 체력만큼만 현재 체력이 오른다 (HandleMaxHealthChanged)
         private bool ApplyStatUpgrade(UpgradeData upgrade)
         {
             Stat stat = Stats.Get(upgrade.StatType);
@@ -134,6 +151,11 @@ namespace KnightTower.Players
 
             stat.AddBonusRate(upgrade.BonusRate);
             return true;
+        }
+
+        private void HandleLeveledUp(int level)
+        {
+            RecoverByMaxHealthRatio(_levelUpHealRatio);
         }
 
         // 최대 체력 능력치가 오르면 오른 만큼 Health의 최대·현재 체력을 올린다
