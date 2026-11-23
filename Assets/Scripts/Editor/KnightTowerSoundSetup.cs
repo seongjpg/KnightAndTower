@@ -15,8 +15,9 @@ namespace KnightTower.EditorTools
 {
     /// <summary>
     /// 메뉴: Tools > Knight and Tower > 6. 사운드 설정
-    ///  - 항목별 임시 효과음(.wav)을 합성해 만든다(이미 있으면 건너뜀). 진짜 음원이 생기면 Cue의 clips만 바꾸면 된다
-    ///  - 효과음마다 SoundCue 에셋을 만들고 적 데이터·보스 패턴·타워·기사에 연결한다(이미 연결된 칸은 유지)
+        ///  - Cue가 없는 효과음만 아래 표(2026-11-23 현재 설정으로 고정)대로 새로 만든다. 이미 있는 Cue는 절대 바꾸지 않는다
+        ///  - 표의 음원 파일이 없을 때만 임시 효과음을 합성한다
+        ///  - Cue를 적 데이터·보스 패턴·타워·기사에 연결한다(이미 연결된 칸은 유지)
     ///  - 프로젝트에 AudioMixer가 있으면 그룹 이름(Monster/Knight/Tower/UI/BGM)으로 자동 연결
     ///  - 지금 열린 씬의 기사에 PlayerAudio, 타워에 TowerSoundSet을 붙인다
     /// </summary>
@@ -30,39 +31,47 @@ namespace KnightTower.EditorTools
         const string DataDir = Root + "/Data/Enemies";
         const string BossDir = Root + "/Data/Boss";
 
-        // 효과음 목록: (파일·Cue 이름, 그룹, 볼륨, 최소 간격, 최대 동시 재생, 합성 함수)
+        // 효과음 목록 — 2026-11-23 현재 Cue 설정으로 고정한 값.
+        // Cue가 없을 때만 이 값으로 새로 만든다. 이미 있는 Cue는 메뉴를 다시 실행해도 절대 건드리지 않는다.
+        // clip: Placeholder 폴더의 파일 이름. 그 파일이 없으면 합성 임시음(Sfx_{id}.wav)을 만들어 대신 쓴다.
         class SfxDef
         {
-            public readonly string id; public readonly SoundGroup group; public readonly float volume, interval; public readonly int voices; public readonly Func<float[]> synth;
-            public SfxDef(string id, SoundGroup group, float volume, float interval, int voices, Func<float[]> synth)
-            { this.id = id; this.group = group; this.volume = volume; this.interval = interval; this.voices = voices; this.synth = synth; }
+            public readonly string id, clip; public readonly SoundGroup group;
+            public readonly float volume, variance, pitchMin, pitchMax, interval; public readonly int voices; public readonly Func<float[]> synth;
+            public SfxDef(string id, string clip, SoundGroup group, float volume, float variance, float pitchMin, float pitchMax, float interval, int voices, Func<float[]> synth)
+            {
+                this.id = id; this.clip = clip; this.group = group; this.volume = volume; this.variance = variance;
+                this.pitchMin = pitchMin; this.pitchMax = pitchMax; this.interval = interval; this.voices = voices; this.synth = synth;
+            }
         }
 
         static readonly SfxDef[] Sounds =
         {
+            //          id                        clip(Placeholder/)                  그룹                 볼륨   변동   피치min 피치max 간격   동시
             // 몬스터
-            new SfxDef("Goblin_Attack", SoundGroup.Monster, 0.55f, 0.06f, 3, SfxGoblin),
-            new SfxDef("Wolf_Attack", SoundGroup.Monster, 0.55f, 0.06f, 3, SfxWolf),
-            new SfxDef("SkeletonArcher_Attack", SoundGroup.Monster, 0.5f, 0.06f, 3, SfxArcher),
-            new SfxDef("OrcShield_Attack", SoundGroup.Monster, 0.65f, 0.06f, 3, SfxOrc),
-            new SfxDef("IronOgre_Attack", SoundGroup.Boss, 0.8f, 0f, 2, SfxOgre),
-            new SfxDef("Boss_Slam", SoundGroup.Boss, 1f, 0f, 1, SfxBossSlam),
-            new SfxDef("Boss_Charge", SoundGroup.Boss, 0.9f, 0f, 1, SfxBossCharge),
-            new SfxDef("Boss_Roar", SoundGroup.Boss, 1f, 0f, 1, SfxBossRoar),
+            new SfxDef("Goblin_Attack",          "Sfx_Goblin_A_ttack.wav",           SoundGroup.Monster, 0.55f, 0.1f,  0.95f, 1.05f, 0.06f, 3, SfxGoblin),
+            new SfxDef("Wolf_Attack",            "Sfx_Wolf_A_ttack.wav",             SoundGroup.Monster, 0.55f, 0.1f,  0.95f, 1.05f, 0.06f, 3, SfxWolf),
+            new SfxDef("SkeletonArcher_Attack",  "Sfx_SkeletonArcher_A_ttack.wav",   SoundGroup.Monster, 0.5f,  0.1f,  0.95f, 1.05f, 0.06f, 3, SfxArcher),
+            new SfxDef("OrcShield_Attack",       "Sfx_OrcShield_A_ttack.wav",        SoundGroup.Monster, 0.3f,  0.1f,  0.95f, 1.05f, 0.06f, 3, SfxOrc),
+            // 보스
+            new SfxDef("IronOgre_Attack",        "Sfx_IronOgre_A_ttack.wav",         SoundGroup.Boss,    0.8f,  0.1f,  0.95f, 1.05f, 0f,    2, SfxOgre),
+            new SfxDef("Boss_Slam",              "Sfx_Boss_S_lam.wav",               SoundGroup.Boss,    1f,    0.1f,  0.95f, 1.05f, 0f,    1, SfxBossSlam),
+            new SfxDef("Boss_Charge",            "Sfx_Boss_C_harge.wav",             SoundGroup.Boss,    0.9f,  0.1f,  0.95f, 1.05f, 0f,    1, SfxBossCharge),
+            new SfxDef("Boss_Roar",              "Sfx_Boss_R_oar.wav",               SoundGroup.Boss,    1f,    0.1f,  0.95f, 1.05f, 0f,    1, SfxBossRoar),
             // 기사
-            new SfxDef("Knight_BasicAttack", SoundGroup.Knight, 0.7f, 0.03f, 3, SfxKnightBasic),
-            new SfxDef("Knight_ShieldRaise", SoundGroup.Knight, 0.75f, 0.03f, 2, SfxShield),
-            new SfxDef("Knight_Slam", SoundGroup.Knight, 0.8f, 0.03f, 2, SfxKnightSlam),
-            new SfxDef("Knight_EnhancedSlam", SoundGroup.Knight, 0.9f, 0.03f, 2, SfxKnightSlamEnhanced),
-            new SfxDef("Knight_Lance", SoundGroup.Knight, 0.75f, 0.03f, 2, SfxLance),
-            new SfxDef("Knight_EnhancedLance", SoundGroup.Knight, 0.85f, 0.03f, 2, SfxLanceEnhanced),
-            new SfxDef("Knight_Footstep", SoundGroup.Knight, 0.3f, 0.15f, 2, SfxFootstep),
+            new SfxDef("Knight_BasicAttack",     "Sfx_Knight_B__asicAttack.wav",     SoundGroup.Knight,  0.5f,  0.2f,  1f,    1.3f,  0.1f,  5, SfxKnightBasic),
+            new SfxDef("Knight_ShieldRaise",     "Sfx_Knight_S_hieldRaise.wav",      SoundGroup.Knight,  0.75f, 0.1f,  0.95f, 1.05f, 0.03f, 2, SfxShield),
+            new SfxDef("Knight_Slam",            "Sfx_Knight_Sl_am.wav",             SoundGroup.Knight,  0.4f,  0.1f,  0.95f, 1.05f, 0.03f, 2, SfxKnightSlam),
+            new SfxDef("Knight_EnhancedSlam",    "Sfx_Knight_Sl_am.wav",             SoundGroup.Knight,  0.7f,  0.1f,  0.95f, 1.05f, 0.03f, 2, SfxKnightSlamEnhanced),
+            new SfxDef("Knight_Lance",           "Sfx_Knight_L_ance.wav",            SoundGroup.Knight,  0.75f, 0.1f,  0.95f, 1.05f, 0.03f, 2, SfxLance),
+            new SfxDef("Knight_EnhancedLance",   "Sfx_Knight_L_ance.wav",            SoundGroup.Knight,  0.85f, 0.1f,  0.95f, 1.05f, 0.03f, 2, SfxLanceEnhanced),
+            new SfxDef("Knight_Footstep",        "Sfx_Knight_Footstep.wav",          SoundGroup.Knight,  0.3f,  0.25f, 0.85f, 1.15f, 0.15f, 2, SfxFootstep),
             // 타워
-            new SfxDef("Tower_Attack", SoundGroup.Tower, 0.45f, 0.05f, 2, SfxTowerAttack),
-            new SfxDef("Tower_RangedBlast", SoundGroup.Tower, 0.85f, 0f, 2, SfxTowerBlast),
-            new SfxDef("Tower_Laser", SoundGroup.Tower, 0.7f, 0f, 1, SfxTowerLaser),
-            new SfxDef("Tower_PiercingShot", SoundGroup.Tower, 0.85f, 0f, 2, SfxTowerPiercing),
-            new SfxDef("Tower_Nova", SoundGroup.Tower, 0.85f, 0f, 2, SfxTowerNova),
+            new SfxDef("Tower_Attack",           "Sfx_Tower_A_ttack.wav",            SoundGroup.Tower,   0.3f,  0.1f,  1.3f,  1.4f,  0.05f, 2, SfxTowerAttack),
+            new SfxDef("Tower_RangedBlast",      "Sfx_Tower_RangedBlast.wav",        SoundGroup.Tower,   0.85f, 0.1f,  0.95f, 1.05f, 0f,    2, SfxTowerBlast),
+            new SfxDef("Tower_Laser",            "Sfx_Tower_Laser.wav",              SoundGroup.Tower,   0.7f,  0f,    0.7f,  0.7f,  0f,    1, SfxTowerLaser),
+            new SfxDef("Tower_PiercingShot",     "Sfx_Tower_A_ttack.wav",            SoundGroup.Tower,   0.7f,  0.1f,  0.5f,  0.6f,  0f,    2, SfxTowerPiercing),
+            new SfxDef("Tower_Nova",             "Sfx_Tower_N_ova.wav",              SoundGroup.Tower,   0.85f, 0.1f,  1.3f,  1.4f,  0f,    2, SfxTowerNova),
         };
 
         [MenuItem("Tools/Knight and Tower/6. 사운드 설정 (임시 효과음 + 믹서 연결)")]
@@ -70,38 +79,24 @@ namespace KnightTower.EditorTools
         {
             foreach (var d in new[] { ClipDir, CueDir, ResourcesDir }) EnsureFolder(d);
 
-            int newClips = 0;
+            int newClips = 0, newCues = 0;
             foreach (var s in Sounds)
             {
-                string path = $"{ClipDir}/Sfx_{s.id}.wav";
-                if (File.Exists(path)) continue;
-                WriteWav(path, Normalize(s.synth()));
-                newClips++;
-            }
-            AssetDatabase.Refresh();
+                string cuePath = $"{CueDir}/Sfx_{s.id}.asset";
+                if (AssetDatabase.LoadAssetAtPath<SoundCue>(cuePath) != null) continue; // 이미 있는 Cue는 그대로 둔다(고정)
 
-            int regrouped = 0;
-            foreach (var s in Sounds)
-            {
-                var cue = LoadOrCreate<SoundCue>($"{CueDir}/Sfx_{s.id}.asset", out bool fresh);
-                if (!fresh)
-                {
-                    // 이전 버전(보스 그룹 없음)으로 만든 보스 Cue는 Boss 그룹으로 옮긴다. 직접 바꾼 그룹은 유지
-                    if (s.group == SoundGroup.Boss && cue.group == SoundGroup.Monster)
-                    {
-                        cue.group = SoundGroup.Boss;
-                        EditorUtility.SetDirty(cue);
-                        regrouped++;
-                    }
-                    continue;
-                }
-                cue.clips = new[] { AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipDir}/Sfx_{s.id}.wav") };
+                var clip = ClipFor(s, ref newClips);
+                var cue = ScriptableObject.CreateInstance<SoundCue>();
+                cue.clips = clip != null ? new[] { clip } : new AudioClip[0];
                 cue.group = s.group;
                 cue.volume = s.volume;
+                cue.volumeVariance = s.variance;
+                cue.pitchMin = s.pitchMin;
+                cue.pitchMax = s.pitchMax;
                 cue.minInterval = s.interval;
                 cue.maxVoices = s.voices;
-                if (s.id == "Knight_Footstep") { cue.pitchMin = 0.85f; cue.pitchMax = 1.15f; cue.volumeVariance = 0.25f; } // 걸음마다 조금씩 다르게
-                EditorUtility.SetDirty(cue);
+                AssetDatabase.CreateAsset(cue, cuePath);
+                newCues++;
             }
 
             int linked = LinkEnemies() + LinkBossPatterns();
@@ -110,7 +105,7 @@ namespace KnightTower.EditorTools
             int sceneLinks = ApplyToScene();
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[Sound] 사운드 설정 완료 — 새 임시 효과음 {newClips}개, 데이터 연결 {linked}곳, 씬 연결 {sceneLinks}곳, 보스 그룹으로 이동 {regrouped}개. {mixerReport}");
+            Debug.Log($"[Sound] 사운드 설정 완료 — 새 Cue {newCues}개(기존 Cue는 유지), 새 임시 효과음 {newClips}개, 데이터 연결 {linked}곳, 씬 연결 {sceneLinks}곳. {mixerReport}");
             Selection.activeObject = settings;
         }
 
@@ -232,6 +227,23 @@ namespace KnightTower.EditorTools
         }
 
         // ───────────────────────────── 유틸 ─────────────────────────────
+
+        /// <summary>표에 적힌 음원을 쓰고, 없으면 합성 임시음(Sfx_{id}.wav)을 만들어 쓴다.</summary>
+        static AudioClip ClipFor(SfxDef s, ref int newClips)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipDir}/{s.clip}");
+            if (clip != null) return clip;
+
+            string synthPath = $"{ClipDir}/Sfx_{s.id}.wav";
+            if (!File.Exists(synthPath))
+            {
+                WriteWav(synthPath, Normalize(s.synth()));
+                AssetDatabase.ImportAsset(synthPath);
+                newClips++;
+            }
+            Debug.LogWarning($"[Sound] '{s.clip}'이 없어 임시 합성음 Sfx_{s.id}.wav로 Cue를 만들었습니다.");
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(synthPath);
+        }
 
         static SoundCue Cue(string id) => AssetDatabase.LoadAssetAtPath<SoundCue>($"{CueDir}/Sfx_{id}.asset");
 
