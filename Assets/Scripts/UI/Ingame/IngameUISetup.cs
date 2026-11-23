@@ -14,10 +14,12 @@ using UnityEngine.UI;
 
 namespace KnightTower.EditorTools
 {
-    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버와 인게임 HUD Canvas를 배치하고 참조를 연결한다
+    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, 인게임 HUD 프리팹을 꺼내 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
     public static class InGameUISetup
     {
         private const string GameSystemsName = "GameSystems";
+        private const string HudFolder = "Assets/KnightTower/Prefabs/UI";
+        private const string HudPrefabPath = HudFolder + "/InGameUI.prefab";
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.45f);
         private static readonly Color GaugeBackColor = new Color(0f, 0f, 0f, 0.7f);
@@ -33,6 +35,18 @@ namespace KnightTower.EditorTools
             {
                 Debug.Log("[KnightTower] 인게임 매니저·HUD 배치 완료. 강화 카드가 제시되면 Z·X·C로 선택합니다.");
             }
+        }
+
+        [MenuItem("Tools/Knight and Tower/6-1. 인게임 HUD 프리팹 기본 배치로 다시 만들기")]
+        private static void RebuildHudPrefabFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("HUD 프리팹 다시 만들기", $"{HudPrefabPath}을 기본 배치로 덮어씁니다. 프리팹에서 직접 바꾼 배치는 사라집니다.", "덮어쓰기", "취소"))
+            {
+                return;
+            }
+
+            LoadOrCreateHudPrefab(true);
+            Debug.Log($"[KnightTower] HUD 프리팹을 기본 배치로 다시 만들었습니다: {HudPrefabPath}");
         }
 
         // 카드 배열을 넘기지 않으면 프로젝트의 강화 카드 에셋을 대상별로 모아 쓴다
@@ -137,13 +151,51 @@ namespace KnightTower.EditorTools
             return cards.ToArray();
         }
 
+        // HUD 프리팹을 씬에 꺼내고 씬의 GameManager를 연결한다. 배치는 프리팹에서 고친다
         private static void BuildHud(GameManager gameManager)
+        {
+            GameObject prefab = LoadOrCreateHudPrefab(false);
+            GameObject hud = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            Undo.RegisterCreatedObjectUndo(hud, "Create In-Game UI");
+            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager));
+        }
+
+        private static GameObject LoadOrCreateHudPrefab(bool rebuild)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HudPrefabPath);
+
+            if (prefab != null && !rebuild)
+            {
+                return prefab;
+            }
+
+            EnsureFolder(HudFolder);
+            GameObject temporary = BuildDefaultHud();
+            prefab = PrefabUtility.SaveAsPrefabAsset(temporary, HudPrefabPath);
+            Object.DestroyImmediate(temporary);
+            return prefab;
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
+            int slash = path.LastIndexOf('/');
+            string parent = path.Substring(0, slash);
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, path.Substring(slash + 1));
+        }
+
+        // 기본 배치 HUD. 프리팹 저장용으로 만든 뒤 지운다
+        private static GameObject BuildDefaultHud()
         {
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
             GameObject canvasObject = new GameObject("InGameUI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            Undo.RegisterCreatedObjectUndo(canvasObject, "Create In-Game UI");
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
@@ -158,7 +210,8 @@ namespace KnightTower.EditorTools
             PlayerStatusUI playerStatus = BuildPlayerPanel(root);
 
             UIManager uiManager = canvasObject.AddComponent<UIManager>();
-            SetReferences(uiManager, ("_gameManager", gameManager), ("_font", _font), ("_playerStatus", playerStatus), ("_towerStatus", towerStatus), ("_waveStatus", waveStatus));
+            SetReferences(uiManager, ("_font", _font), ("_playerStatus", playerStatus), ("_towerStatus", towerStatus), ("_waveStatus", waveStatus));
+            return canvasObject;
         }
 
         // 좌상단: 웨이브, 남은 적, 준비 카운트다운
