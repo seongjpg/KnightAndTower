@@ -19,10 +19,11 @@ namespace KnightTower.EditorTools
     /// 메뉴: Tools > Knight and Tower
     ///  1. 적 데이터·프리팹·웨이브 생성 — 기획서 수치로 에셋 일괄 생성(이미 있으면 건너뜀)
     ///  1-1. 기획서 수치로 덮어쓰기 — 수치와 프리팹을 기본값으로 다시 생성
-    ///  2. 현재 씬에 테스트 환경 배치 — 타워(TowerController)·기사(PlayerController)·스포너·웨이브 매니저·체력 UI
+    ///  2. 현재 씬에 테스트 환경 배치 — 타워(TowerController)·기사(PlayerController)·스포너·웨이브 매니저·체력 UI·인게임 매니저·HUD(6번)
     ///  3. 보스 테스트 환경 배치 — 2번과 같고 10웨이브부터
     ///  4. 공격 예고·모션 적용 — 예고 프리팹·설정 생성 + 기존 적 데이터에 예고 수치만 기입
     ///  5. 체력 UI 추가 — 적 프리팹·현재 씬의 타워/기사에 머리 위 체력바, 씬에 HUD
+    ///  6. 인게임 매니저·HUD 배치 — GameManager·UpgradeManager·HUD Canvas (InGameUISetup)
     /// 플레이스홀더 스프라이트(원/사각, 64px = 1타일)도 함께 만든다.
     /// </summary>
     public static class KnightTowerSetup
@@ -514,13 +515,6 @@ namespace KnightTower.EditorTools
             tso.FindProperty("_arrowPrefab").objectReferenceValue = towerArrow.GetComponent<TowerArrow>();
             tso.FindProperty("_startingSkill").objectReferenceValue = towerskills[0];
             tso.ApplyModifiedPropertiesWithoutUndo();
-            var towerDriver = tower.AddComponent<TowerUpgradeTestDriver>();
-            var tdso = new SerializedObject(towerDriver);
-            tdso.FindProperty("_tower").objectReferenceValue = towerController;
-            var towerUpgradeList = tdso.FindProperty("_upgrades");
-            towerUpgradeList.arraySize = towerUpgrades.Length;
-            for (int i = 0; i < towerUpgrades.Length; i++) towerUpgradeList.GetArrayElementAtIndex(i).objectReferenceValue = towerUpgrades[i];
-            tdso.ApplyModifiedPropertiesWithoutUndo();
 
             // 기사
             EnsureFolder(Root + "/Data/Player");
@@ -585,23 +579,10 @@ namespace KnightTower.EditorTools
             pso.FindProperty("_tower").objectReferenceValue = towerController;
             pso.ApplyModifiedPropertiesWithoutUndo();
             var tester = knight.AddComponent<PlayerDebugTester>();
-            var upgradeDriver = knight.AddComponent<PlayerUpgradeTestDriver>();
-            var uso = new SerializedObject(upgradeDriver);
-            uso.FindProperty("_player").objectReferenceValue = player;
-            var upgradeList = uso.FindProperty("_upgrades");
-            upgradeList.arraySize = upgrades.Length;
-            for (int i = 0; i < upgrades.Length; i++) upgradeList.GetArrayElementAtIndex(i).objectReferenceValue = upgrades[i];
-            uso.ApplyModifiedPropertiesWithoutUndo();
 
             // 체력 UI
             AddSceneBar(tower, new Color(0.95f, 0.75f, 0.25f));
             AddSceneBar(knight, new Color(0.3f, 0.8f, 0.4f));
-            if (FindAll<BattleHUD>().Length == 0)
-            {
-                var hud = new GameObject("BattleHUD");
-                Undo.RegisterCreatedObjectUndo(hud, "Create HUD");
-                hud.AddComponent<BattleHUD>();
-            }
 
             // 시스템
             var systems = new GameObject("EnemySystems");
@@ -637,9 +618,12 @@ namespace KnightTower.EditorTools
             dso.FindProperty("_waves").objectReferenceValue = manager;
             dso.ApplyModifiedPropertiesWithoutUndo();
 
+            // 인게임 매니저·HUD (GameManager가 웨이브 시작·진행을 맡는다)
+            InGameUISetup.Setup(upgrades, towerUpgrades);
+
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
-            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 {startWave}웨이브부터 시작합니다. (1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F4 능력치 강화, F5~F8 특수능력 교체, F9 특수능력 업그레이드, 키패드 1~8 타워 강화, 키패드 0 타워 웨이브 클리어 회복, Q 타워 특수능력, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
+            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 준비 5초 뒤 {startWave}웨이브부터 시작합니다. (카드 제시 중 Z·X·C 선택, 1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F9 플레이어 카드, 키패드 1~8 타워 카드, 키패드 0 타워 웨이브 클리어 회복, Q 타워 특수능력, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
         }
 
         /// <summary>플레이어 특수능력 4종(기획서 3.5). 이미 있으면 그대로 쓴다.</summary>

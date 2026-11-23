@@ -39,6 +39,8 @@ namespace KnightTower.Players
         public LanceSkill Lance => _lance;
         public PassiveSkill Passive => _passive;
         public PlayerDamageReceiver DamageReceiver => _damageReceiver;
+        public PlayerSkillData SkillData => _skillData;
+        public float LanceCooldown => _model.GetLanceCooldown(_skillData.LanceCooldown);
         public Vector2 Position => _rigidbody != null ? _rigidbody.position : (Vector2)transform.position;
         public float Radius => _model.BodyRadius;
         public bool IsAlive => _model != null && !_model.IsDead;
@@ -172,6 +174,29 @@ namespace KnightTower.Players
         public void RecoverByMaxHealthRatio(float ratio)
         {
             _model.RecoverByMaxHealthRatio(ratio);
+        }
+
+        // 강화 카드 선택·결과 화면처럼 게임이 멈춘 동안 입력을 끊는다. 이동과 타워 조준도 멈춘다
+        public void SetControlEnabled(bool isEnabled)
+        {
+            if (isEnabled)
+            {
+                if (!_model.IsDead && enabled)
+                {
+                    _input.Enable();
+                }
+
+                return;
+            }
+
+            _input.Disable();
+            _model.MoveInput = Vector2.zero;
+            _rigidbody.velocity = Vector2.zero;
+
+            if (_tower != null)
+            {
+                _tower.CancelSkillAim();
+            }
         }
 
         // 찍기는 방패를 내리고 패시브를 초기화한다. 패시브 중이면 강화 찍기

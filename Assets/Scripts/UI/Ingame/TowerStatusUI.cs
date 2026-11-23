@@ -1,0 +1,43 @@
+﻿using KnightTower.Core;
+using KnightTower.Data;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KnightTower.UI.InGame
+{
+    // 타워 HUD. 체력, 특수능력과 레벨·쿨타임, 능력치 레벨을 표시한다
+    public class TowerStatusUI : MonoBehaviour
+    {
+        [SerializeField] private GaugeUI _healthGauge;
+        [SerializeField] private Text _skillText;
+        [SerializeField] private CooldownSlotUI _skillSlot;
+        [SerializeField] private Text _statText;
+
+        private BoonData _shownSkill;
+        private int _shownSkillLevel = -1;
+        private int _shownStatKey = -1;
+
+        public void Refresh(in TowerHudInfo info)
+        {
+            _healthGauge.Set(info.CurrentHealth, info.MaxHealth);
+            _skillSlot.Set(info.SkillCooldown);
+
+            if (info.Skill != _shownSkill || info.SkillLevel != _shownSkillLevel)
+            {
+                _shownSkill = info.Skill;
+                _shownSkillLevel = info.SkillLevel;
+                _skillText.text = info.Skill != null ? $"{info.Skill.DisplayName} Lv{info.SkillLevel}/{info.MaxSkillLevel}" : "특수능력 없음";
+            }
+
+            int key = info.MaxHealthLevel | info.AttackPowerLevel << 10 | info.AttackSpeedLevel << 20;
+
+            if (key == _shownStatKey)
+            {
+                return;
+            }
+
+            _shownStatKey = key;
+            _statText.text = $"체력 Lv{info.MaxHealthLevel}  공격력 Lv{info.AttackPowerLevel}  공격 속도 Lv{info.AttackSpeedLevel}";
+        }
+    }
+}
