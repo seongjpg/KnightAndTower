@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 
 namespace KnightTower.EditorTools
 {
-    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, HUD·강화 카드 팝업 프리팹을 꺼내 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
+    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, HUD·강화 카드 팝업 프리팹을 꺼내고 결과 화면(런타임 생성)을 두어 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
     public static class InGameUISetup
     {
         private const string GameSystemsName = "GameSystems";
@@ -113,6 +113,13 @@ namespace KnightTower.EditorTools
                 Undo.DestroyObjectImmediate(uiManagers[i].gameObject);
             }
 
+            ResultUI[] results = Object.FindObjectsOfType<ResultUI>();
+
+            for (int i = 0; i < results.Length; i++)
+            {
+                Undo.DestroyObjectImmediate(results[i].gameObject);
+            }
+
             UpgradeCardUI[] cardPopups = Object.FindObjectsOfType<UpgradeCardUI>();
 
             for (int i = 0; i < cardPopups.Length; i++)
@@ -180,7 +187,10 @@ namespace KnightTower.EditorTools
         {
             GameObject hud = InstantiatePrefab(LoadOrCreatePrefab(HudPrefabPath, BuildDefaultHud, false));
             GameObject cardPopup = InstantiatePrefab(LoadOrCreatePrefab(CardPopupPrefabPath, BuildDefaultCardPopup, false));
-            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager), ("_upgradeCards", cardPopup.GetComponent<UpgradeCardUI>()));
+            GameObject result = new GameObject("ResultPanel");
+            Undo.RegisterCreatedObjectUndo(result, "Create Result Panel");
+            ResultUI resultUI = result.AddComponent<ResultUI>();
+            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager), ("_upgradeCards", cardPopup.GetComponent<UpgradeCardUI>()), ("_result", resultUI));
             EnsureEventSystem();
         }
 

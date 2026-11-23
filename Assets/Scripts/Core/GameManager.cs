@@ -1,13 +1,15 @@
 ﻿using System;
+using KnightTower.Audio;
 using KnightTower.Data;
 using KnightTower.Enemies;
 using KnightTower.Players;
 using KnightTower.Towers;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace KnightTower.Core
 {
-    // 인게임 진행 관리(유일한 싱글톤). 웨이브 준비·진행, 레벨업·웨이브 보상 강화 중 일시정지, 승패 판정을 맡고 UI가 요청하면 표시 정보를 만들어 준다
+    // 인게임 진행 관리(유일한 싱글톤). 웨이브 준비·진행, 레벨업·웨이브 보상 강화 중 일시정지(GamePause), 승패 판정·처치 수 집계, 재시작·종료를 맡고 UI가 요청하면 표시 정보를 만들어 준다
     public class GameManager : MonoBehaviour
     {
         [SerializeField] private WaveManager _waveManager;
@@ -20,6 +22,9 @@ namespace KnightTower.Core
         private bool _hasPendingWaveReward;
         private bool _isWaitingNextWave;
         private float _readyTimer;
+        private int _killCount;
+        private readonly object _offerPauseOwner = new object();
+        private readonly object _resultPauseOwner = new object();
 
         public static GameManager Instance { get; private set; }
 
@@ -28,6 +33,8 @@ namespace KnightTower.Core
 
         public GameState State { get; private set; } = GameState.Title;
         public bool IsVictory { get; private set; }
+        public GameEndReason EndReason { get; private set; }
+        public int KillCount => _killCount;
         public WaveManager WaveManager => _waveManager;
         public UpgradeManager UpgradeManager => _upgradeManager;
 
@@ -41,6 +48,7 @@ namespace KnightTower.Core
             }
 
             Instance = this;
+            GamePause.Clear();
             Time.timeScale = 1f;
         }
 
@@ -52,8 +60,9 @@ namespace KnightTower.Core
             _waveManager.Victory += HandleVictory;
             _upgradeManager.OfferResolved += HandleOfferResolved;
             _player.Model.Experience.LeveledUp += HandleLeveledUp;
-            _player.Died += HandleDefeat;
-            _tower.Destroyed += HandleDefeat;
+            _player.Died += HandlePlayerDied;
+            _tower.Destroyed += HandleTowerDestroyed;
+            EnemyEvents.Died += HandleEnemyDied;
 
             if (_waveManager.InWave)
             {
@@ -73,13 +82,15 @@ namespace KnightTower.Core
             }
 
             Instance = null;
-            Time.timeScale = 1f;
+            GamePause.Pop(_offerPauseOwner);
+            GamePause.Pop(_resultPauseOwner);
             _waveManager.WaveStarted -= HandleWaveStarted;
             _waveManager.WaveCleared -= HandleWaveCleared;
             _waveManager.Victory -= HandleVictory;
             _upgradeManager.OfferResolved -= HandleOfferResolved;
-            _player.Died -= HandleDefeat;
-            _tower.Destroyed -= HandleDefeat;
+            _player.Died -= HandlePlayerDied;
+            _tower.Destroyed -= HandleTowerDestroyed;
+            EnemyEvents.Died -= HandleEnemyDied;
 
             if (_player.Model != null)
             {
@@ -161,6 +172,45 @@ namespace KnightTower.Core
             };
         }
 
+        public ResultInfo GetResultInfo()
+        {
+            return new ResultInfo
+            {
+                IsVictory = IsVictory,
+                Reason = EndReason,
+                ReachedWave = IsVictory ? _waveManager.WaveCount : Mathf.Max(0, _waveManager.CurrentWave),
+                TotalWaves = _waveManager.WaveCount,
+                KillCount = _killCount
+            };
+        }
+
+        // 현재 씬을 처음부터 다시 불러온다. 타이틀 씬이 생기면 타이틀로 바꾼다
+        public void RestartGame()
+        {
+            GameSettings.Flush();
+            GamePause.Clear();
+            SoundPlayer.StopAll();
+            Scene scene = SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+            if (scene.buildIndex < 0)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+                return;
+            }
+#endif
+            SceneManager.LoadScene(scene.buildIndex);
+        }
+
+        public void QuitGame()
+        {
+            GameSettings.Flush();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         private void HandleWaveStarted(int wave)
         {
             _isWaitingNextWave = false;
@@ -237,7 +287,7 @@ namespace KnightTower.Core
 
         private void Pause()
         {
-            Time.timeScale = 0f;
+            GamePause.Push(_offerPauseOwner);
             _player.SetControlEnabled(false);
             SetState(GameState.Paused);
         }
@@ -246,7 +296,7 @@ namespace KnightTower.Core
         {
             if (State == GameState.Paused)
             {
-                Time.timeScale = 1f;
+                GamePause.Pop(_offerPauseOwner);
                 _player.SetControlEnabled(true);
             }
 
@@ -271,28 +321,42 @@ namespace KnightTower.Core
             SetState(GameState.Ready);
         }
 
+        private void HandleEnemyDied(EnemyController enemy)
+        {
+            if (State != GameState.Result)
+            {
+                _killCount++;
+            }
+        }
+
         private void HandleVictory()
         {
-            EndGame(true);
+            EndGame(GameEndReason.BossDefeated);
         }
 
-        private void HandleDefeat()
+        private void HandlePlayerDied()
         {
-            EndGame(false);
+            EndGame(GameEndReason.PlayerDied);
         }
 
-        private void EndGame(bool isVictory)
+        private void HandleTowerDestroyed()
+        {
+            EndGame(GameEndReason.TowerDestroyed);
+        }
+
+        private void EndGame(GameEndReason reason)
         {
             if (State == GameState.Result)
             {
                 return;
             }
 
-            IsVictory = isVictory;
-            Time.timeScale = 0f;
+            IsVictory = reason == GameEndReason.BossDefeated;
+            EndReason = reason;
+            GamePause.Push(_resultPauseOwner);
             _player.SetControlEnabled(false);
             SetState(GameState.Result);
-            GameEnded?.Invoke(isVictory);
+            GameEnded?.Invoke(IsVictory);
         }
 
         private void SetState(GameState state)
