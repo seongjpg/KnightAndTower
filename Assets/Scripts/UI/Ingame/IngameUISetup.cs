@@ -1,4 +1,5 @@
 ﻿#if UNITY_EDITOR
+using System;
 using System.Collections.Generic;
 using KnightTower.Core;
 using KnightTower.Data;
@@ -10,16 +11,20 @@ using KnightTower.UI.InGame;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace KnightTower.EditorTools
 {
-    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, 인게임 HUD 프리팹을 꺼내 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
+    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, HUD·강화 카드 팝업 프리팹을 꺼내 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
     public static class InGameUISetup
     {
         private const string GameSystemsName = "GameSystems";
         private const string HudFolder = "Assets/KnightTower/Prefabs/UI";
         private const string HudPrefabPath = HudFolder + "/InGameUI.prefab";
+        private const string CardPopupPrefabPath = HudFolder + "/UpgradeCardPopup.prefab";
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.45f);
         private static readonly Color GaugeBackColor = new Color(0f, 0f, 0f, 0.7f);
@@ -33,7 +38,7 @@ namespace KnightTower.EditorTools
         {
             if (Setup(null, null))
             {
-                Debug.Log("[KnightTower] 인게임 매니저·HUD 배치 완료. 강화 카드가 제시되면 Z·X·C로 선택합니다.");
+                Debug.Log("[KnightTower] 인게임 매니저·HUD 배치 완료. 강화 카드는 마우스로 클릭해 고릅니다.");
             }
         }
 
@@ -45,8 +50,20 @@ namespace KnightTower.EditorTools
                 return;
             }
 
-            LoadOrCreateHudPrefab(true);
+            LoadOrCreatePrefab(HudPrefabPath, BuildDefaultHud, true);
             Debug.Log($"[KnightTower] HUD 프리팹을 기본 배치로 다시 만들었습니다: {HudPrefabPath}");
+        }
+
+        [MenuItem("Tools/Knight and Tower/6-2. 강화 카드 팝업 프리팹 기본 배치로 다시 만들기")]
+        private static void RebuildCardPopupPrefabFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("강화 카드 팝업 다시 만들기", $"{CardPopupPrefabPath}을 기본 배치로 덮어씁니다. 프리팹에서 직접 바꾼 배치는 사라집니다.", "덮어쓰기", "취소"))
+            {
+                return;
+            }
+
+            LoadOrCreatePrefab(CardPopupPrefabPath, BuildDefaultCardPopup, true);
+            Debug.Log($"[KnightTower] 강화 카드 팝업 프리팹을 기본 배치로 다시 만들었습니다: {CardPopupPrefabPath}");
         }
 
         // 카드 배열을 넘기지 않으면 프로젝트의 강화 카드 에셋을 대상별로 모아 쓴다
@@ -94,6 +111,13 @@ namespace KnightTower.EditorTools
             for (int i = 0; i < uiManagers.Length; i++)
             {
                 Undo.DestroyObjectImmediate(uiManagers[i].gameObject);
+            }
+
+            UpgradeCardUI[] cardPopups = Object.FindObjectsOfType<UpgradeCardUI>();
+
+            for (int i = 0; i < cardPopups.Length; i++)
+            {
+                Undo.DestroyObjectImmediate(cardPopups[i].gameObject);
             }
 
             RemoveComponents<UpgradeTestDriver>();
@@ -154,15 +178,22 @@ namespace KnightTower.EditorTools
         // HUD 프리팹을 씬에 꺼내고 씬의 GameManager를 연결한다. 배치는 프리팹에서 고친다
         private static void BuildHud(GameManager gameManager)
         {
-            GameObject prefab = LoadOrCreateHudPrefab(false);
-            GameObject hud = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            Undo.RegisterCreatedObjectUndo(hud, "Create In-Game UI");
-            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager));
+            GameObject hud = InstantiatePrefab(LoadOrCreatePrefab(HudPrefabPath, BuildDefaultHud, false));
+            GameObject cardPopup = InstantiatePrefab(LoadOrCreatePrefab(CardPopupPrefabPath, BuildDefaultCardPopup, false));
+            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager), ("_upgradeCards", cardPopup.GetComponent<UpgradeCardUI>()));
+            EnsureEventSystem();
         }
 
-        private static GameObject LoadOrCreateHudPrefab(bool rebuild)
+        private static GameObject InstantiatePrefab(GameObject prefab)
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HudPrefabPath);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            Undo.RegisterCreatedObjectUndo(instance, "Create " + prefab.name);
+            return instance;
+        }
+
+        private static GameObject LoadOrCreatePrefab(string path, Func<GameObject> buildDefault, bool rebuild)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
             if (prefab != null && !rebuild)
             {
@@ -170,10 +201,105 @@ namespace KnightTower.EditorTools
             }
 
             EnsureFolder(HudFolder);
-            GameObject temporary = BuildDefaultHud();
-            prefab = PrefabUtility.SaveAsPrefabAsset(temporary, HudPrefabPath);
+            GameObject temporary = buildDefault();
+            prefab = PrefabUtility.SaveAsPrefabAsset(temporary, path);
             Object.DestroyImmediate(temporary);
             return prefab;
+        }
+
+        // 카드 클릭에 필요하다. 입력은 Input System 패키지를 쓰므로 InputSystemUIInputModule을 붙인다
+        private static void EnsureEventSystem()
+        {
+            if (Object.FindObjectOfType<EventSystem>() != null)
+            {
+                return;
+            }
+
+            GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            Undo.RegisterCreatedObjectUndo(eventSystem, "Create EventSystem");
+        }
+
+        // 기본 배치 강화 카드 팝업. 화면을 어둡게 덮고 가운데에 카드 3장을 둔다. 자체 Canvas로 HUD 위에 그린다
+        private static GameObject BuildDefaultCardPopup()
+        {
+            LoadDefaultAssets();
+            GameObject popupObject = CreateCanvasObject("UpgradeCardPopup", 20);
+            Transform root = popupObject.transform;
+
+            Image overlay = CreateImage(root, "Overlay", new Color(0f, 0f, 0f, 0.65f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            Stretch(overlay.rectTransform);
+            overlay.sprite = null;
+            overlay.raycastTarget = true;
+
+            Vector2 topCenter = new Vector2(0.5f, 1f);
+            Text title = CreateText(overlay.transform, "Title", "레벨 업! 강화를 하나 고르세요", 44, Vector2.zero, new Vector2(1200f, 60f), TextAnchor.MiddleCenter, Color.white);
+            RectTransform titleRect = title.rectTransform;
+            titleRect.anchorMin = topCenter;
+            titleRect.anchorMax = topCenter;
+            titleRect.pivot = topCenter;
+            titleRect.anchoredPosition = new Vector2(0f, -170f);
+            title.fontStyle = FontStyle.Bold;
+
+            UpgradeCardSlotUI[] slots = new UpgradeCardSlotUI[3];
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = CreateCardSlot(overlay.transform, $"Card{i + 1}", new Vector2((i - 1) * 420f, -30f));
+            }
+
+            UpgradeCardUI popup = popupObject.AddComponent<UpgradeCardUI>();
+            SerializedObject popupObjectData = new SerializedObject(popup);
+            popupObjectData.FindProperty("_root").objectReferenceValue = overlay.gameObject;
+            popupObjectData.FindProperty("_titleText").objectReferenceValue = title;
+            SerializedProperty slotList = popupObjectData.FindProperty("_slots");
+            slotList.arraySize = slots.Length;
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slotList.GetArrayElementAtIndex(i).objectReferenceValue = slots[i];
+            }
+
+            popupObjectData.ApplyModifiedPropertiesWithoutUndo();
+            return popupObject;
+        }
+
+        // 카드 한 장: 배경(버튼), 대상·종류, 이름, 설명
+        private static UpgradeCardSlotUI CreateCardSlot(Transform parent, string name, Vector2 position)
+        {
+            Vector2 center = new Vector2(0.5f, 0.5f);
+            Image background = CreateImage(parent, name, new Color(0.2f, 0.32f, 0.5f, 0.95f), center, center, position, new Vector2(360f, 460f));
+            background.raycastTarget = true;
+            Button button = background.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+
+            Text category = CreateText(background.transform, "CategoryText", "기사 · 능력치 강화", 24, new Vector2(24f, -28f), new Vector2(312f, 34f), TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.35f));
+            Text title = CreateText(background.transform, "NameText", "체력 강화", 40, new Vector2(24f, -90f), new Vector2(312f, 60f), TextAnchor.MiddleCenter, Color.white);
+            title.fontStyle = FontStyle.Bold;
+            Text description = CreateText(background.transform, "DescriptionText", "최대 체력 +20%", 28, new Vector2(24f, -180f), new Vector2(312f, 250f), TextAnchor.UpperCenter, new Color(0.9f, 0.9f, 0.9f));
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            UpgradeCardSlotUI slot = background.gameObject.AddComponent<UpgradeCardSlotUI>();
+            SetReferences(slot, ("_categoryText", category), ("_nameText", title), ("_descriptionText", description), ("_background", background));
+            return slot;
+        }
+
+        private static void LoadDefaultAssets()
+        {
+            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+        }
+
+        private static GameObject CreateCanvasObject(string name, int sortingOrder)
+        {
+            GameObject canvasObject = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = sortingOrder;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            return canvasObject;
         }
 
         private static void EnsureFolder(string path)
@@ -192,17 +318,8 @@ namespace KnightTower.EditorTools
         // 기본 배치 HUD. 프리팹 저장용으로 만든 뒤 지운다
         private static GameObject BuildDefaultHud()
         {
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-
-            GameObject canvasObject = new GameObject("InGameUI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            Canvas canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 10;
-            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            LoadDefaultAssets();
+            GameObject canvasObject = CreateCanvasObject("InGameUI", 10);
             Transform root = canvasObject.transform;
 
             WaveStatusUI waveStatus = BuildWavePanel(root);

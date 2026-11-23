@@ -1,0 +1,70 @@
+﻿using System;
+using KnightTower.Data;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KnightTower.UI.InGame
+{
+    // 강화 카드 한 장. 대상·종류, 이름, 설명을 보여 주고 클릭되면 자기 순번을 알린다
+    [RequireComponent(typeof(Button))]
+    public class UpgradeCardSlotUI : MonoBehaviour
+    {
+        [SerializeField] private Text _categoryText;
+        [SerializeField] private Text _nameText;
+        [SerializeField] private Text _descriptionText;
+        [SerializeField] private Image _background;
+        [SerializeField] private Color _playerColor = new Color(0.2f, 0.32f, 0.5f, 0.95f);
+        [SerializeField] private Color _towerColor = new Color(0.45f, 0.32f, 0.15f, 0.95f);
+
+        private Button _button;
+        private int _index;
+
+        public event Action<int> Clicked;
+
+        private void Awake()
+        {
+            _button = GetComponent<Button>();
+            _button.onClick.AddListener(HandleClick);
+        }
+
+        public void Show(UpgradeData upgrade, int index)
+        {
+            _index = index;
+            _categoryText.text = $"{GetTargetLabel(upgrade.Target)} · {GetKindLabel(upgrade.Kind)}";
+            _nameText.text = upgrade.DisplayName;
+            _descriptionText.text = upgrade.Description;
+            _background.color = upgrade.Target == UpgradeTarget.Player ? _playerColor : _towerColor;
+            gameObject.SetActive(true);
+        }
+
+        public void Hide()
+        {
+            gameObject.SetActive(false);
+        }
+
+        private void HandleClick()
+        {
+            Clicked?.Invoke(_index);
+        }
+
+        private static string GetTargetLabel(UpgradeTarget target)
+        {
+            return target == UpgradeTarget.Player ? "기사" : "타워";
+        }
+
+        private static string GetKindLabel(UpgradeKind kind)
+        {
+            switch (kind)
+            {
+                case UpgradeKind.Stat:
+                    return "능력치 강화";
+                case UpgradeKind.BoonUpgrade:
+                    return "특수능력 업그레이드";
+                case UpgradeKind.BoonSwap:
+                    return "특수능력 교체";
+                default:
+                    return string.Empty;
+            }
+        }
+    }
+}

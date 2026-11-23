@@ -623,7 +623,7 @@ namespace KnightTower.EditorTools
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = systems;
-            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 준비 5초 뒤 {startWave}웨이브부터 시작합니다. (카드 제시 중 Z·X·C 선택, 1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F9 플레이어 카드, 키패드 1~8 타워 카드, 키패드 0 타워 웨이브 클리어 회복, Q 타워 특수능력, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
+            Debug.Log($"[KnightTower] 테스트 환경 배치 완료. 플레이하면 준비 5초 뒤 {startWave}웨이브부터 시작합니다. (강화 카드는 마우스 클릭, 1 피해, 2 회복, 3 경험치, 4 주변 도발, F1~F9 플레이어 카드, 키패드 1~8 타워 카드, 키패드 0 타워 웨이브 클리어 회복, Q 타워 특수능력, T 전체 기절, N 다음 웨이브, B 보스 웨이브, J 보스 HP -10%)");
         }
 
         /// <summary>플레이어 특수능력 4종(기획서 3.5). 이미 있으면 그대로 쓴다.</summary>

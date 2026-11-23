@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 
 namespace KnightTower.Core
 {
-    // 임시 테스트 드라이버. F1~F12 플레이어 카드·키패드 1~9 타워 카드 즉시 적용, 키패드 0 웨이브 클리어 회복, 카드 제시 중 Z·X·C로 선택
+    // 임시 테스트 드라이버. F1~F12 플레이어 카드·키패드 1~9 타워 카드 즉시 적용, 키패드 0 웨이브 클리어 회복. 카드 제시 중에는 쉬고 제시 내용을 콘솔에 찍는다
     public class UpgradeTestDriver : MonoBehaviour
     {
         [SerializeField] private UpgradeManager _upgradeManager;
@@ -40,7 +40,6 @@ namespace KnightTower.Core
 
             if (_upgradeManager.IsOffering)
             {
-                UpdateChoice(keyboard);
                 return;
             }
 
@@ -51,22 +50,6 @@ namespace KnightTower.Core
             {
                 _tower.RecoverOnWaveClear();
                 Debug.Log($"[Upgrade] 타워 웨이브 클리어 회복 → 체력 {_tower.Model.Health.Current}/{_tower.Model.Health.MaxHp}");
-            }
-        }
-
-        private void UpdateChoice(Keyboard keyboard)
-        {
-            if (keyboard.zKey.wasPressedThisFrame)
-            {
-                _upgradeManager.Choose(0);
-            }
-            else if (keyboard.xKey.wasPressedThisFrame)
-            {
-                _upgradeManager.Choose(1);
-            }
-            else if (keyboard.cKey.wasPressedThisFrame)
-            {
-                _upgradeManager.Choose(2);
             }
         }
 
@@ -95,7 +78,7 @@ namespace KnightTower.Core
 
             for (int i = 0; i < offers.Count; i++)
             {
-                _builder.Append("  ").Append("ZXC"[i]).Append(": ").Append(offers[i].DisplayName).Append(" (").Append(offers[i].Description).Append(')');
+                _builder.Append("  ").Append(i + 1).Append(": ").Append(offers[i].DisplayName).Append(" (").Append(offers[i].Description).Append(')');
             }
 
             Debug.Log(_builder.ToString());
