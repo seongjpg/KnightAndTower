@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
 
@@ -11,7 +11,7 @@ namespace KnightTower.UI
     ///  3) TMP 기본 폰트(한글 없음)
     /// 폰트를 바꾸려면 2)의 TTF를 교체하거나 1)을 넣으면 된다. 코드는 그대로.
     /// </summary>
-    public static class UiFont
+    public static class UIFont
     {
         const string AssetPath = "Fonts/UIFont";
         const string TtfPath = "Fonts/NanumGothic";

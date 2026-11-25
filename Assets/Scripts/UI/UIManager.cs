@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace KnightTower.UI
 {
-    // 인게임 UI 루트. 매 프레임 GameManager에 표시 정보를 요청해 각 HUD에 넘기고, 강화 카드 팝업을 열고 닫으며 선택을 UpgradeManager에 요청하고, 게임이 끝나면 결과 화면을 띄운다. 지정한 폰트를 텍스트 전체에 적용한다
+    // 인게임 UI 루트. 매 프레임 GameManager에 표시 정보를 요청해 각 HUD(보스 체력바 포함)에 넘기고, 강화 카드 팝업을 열고 닫으며 선택을 UpgradeManager에 요청하고, 게임이 끝나면 결과 화면을 띄운다. 지정한 폰트를 텍스트 전체에 적용한다
     public class UIManager : MonoBehaviour
     {
         [SerializeField] private GameManager _gameManager;
@@ -13,6 +13,7 @@ namespace KnightTower.UI
         [SerializeField] private PlayerStatusUI _playerStatus;
         [SerializeField] private TowerStatusUI _towerStatus;
         [SerializeField] private WaveStatusUI _waveStatus;
+        [SerializeField] private BossStatusUI _bossStatus;
         [SerializeField] private UpgradeCardUI _upgradeCards;
         [SerializeField] private ResultUI _result;
 
@@ -22,10 +23,8 @@ namespace KnightTower.UI
         {
             ApplyFont(GetComponentsInChildren<Text>(true));
 
-            if (_upgradeCards != null && !_upgradeCards.transform.IsChildOf(transform))
-            {
-                ApplyFont(_upgradeCards.GetComponentsInChildren<Text>(true));
-            }
+            ApplyFontOutside(_upgradeCards);
+            ApplyFontOutside(_bossStatus);
         }
 
         private void Start()
@@ -92,6 +91,11 @@ namespace KnightTower.UI
             _playerStatus.Refresh(_gameManager.GetPlayerInfo());
             _towerStatus.Refresh(_gameManager.GetTowerInfo());
             _waveStatus.Refresh(_gameManager.GetWaveInfo());
+
+            if (_bossStatus != null)
+            {
+                _bossStatus.Refresh(_gameManager.GetBossInfo());
+            }
         }
 
         private void HandleGameEnded(bool isVictory)
@@ -106,6 +110,15 @@ namespace KnightTower.UI
         private void HandleCardChosen(int index)
         {
             _upgradeManager.Choose(index);
+        }
+
+        // HUD 밖에 따로 둔 프리팹(카드 팝업, 보스 체력바)에도 같은 폰트를 적용한다
+        private void ApplyFontOutside(Component view)
+        {
+            if (view != null && !view.transform.IsChildOf(transform))
+            {
+                ApplyFont(view.GetComponentsInChildren<Text>(true));
+            }
         }
 
         // 웹 빌드에서는 OS 폰트가 없으므로 한글이 들어 있는 폰트를 지정해야 한다

@@ -538,7 +538,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 20, y: -44}
+  m_AnchoredPosition: {x: 684.8737, y: -1019.45715}
   m_SizeDelta: {x: 620, y: 28}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &6761139866448066402
@@ -1883,7 +1883,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &8420677972578745813
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2243,6 +2243,9 @@ MonoBehaviour:
   _playerStatus: {fileID: 1544284684883826900}
   _towerStatus: {fileID: 5453528958558569380}
   _waveStatus: {fileID: 1397140562128025801}
+  _bossStatus: {fileID: 0}
+  _upgradeCards: {fileID: 0}
+  _result: {fileID: 0}
 --- !u!1 &3590517265975265221
 GameObject:
   m_ObjectHideFlags: 0
@@ -3886,7 +3889,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2267785321192405857
 RectTransform:
   m_ObjectHideFlags: 0
