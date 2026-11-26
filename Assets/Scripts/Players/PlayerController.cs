@@ -145,7 +145,7 @@ namespace KnightTower.Players
             }
 
             // UI 버튼을 누른 클릭은 공격으로 치지 않는다
-            if (_input.IsAttackHeld && !UiFactory.PointerOverUI && _basicAttack.TryUse())
+            if (_input.IsAttackHeld && !UIFactory.PointerOverUI && _basicAttack.TryUse())
             {
                 _view.ShowAttack(_model.Position, _model.AimDirection, _skillData.BasicRange);
                 BasicAttacked?.Invoke();

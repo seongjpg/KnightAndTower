@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace KnightTower.Core
 {
-    // 인게임 진행 관리(유일한 싱글톤). 웨이브 준비·진행, 레벨업·웨이브 보상 강화 중 일시정지(GamePause), 승패 판정·처치 수 집계, 재시작·종료를 맡고 UI가 요청하면 표시 정보를 만들어 준다
+    // 인게임 진행 관리(유일한 싱글톤). 웨이브 준비·진행, 레벨업·웨이브 보상 강화 중 일시정지(GamePause), 승패 판정·처치 수 집계·보스 추적, 재시작·종료를 맡고 UI가 요청하면 표시 정보를 만들어 준다
     public class GameManager : MonoBehaviour
     {
         [SerializeField] private WaveManager _waveManager;
@@ -23,6 +23,7 @@ namespace KnightTower.Core
         private bool _isWaitingNextWave;
         private float _readyTimer;
         private int _killCount;
+        private EnemyController _boss;
         private readonly object _offerPauseOwner = new object();
         private readonly object _resultPauseOwner = new object();
 
@@ -63,6 +64,7 @@ namespace KnightTower.Core
             _player.Died += HandlePlayerDied;
             _tower.Destroyed += HandleTowerDestroyed;
             EnemyEvents.Died += HandleEnemyDied;
+            EnemyEvents.Spawned += HandleEnemySpawned;
 
             if (_waveManager.InWave)
             {
@@ -91,6 +93,7 @@ namespace KnightTower.Core
             _player.Died -= HandlePlayerDied;
             _tower.Destroyed -= HandleTowerDestroyed;
             EnemyEvents.Died -= HandleEnemyDied;
+            EnemyEvents.Spawned -= HandleEnemySpawned;
 
             if (_player.Model != null)
             {
@@ -155,6 +158,22 @@ namespace KnightTower.Core
                 MaxHealthLevel = GetStatLevel(model.Stats, StatType.MaxHealth),
                 AttackPowerLevel = GetStatLevel(model.Stats, StatType.AttackPower),
                 AttackSpeedLevel = GetStatLevel(model.Stats, StatType.AttackSpeed)
+            };
+        }
+
+        public BossHudInfo GetBossInfo()
+        {
+            if (_boss == null || !_boss.IsAlive)
+            {
+                return default;
+            }
+
+            return new BossHudInfo
+            {
+                IsActive = true,
+                Name = _boss.Data.displayName,
+                CurrentHealth = _boss.Health.Current,
+                MaxHealth = _boss.Health.MaxHp
             };
         }
 
@@ -321,8 +340,21 @@ namespace KnightTower.Core
             SetState(GameState.Ready);
         }
 
+        private void HandleEnemySpawned(EnemyController enemy)
+        {
+            if (enemy.Data != null && enemy.Data.isBoss)
+            {
+                _boss = enemy;
+            }
+        }
+
         private void HandleEnemyDied(EnemyController enemy)
         {
+            if (enemy == _boss)
+            {
+                _boss = null;
+            }
+
             if (State != GameState.Result)
             {
                 _killCount++;

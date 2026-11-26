@@ -31,7 +31,7 @@ namespace KnightTower.UI.InGame
 
         private void Awake()
         {
-            UiFactory.EnsureEventSystem();
+            UIFactory.EnsureEventSystem();
             Build();
             _window.SetActive(false);
         }
@@ -45,7 +45,7 @@ namespace KnightTower.UI.InGame
         public void Show(ResultInfo info)
         {
             _titleText.text = info.IsVictory ? "승리" : "패배";
-            _titleText.color = info.IsVictory ? UiFactory.SelectedColor : DefeatColor;
+            _titleText.color = info.IsVictory ? UIFactory.SelectedColor : DefeatColor;
             _reasonText.text = GetReasonText(info.Reason);
             _waveText.text = $"{info.ReachedWave} / {info.TotalWaves}";
             _killText.text = info.KillCount.ToString();
@@ -61,18 +61,18 @@ namespace KnightTower.UI.InGame
 
         private void Build()
         {
-            RectTransform canvas = UiFactory.Canvas(transform, "ResultCanvas", _sortingOrder);
-            Image overlay = UiFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
+            RectTransform canvas = UIFactory.Canvas(transform, "ResultCanvas", _sortingOrder);
+            Image overlay = UIFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
             _window = overlay.gameObject;
 
             Vector2 center = new Vector2(0.5f, 0.5f);
-            RectTransform panel = UiFactory.Rect(overlay.transform, "Panel", center, center, Vector2.zero, new Vector2(PanelWidth, PanelHeight));
-            UiFactory.Fill(panel, "Background", UiFactory.PanelColor, 0f, true);
+            RectTransform panel = UIFactory.Rect(overlay.transform, "Panel", center, center, Vector2.zero, new Vector2(PanelWidth, PanelHeight));
+            UIFactory.Fill(panel, "Background", UIFactory.PanelColor, 0f, true);
 
             Vector2 topCenter = new Vector2(0.5f, 1f);
-            _titleText = UiFactory.Label(panel, "Title", "승리", 44, TextAlignmentOptions.Center, UiFactory.SelectedColor,
+            _titleText = UIFactory.Label(panel, "Title", "승리", 44, TextAlignmentOptions.Center, UIFactory.SelectedColor,
                 topCenter, center, new Vector2(0f, -56f), new Vector2(PanelWidth, 60f));
-            _reasonText = UiFactory.Label(panel, "Reason", string.Empty, 20, TextAlignmentOptions.Center, UiFactory.DimTextColor,
+            _reasonText = UIFactory.Label(panel, "Reason", string.Empty, 20, TextAlignmentOptions.Center, UIFactory.DimTextColor,
                 topCenter, center, new Vector2(0f, -102f), new Vector2(PanelWidth, 30f));
 
             float y = 160f;
@@ -86,28 +86,28 @@ namespace KnightTower.UI.InGame
             float gap = 24f;
             float buttonX = (PanelWidth - (buttonWidth * 2f + gap)) * 0.5f;
             float buttonY = PanelHeight - 56f;
-            UiFactory.Button(panel, "Quit", "게임 종료", TopLeft, MiddleLeft, new Vector2(buttonX, -buttonY), new Vector2(buttonWidth, 52f), HandleQuitClicked);
-            Button restart = UiFactory.Button(panel, "Restart", "재시작", TopLeft, MiddleLeft, new Vector2(buttonX + buttonWidth + gap, -buttonY),
+            UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, MiddleLeft, new Vector2(buttonX, -buttonY), new Vector2(buttonWidth, 52f), HandleQuitClicked);
+            Button restart = UIFactory.Button(panel, "Restart", "재시작", TopLeft, MiddleLeft, new Vector2(buttonX + buttonWidth + gap, -buttonY),
                 new Vector2(buttonWidth, 52f), HandleRestartClicked);
-            restart.targetGraphic.color = UiFactory.SelectedColor;
-            restart.GetComponentInChildren<TMP_Text>().color = UiFactory.DarkTextColor;
+            restart.targetGraphic.color = UIFactory.SelectedColor;
+            restart.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
         }
 
         // 설정창의 소제목과 같은 모양: 금색 글자 + 아래 얇은 선
         private static void CreateHeader(RectTransform panel, string text, float y)
         {
-            UiFactory.Label(panel, "Header_" + text, text, 24, TextAlignmentOptions.Left, UiFactory.SelectedColor,
+            UIFactory.Label(panel, "Header_" + text, text, 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
                 TopLeft, MiddleLeft, new Vector2(LabelX - 8f, -y), new Vector2(300f, 36f));
-            RectTransform line = UiFactory.Rect(panel, "Line", TopLeft, MiddleLeft, new Vector2(LabelX - 8f, -(y + 22f)),
+            RectTransform line = UIFactory.Rect(panel, "Line", TopLeft, MiddleLeft, new Vector2(LabelX - 8f, -(y + 22f)),
                 new Vector2(PanelWidth - 2f * (LabelX - 8f), 2f));
             line.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
         }
 
         private static TMP_Text CreateRow(RectTransform panel, string label, float y)
         {
-            UiFactory.Label(panel, "Label_" + label, label, 22, TextAlignmentOptions.Left, UiFactory.TextColor,
+            UIFactory.Label(panel, "Label_" + label, label, 22, TextAlignmentOptions.Left, UIFactory.TextColor,
                 TopLeft, MiddleLeft, new Vector2(LabelX, -y), new Vector2(260f, 36f));
-            return UiFactory.Label(panel, "Value_" + label, "0", 26, TextAlignmentOptions.Right, UiFactory.TextColor,
+            return UIFactory.Label(panel, "Value_" + label, "0", 26, TextAlignmentOptions.Right, UIFactory.TextColor,
                 TopLeft, MiddleLeft, new Vector2(PanelWidth - LabelX - 240f, -y), new Vector2(240f, 36f));
         }
 

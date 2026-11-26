@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,7 +14,7 @@ namespace KnightTower.UI
     /// 글자는 TextMeshPro(선명한 SDF 글꼴), 폰트는 UiFont가 정한다.
     /// 나중에 디자인된 UI 프리팹으로 바꿔도 화면 로직(SettingsMenu 등)은 그대로 쓸 수 있다.
     /// </summary>
-    public static class UiFactory
+    public static class UIFactory
     {
         public static readonly Color PanelColor = new Color(0.10f, 0.11f, 0.13f, 0.96f);
         public static readonly Color ButtonColor = new Color(0.22f, 0.24f, 0.28f, 1f);
@@ -94,7 +94,7 @@ namespace KnightTower.UI
         {
             var rt = Rect(parent, name, anchor, pivot, pos, rectSize);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            t.font = UiFont.Font;
+            t.font = UIFont.Font;
             t.fontSize = size;
             t.alignment = align;
             t.color = color;

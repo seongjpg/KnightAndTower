@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using KnightTower.Audio;
 using TMPro;
 using UnityEngine;
@@ -30,8 +30,8 @@ namespace KnightTower.UI
                 for (int i = 0; i < Buttons.Length; i++)
                 {
                     bool on = i == index;
-                    Buttons[i].targetGraphic.color = on ? UiFactory.SelectedColor : UiFactory.ButtonColor;
-                    Buttons[i].GetComponentInChildren<TMP_Text>().color = on ? UiFactory.DarkTextColor : UiFactory.TextColor;
+                    Buttons[i].targetGraphic.color = on ? UIFactory.SelectedColor : UIFactory.ButtonColor;
+                    Buttons[i].GetComponentInChildren<TMP_Text>().color = on ? UIFactory.DarkTextColor : UIFactory.TextColor;
                 }
             }
         }
@@ -49,7 +49,7 @@ namespace KnightTower.UI
 
         void Start()
         {
-            UiFactory.EnsureEventSystem();
+            UIFactory.EnsureEventSystem();
             Build();
             window.SetActive(false);
         }
@@ -118,17 +118,17 @@ namespace KnightTower.UI
 
         void Build()
         {
-            var canvas = UiFactory.Canvas(transform, "SettingsCanvas", sortingOrder);
+            var canvas = UIFactory.Canvas(transform, "SettingsCanvas", sortingOrder);
 
             // 우측 상단 버튼
-            UiFactory.Button(canvas, "SettingsButton", "설정", new Vector2(1f, 1f), new Vector2(1f, 1f),
+            UIFactory.Button(canvas, "SettingsButton", "설정", new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-24f, -24f), new Vector2(100f, 46f), () => { if (IsOpen) Close(); else Open(); });
 
             // 창: 화면 전체를 덮는 어두운 배경(뒤쪽 클릭 차단) + 가운데 패널
-            var overlay = UiFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
+            var overlay = UIFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
             window = overlay.gameObject;
-            var panel = UiFactory.Rect(overlay.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PanelW, PanelH));
-            UiFactory.Fill(panel, "Background", UiFactory.PanelColor, 0f, true);
+            var panel = UIFactory.Rect(overlay.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PanelW, PanelH));
+            UIFactory.Fill(panel, "Background", UIFactory.PanelColor, 0f, true);
 
             Title(panel, "일시정지", 34);
 
@@ -138,7 +138,7 @@ namespace KnightTower.UI
             sfxSlider = VolumeRow(panel, "효과음", y, v => GameSettings.SfxVolume = v, out sfxValue); y += RowH;
             bgmSlider = VolumeRow(panel, "배경음", y, v => GameSettings.BgmVolume = v, out bgmValue); y += RowH;
             RowLabel(panel, "음소거", y);
-            muteToggle = UiFactory.Toggle(panel, "Mute", TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), false,
+            muteToggle = UIFactory.Toggle(panel, "Mute", TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), false,
                 v => GameSettings.Muted = v);
             y += RowH + 10f;
 
@@ -150,50 +150,50 @@ namespace KnightTower.UI
                 i => GameSettings.HealthBars = (HealthBarOption)i);
             y += RowH;
             RowLabel(panel, "어그로 표시", y);
-            aggroToggle = UiFactory.Toggle(panel, "Aggro", TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), true,
+            aggroToggle = UIFactory.Toggle(panel, "Aggro", TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), true,
                 v => GameSettings.ShowAggro = v);
-            UiFactory.Label(panel, "AggroHint", "적 머리 위 어그로 게이지와 도발(!) 아이콘", 17, TextAlignmentOptions.Left, UiFactory.DimTextColor,
+            UIFactory.Label(panel, "AggroHint", "적 머리 위 어그로 게이지와 도발(!) 아이콘", 17, TextAlignmentOptions.Left, UIFactory.DimTextColor,
                 TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX + 50f, -y), new Vector2(400f, 30f));
             y += 40f;
-            UiFactory.Label(panel, "Hint", "기본 = 몬스터·캐릭터마다 정한 값.  보스 공격 예고는 항상 표시됩니다.", 17, TextAlignmentOptions.Left,
-                UiFactory.DimTextColor, TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(PanelW - 2 * LabelX, 30f));
+            UIFactory.Label(panel, "Hint", "기본 = 몬스터·캐릭터마다 정한 값.  보스 공격 예고는 항상 표시됩니다.", 17, TextAlignmentOptions.Left,
+                UIFactory.DimTextColor, TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(PanelW - 2 * LabelX, 30f));
 
             // 아래 버튼
             float bw = 160f, gap = 18f, bx = (PanelW - (bw * 4 + gap * 3)) * 0.5f, by = PanelH - 50f;
-            UiFactory.Button(panel, "Defaults", "기본값", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx, -by), new Vector2(bw, 52f),
+            UIFactory.Button(panel, "Defaults", "기본값", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx, -by), new Vector2(bw, 52f),
                 () => { GameSettings.ResetToDefaults(); RefreshFromSettings(); });
-            UiFactory.Button(panel, "Restart", "재시작", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap), -by), new Vector2(bw, 52f), Restart);
-            UiFactory.Button(panel, "Quit", "게임 종료", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * 2, -by), new Vector2(bw, 52f), Quit);
-            var resume = UiFactory.Button(panel, "Resume", "계속하기", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * 3, -by), new Vector2(bw, 52f), Close);
-            resume.targetGraphic.color = UiFactory.SelectedColor;
-            resume.GetComponentInChildren<TMP_Text>().color = UiFactory.DarkTextColor;
+            UIFactory.Button(panel, "Restart", "재시작", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap), -by), new Vector2(bw, 52f), Restart);
+            UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * 2, -by), new Vector2(bw, 52f), Quit);
+            var resume = UIFactory.Button(panel, "Resume", "계속하기", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * 3, -by), new Vector2(bw, 52f), Close);
+            resume.targetGraphic.color = UIFactory.SelectedColor;
+            resume.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
         }
 
         static readonly Vector2 TopLeft = new Vector2(0f, 1f);
 
         static void Title(RectTransform panel, string text, float size) =>
-            UiFactory.Label(panel, "Title", text, size, TextAlignmentOptions.Center, UiFactory.TextColor,
+            UIFactory.Label(panel, "Title", text, size, TextAlignmentOptions.Center, UIFactory.TextColor,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(PanelW, 50f));
 
         static void Header(RectTransform panel, string text, float y)
         {
-            UiFactory.Label(panel, "Header_" + text, text, 24, TextAlignmentOptions.Left, UiFactory.SelectedColor,
+            UIFactory.Label(panel, "Header_" + text, text, 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
                 TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX - 8f, -y), new Vector2(300f, 36f));
-            var line = UiFactory.Rect(panel, "Line", TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX - 8f, -(y + 22f)), new Vector2(PanelW - 2 * (LabelX - 8f), 2f));
+            var line = UIFactory.Rect(panel, "Line", TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX - 8f, -(y + 22f)), new Vector2(PanelW - 2 * (LabelX - 8f), 2f));
             line.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
         }
 
         static void RowLabel(RectTransform panel, string text, float y) =>
-            UiFactory.Label(panel, "Label_" + text, text, 21, TextAlignmentOptions.Left, UiFactory.TextColor,
+            UIFactory.Label(panel, "Label_" + text, text, 21, TextAlignmentOptions.Left, UIFactory.TextColor,
                 TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(ControlX - LabelX - 10f, 36f));
 
         Slider VolumeRow(RectTransform panel, string label, float y, Action<float> onChange, out TMP_Text valueText)
         {
             RowLabel(panel, label, y);
-            var value = UiFactory.Label(panel, "Value_" + label, "100%", 20, TextAlignmentOptions.Right, UiFactory.DimTextColor,
+            var value = UIFactory.Label(panel, "Value_" + label, "100%", 20, TextAlignmentOptions.Right, UIFactory.DimTextColor,
                 TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX + 380f, -y), new Vector2(80f, 36f));
             valueText = value;
-            return UiFactory.Slider(panel, "Slider_" + label, TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), new Vector2(360f, 26f), 1f,
+            return UIFactory.Slider(panel, "Slider_" + label, TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), new Vector2(360f, 26f), 1f,
                 v => { onChange(v); value.text = Percent(v); });
         }
 
@@ -205,7 +205,7 @@ namespace KnightTower.UI
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i;
-                row.Buttons[i] = UiFactory.Button(panel, $"Option_{label}_{i}", names[i], TopLeft, new Vector2(0f, 0.5f),
+                row.Buttons[i] = UIFactory.Button(panel, $"Option_{label}_{i}", names[i], TopLeft, new Vector2(0f, 0.5f),
                     new Vector2(ControlX + i * (w + gap), -y), new Vector2(w, 42f), () => { onSelect(index); row.Select(index); }, 20);
             }
             return row;

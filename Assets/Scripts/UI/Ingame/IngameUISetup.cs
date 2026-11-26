@@ -18,13 +18,14 @@ using Object = UnityEngine.Object;
 
 namespace KnightTower.EditorTools
 {
-    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, HUD·강화 카드 팝업 프리팹을 꺼내고 결과 화면(런타임 생성)을 두어 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
+    // 현재 씬에 GameManager·UpgradeManager·강화 테스트 드라이버를 배치하고, HUD·강화 카드 팝업·보스 체력바 프리팹을 꺼내고 결과 화면(런타임 생성)을 두어 참조를 연결한다. 프리팹이 없으면 기본 배치로 만든다
     public static class InGameUISetup
     {
         private const string GameSystemsName = "GameSystems";
         private const string HudFolder = "Assets/KnightTower/Prefabs/UI";
         private const string HudPrefabPath = HudFolder + "/InGameUI.prefab";
         private const string CardPopupPrefabPath = HudFolder + "/UpgradeCardPopup.prefab";
+        private const string BossBarPrefabPath = HudFolder + "/BossHealthBar.prefab";
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.45f);
         private static readonly Color GaugeBackColor = new Color(0f, 0f, 0f, 0.7f);
@@ -64,6 +65,18 @@ namespace KnightTower.EditorTools
 
             LoadOrCreatePrefab(CardPopupPrefabPath, BuildDefaultCardPopup, true);
             Debug.Log($"[KnightTower] 강화 카드 팝업 프리팹을 기본 배치로 다시 만들었습니다: {CardPopupPrefabPath}");
+        }
+
+        [MenuItem("Tools/Knight and Tower/6-3. 보스 체력바 프리팹 기본 배치로 다시 만들기")]
+        private static void RebuildBossBarPrefabFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("보스 체력바 다시 만들기", $"{BossBarPrefabPath}을 기본 배치로 덮어씁니다. 프리팹에서 직접 바꾼 배치는 사라집니다.", "덮어쓰기", "취소"))
+            {
+                return;
+            }
+
+            LoadOrCreatePrefab(BossBarPrefabPath, BuildDefaultBossBar, true);
+            Debug.Log($"[KnightTower] 보스 체력바 프리팹을 기본 배치로 다시 만들었습니다: {BossBarPrefabPath}");
         }
 
         // 카드 배열을 넘기지 않으면 프로젝트의 강화 카드 에셋을 대상별로 모아 쓴다
@@ -118,6 +131,13 @@ namespace KnightTower.EditorTools
             for (int i = 0; i < results.Length; i++)
             {
                 Undo.DestroyObjectImmediate(results[i].gameObject);
+            }
+
+            BossStatusUI[] bossBars = Object.FindObjectsOfType<BossStatusUI>();
+
+            for (int i = 0; i < bossBars.Length; i++)
+            {
+                Undo.DestroyObjectImmediate(bossBars[i].gameObject);
             }
 
             UpgradeCardUI[] cardPopups = Object.FindObjectsOfType<UpgradeCardUI>();
@@ -187,10 +207,11 @@ namespace KnightTower.EditorTools
         {
             GameObject hud = InstantiatePrefab(LoadOrCreatePrefab(HudPrefabPath, BuildDefaultHud, false));
             GameObject cardPopup = InstantiatePrefab(LoadOrCreatePrefab(CardPopupPrefabPath, BuildDefaultCardPopup, false));
+            GameObject bossBar = InstantiatePrefab(LoadOrCreatePrefab(BossBarPrefabPath, BuildDefaultBossBar, false));
             GameObject result = new GameObject("ResultPanel");
             Undo.RegisterCreatedObjectUndo(result, "Create Result Panel");
             ResultUI resultUI = result.AddComponent<ResultUI>();
-            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager), ("_upgradeCards", cardPopup.GetComponent<UpgradeCardUI>()), ("_result", resultUI));
+            SetReferences(hud.GetComponent<UIManager>(), ("_gameManager", gameManager), ("_upgradeCards", cardPopup.GetComponent<UpgradeCardUI>()), ("_result", resultUI), ("_bossStatus", bossBar.GetComponent<BossStatusUI>()));
             EnsureEventSystem();
         }
 
@@ -230,6 +251,30 @@ namespace KnightTower.EditorTools
         }
 
         // 기본 배치 강화 카드 팝업. 화면을 어둡게 덮고 가운데에 카드 3장을 둔다. 자체 Canvas로 HUD 위에 그린다
+        // 기본 배치 보스 체력바. 화면 위쪽 가운데(타워 패널 아래), 보스 이름은 막대 위 라벨, 자체 Canvas로 HUD 바로 위에 그린다
+        private static GameObject BuildDefaultBossBar()
+        {
+            LoadDefaultAssets();
+            GameObject canvasObject = CreateCanvasObject("BossHealthBar", 11);
+            Vector2 topCenter = new Vector2(0.5f, 1f);
+
+            GameObject frameObject = new GameObject("Frame", typeof(RectTransform));
+            frameObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform frame = frameObject.GetComponent<RectTransform>();
+            frame.anchorMin = topCenter;
+            frame.anchorMax = topCenter;
+            frame.pivot = topCenter;
+            frame.anchoredPosition = new Vector2(0f, -205f);
+            frame.sizeDelta = new Vector2(900f, 60f);
+
+            GaugeUI gauge = CreateGauge(frame, "HealthGauge", "보스", new Vector2(0f, -32f), new Vector2(900f, 24f), new Color(0.85f, 0.2f, 0.2f), true);
+            Text nameText = gauge.transform.Find("Label").GetComponent<Text>();
+
+            BossStatusUI view = canvasObject.AddComponent<BossStatusUI>();
+            SetReferences(view, ("_root", frameObject), ("_nameText", nameText), ("_healthGauge", gauge));
+            return canvasObject;
+        }
+
         private static GameObject BuildDefaultCardPopup()
         {
             LoadDefaultAssets();

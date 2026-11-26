@@ -1,4 +1,4 @@
-using KnightTower.Enemies;
+﻿using KnightTower.Enemies;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -160,8 +160,8 @@ namespace KnightTower.UI
         TMP_Text BuildText(RectTransform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, TextAlignmentOptions align)
         {
             // TextMeshPro + 외곽선(밝은 맵 위에서도 읽히게)
-            var text = UiFactory.Label(parent, name, "", fontSize, align, Color.white, anchor, anchor, pos, size);
-            UiFactory.Outline(text, 0.22f);
+            var text = UIFactory.Label(parent, name, "", fontSize, align, Color.white, anchor, anchor, pos, size);
+            UIFactory.Outline(text, 0.22f);
             return text;
         }
 
