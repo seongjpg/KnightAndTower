@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace KnightTower.UI.InGame
 {
-    // 타워 HUD. 체력, 특수능력과 레벨·쿨타임, 능력치 레벨을 표시한다
+    // 타워 HUD. 체력, 특수능력과 레벨·쿨타임, 능력치 레벨을 표시한다. 체력 외의 칸은 비워 두면 건너뛴다
     public class TowerStatusUI : MonoBehaviour
     {
         [SerializeField] private GaugeUI _healthGauge;
@@ -20,9 +20,12 @@ namespace KnightTower.UI.InGame
         public void Refresh(in TowerHudInfo info)
         {
             _healthGauge.Set(info.CurrentHealth, info.MaxHealth);
-            _skillSlot.Set(info.SkillCooldown);
+            if (_skillSlot != null)
+            {
+                _skillSlot.Set(info.SkillCooldown);
+            }
 
-            if (info.Skill != _shownSkill || info.SkillLevel != _shownSkillLevel)
+            if (_skillText != null && (info.Skill != _shownSkill || info.SkillLevel != _shownSkillLevel))
             {
                 _shownSkill = info.Skill;
                 _shownSkillLevel = info.SkillLevel;
@@ -31,7 +34,7 @@ namespace KnightTower.UI.InGame
 
             int key = info.MaxHealthLevel | info.AttackPowerLevel << 10 | info.AttackSpeedLevel << 20;
 
-            if (key == _shownStatKey)
+            if (_statText == null || key == _shownStatKey)
             {
                 return;
             }

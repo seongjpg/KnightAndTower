@@ -1,15 +1,13 @@
 ﻿using System;
-using KnightTower.Audio;
 using KnightTower.Data;
 using KnightTower.Enemies;
 using KnightTower.Players;
 using KnightTower.Towers;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace KnightTower.Core
 {
-    // 인게임 진행 관리(유일한 싱글톤). 웨이브 준비·진행, 레벨업·웨이브 보상 강화 중 일시정지(GamePause), 승패 판정·처치 수 집계·보스 추적, 재시작·종료를 맡고 UI가 요청하면 표시 정보를 만들어 준다
+    // 인게임 진행 관리(유일한 싱글톤). 웨이브 준비·진행, 레벨업·웨이브 보상 강화 중 일시정지(GamePause), 승패 판정·처치 수 집계·보스 추적, 재시작·타이틀 이동·종료(SceneLoader)를 맡고 UI가 요청하면 표시 정보를 만들어 준다
     public class GameManager : MonoBehaviour
     {
         [SerializeField] private WaveManager _waveManager;
@@ -132,6 +130,7 @@ namespace KnightTower.Core
                 Shield = new CooldownInfo(skillData.ShieldCooldown, _player.Shield.CooldownRemaining),
                 Slam = new CooldownInfo(skillData.SlamCooldown, _player.Slam.CooldownRemaining),
                 Lance = new CooldownInfo(_player.LanceCooldown, _player.Lance.CooldownRemaining),
+                Passive = new CooldownInfo(skillData.PassiveChargeTime, (1f - _player.Passive.ChargeRatio) * skillData.PassiveChargeTime),
                 Boon = model.Boon,
                 BoonLevel = model.BoonLevel,
                 MaxBoonLevel = model.MaxBoonLevel,
@@ -203,31 +202,19 @@ namespace KnightTower.Core
             };
         }
 
-        // 현재 씬을 처음부터 다시 불러온다. 타이틀 씬이 생기면 타이틀로 바꾼다
         public void RestartGame()
         {
-            GameSettings.Flush();
-            GamePause.Clear();
-            SoundPlayer.StopAll();
-            Scene scene = SceneManager.GetActiveScene();
-#if UNITY_EDITOR
-            if (scene.buildIndex < 0)
-            {
-                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
-                return;
-            }
-#endif
-            SceneManager.LoadScene(scene.buildIndex);
+            SceneLoader.ReloadActiveScene();
+        }
+
+        public void GoToTitle()
+        {
+            SceneLoader.LoadTitle();
         }
 
         public void QuitGame()
         {
-            GameSettings.Flush();
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
+            SceneLoader.Quit();
         }
 
         private void HandleWaveStarted(int wave)

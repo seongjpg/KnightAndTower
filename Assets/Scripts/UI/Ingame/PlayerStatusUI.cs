@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace KnightTower.UI.InGame
 {
-    // 플레이어 HUD. 레벨·경험치, 체력, 스킬 쿨타임 4칸, 특수능력과 레벨, 능력치 레벨을 표시한다
+    // 플레이어 HUD. 레벨·경험치, 체력, 스킬 쿨타임 4칸과 패시브 충전 칸, 특수능력과 레벨, 능력치 레벨을 표시한다. 레벨·특수능력·능력치 글자와 패시브 칸은 비워 두면 건너뛴다
     public class PlayerStatusUI : MonoBehaviour
     {
         [SerializeField] private Text _levelText;
@@ -15,6 +15,7 @@ namespace KnightTower.UI.InGame
         [SerializeField] private CooldownSlotUI _shieldSlot;
         [SerializeField] private CooldownSlotUI _slamSlot;
         [SerializeField] private CooldownSlotUI _lanceSlot;
+        [SerializeField] private CooldownSlotUI _passiveSlot;
         [SerializeField] private Text _boonText;
         [SerializeField] private Text _statText;
 
@@ -25,7 +26,7 @@ namespace KnightTower.UI.InGame
 
         public void Refresh(in PlayerHudInfo info)
         {
-            if (info.Level != _shownLevel)
+            if (_levelText != null && info.Level != _shownLevel)
             {
                 _shownLevel = info.Level;
                 _levelText.text = $"Lv {info.Level}";
@@ -37,13 +38,18 @@ namespace KnightTower.UI.InGame
             _shieldSlot.Set(info.Shield);
             _slamSlot.Set(info.Slam);
             _lanceSlot.Set(info.Lance);
+
+            if (_passiveSlot != null)
+            {
+                _passiveSlot.Set(info.Passive);
+            }
             RefreshBoon(info);
             RefreshStats(info);
         }
 
         private void RefreshBoon(in PlayerHudInfo info)
         {
-            if (info.Boon == _shownBoon && info.BoonLevel == _shownBoonLevel)
+            if (_boonText == null || (info.Boon == _shownBoon && info.BoonLevel == _shownBoonLevel))
             {
                 return;
             }
@@ -58,7 +64,7 @@ namespace KnightTower.UI.InGame
         {
             int key = info.MaxHealthLevel | info.MoveSpeedLevel << 8 | info.AggroGainLevel << 16 | info.AttackPowerLevel << 24;
 
-            if (key == _shownStatKey)
+            if (_statText == null || key == _shownStatKey)
             {
                 return;
             }

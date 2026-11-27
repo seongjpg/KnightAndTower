@@ -1,8 +1,7 @@
 ﻿using System;
-using KnightTower.Audio;
+using KnightTower.Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -15,12 +14,14 @@ namespace KnightTower.UI
     /// - 우측 상단 "설정" 버튼 또는 ESC로 열고 닫는다. 열려 있는 동안 게임이 멈춘다(GamePause)
     /// - 사운드: 전체·효과음·배경음 볼륨, 음소거
     /// - 전투 표시: 몬스터 공격 예고, 머리 위 체력바, 어그로 표시
-    /// - 계속하기 / 재시작 / 게임 종료, 기본값 복원
+    /// - 계속하기 / 재시작 / 타이틀로 / 게임 종료, 기본값 복원 (타이틀 씬에서는 inGameButtons를 끄면 기본값·닫기만 둔다)
     /// 바꾼 값은 즉시 반영되고, 창을 닫을 때 저장된다(GameSettings).
     /// </summary>
     public class SettingsMenu : MonoBehaviour
     {
         [SerializeField] int sortingOrder = 200;
+        [SerializeField] bool inGameButtons = true;   // 재시작·타이틀로·게임 종료 버튼 (타이틀 씬에서는 끈다)
+        [SerializeField] bool cornerButton = true;    // 우측 상단 "설정" 버튼 (타이틀 씬은 자체 메뉴 버튼을 쓴다)
 
         class OptionRow
         {
@@ -84,33 +85,20 @@ namespace KnightTower.UI
             GamePause.Pop(this);
         }
 
+        // 씬 전환은 SceneLoader가 설정 저장·일시정지 해제·소리 정지를 함께 처리한다
         void Restart()
         {
-            GameSettings.Flush();
             window.SetActive(false);
-            GamePause.Clear();
-            SoundPlayer.StopAll();
-            var scene = SceneManager.GetActiveScene();
-#if UNITY_EDITOR
-            // 빌드 설정에 등록 안 된 씬도 에디터에서는 다시 불러올 수 있게
-            if (scene.buildIndex < 0)
-            {
-                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
-                return;
-            }
-#endif
-            SceneManager.LoadScene(scene.buildIndex);
+            SceneLoader.ReloadActiveScene();
         }
 
-        void Quit()
+        void ToTitle()
         {
-            GameSettings.Flush();
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
+            window.SetActive(false);
+            SceneLoader.LoadTitle();
         }
+
+        void Quit() => SceneLoader.Quit();
 
         // ───────────── UI 만들기 ─────────────
 
@@ -121,8 +109,9 @@ namespace KnightTower.UI
             var canvas = UIFactory.Canvas(transform, "SettingsCanvas", sortingOrder);
 
             // 우측 상단 버튼
-            UIFactory.Button(canvas, "SettingsButton", "설정", new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-24f, -24f), new Vector2(100f, 46f), () => { if (IsOpen) Close(); else Open(); });
+            if (cornerButton)
+                UIFactory.Button(canvas, "SettingsButton", "설정", new Vector2(1f, 1f), new Vector2(1f, 1f),
+                    new Vector2(-24f, -24f), new Vector2(100f, 46f), () => { if (IsOpen) Close(); else Open(); });
 
             // 창: 화면 전체를 덮는 어두운 배경(뒤쪽 클릭 차단) + 가운데 패널
             var overlay = UIFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
@@ -130,7 +119,7 @@ namespace KnightTower.UI
             var panel = UIFactory.Rect(overlay.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PanelW, PanelH));
             UIFactory.Fill(panel, "Background", UIFactory.PanelColor, 0f, true);
 
-            Title(panel, "일시정지", 34);
+            Title(panel, inGameButtons ? "일시정지" : "설정", 34);
 
             float y = 96f;
             Header(panel, "사운드", y); y += 46f;
@@ -158,13 +147,19 @@ namespace KnightTower.UI
             UIFactory.Label(panel, "Hint", "기본 = 몬스터·캐릭터마다 정한 값.  보스 공격 예고는 항상 표시됩니다.", 17, TextAlignmentOptions.Left,
                 UIFactory.DimTextColor, TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(PanelW - 2 * LabelX, 30f));
 
-            // 아래 버튼
-            float bw = 160f, gap = 18f, bx = (PanelW - (bw * 4 + gap * 3)) * 0.5f, by = PanelH - 50f;
-            UIFactory.Button(panel, "Defaults", "기본값", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx, -by), new Vector2(bw, 52f),
+            // 아래 버튼: 인게임은 기본값·재시작·타이틀로·게임 종료·계속하기, 타이틀은 기본값·닫기
+            int count = inGameButtons ? 5 : 2;
+            float bw = inGameButtons ? 132f : 200f, gap = 14f, bx = (PanelW - (bw * count + gap * (count - 1))) * 0.5f, by = PanelH - 50f;
+            int slot = 0;
+            UIFactory.Button(panel, "Defaults", "기본값", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f),
                 () => { GameSettings.ResetToDefaults(); RefreshFromSettings(); });
-            UIFactory.Button(panel, "Restart", "재시작", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap), -by), new Vector2(bw, 52f), Restart);
-            UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * 2, -by), new Vector2(bw, 52f), Quit);
-            var resume = UIFactory.Button(panel, "Resume", "계속하기", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * 3, -by), new Vector2(bw, 52f), Close);
+            if (inGameButtons)
+            {
+                UIFactory.Button(panel, "Restart", "재시작", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Restart);
+                UIFactory.Button(panel, "ToTitle", "타이틀로", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), ToTitle);
+                UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Quit);
+            }
+            var resume = UIFactory.Button(panel, "Resume", inGameButtons ? "계속하기" : "닫기", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot, -by), new Vector2(bw, 52f), Close);
             resume.targetGraphic.color = UIFactory.SelectedColor;
             resume.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
         }

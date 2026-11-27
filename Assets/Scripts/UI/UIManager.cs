@@ -43,6 +43,7 @@ namespace KnightTower.UI
             {
                 _gameManager.GameEnded += HandleGameEnded;
                 _result.RestartClicked += _gameManager.RestartGame;
+                _result.TitleClicked += _gameManager.GoToTitle;
                 _result.QuitClicked += _gameManager.QuitGame;
             }
 
@@ -68,6 +69,7 @@ namespace KnightTower.UI
             {
                 _gameManager.GameEnded -= HandleGameEnded;
                 _result.RestartClicked -= _gameManager.RestartGame;
+                _result.TitleClicked -= _gameManager.GoToTitle;
                 _result.QuitClicked -= _gameManager.QuitGame;
             }
 
