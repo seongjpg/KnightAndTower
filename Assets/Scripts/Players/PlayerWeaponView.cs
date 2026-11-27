@@ -2,7 +2,7 @@
 
 namespace KnightTower.Players
 {
-    // 몸과 분리된 무기 표시. 랜스는 평소 바라보는 쪽에 들고, 공격 순간 찌르기·내려찍기 모션을 한다. 방패는 들고 있을 때만 보인다
+    // 몸과 분리된 무기 표시. 랜스는 평소 조준 방향을 가리키고, 공격 순간 찌르기·내려찍기 모션을 한다. 방패는 들고 있을 때만 보인다
     public class PlayerWeaponView : MonoBehaviour
     {
         [Header("랜스")]
@@ -24,6 +24,7 @@ namespace KnightTower.Players
         [SerializeField] private Vector2 _shieldHoldOffset = new Vector2(0.4f, 0f);
 
         private float _facingSign = 1f;
+        private float _aimAngle;
         private float _motionTime;
         private float _motionDuration;
         private bool _isSlamming;
@@ -67,14 +68,20 @@ namespace KnightTower.Players
             }
         }
 
-        public void SetFacing(float directionX)
+        // 조준 방향으로 랜스를 돌린다. 손 위치와 방패는 좌우 중 조준 쪽을 따른다 (수직 조준이면 이전 쪽 유지)
+        public void SetAim(Vector2 direction)
         {
-            if (_isStopped || Mathf.Approximately(directionX, 0f))
+            if (_isStopped || direction.sqrMagnitude <= Mathf.Epsilon)
             {
                 return;
             }
 
-            _facingSign = directionX < 0f ? -1f : 1f;
+            if (!Mathf.Approximately(direction.x, 0f))
+            {
+                _facingSign = direction.x < 0f ? -1f : 1f;
+            }
+
+            _aimAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             ApplyShieldPose();
 
             if (!IsMoving)
@@ -131,7 +138,7 @@ namespace KnightTower.Players
 
         private void ApplyIdlePose()
         {
-            SetLancePose(GetHoldPosition(), _facingSign > 0f ? 0f : 180f);
+            SetLancePose(GetHoldPosition(), _aimAngle);
         }
 
         // 앞으로 뻗었다가 돌아오는 왕복을 사인 곡선으로 그린다
@@ -142,7 +149,7 @@ namespace KnightTower.Players
             SetLancePose(GetHoldPosition() + _thrustDirection * extend, angle);
         }
 
-        // 들어 올리기 → 내려찍기 → 유지 → 원위치 순서로 각도를 바꾼다
+        // 조준 각도를 기준으로 들어 올리기 → 내려찍기 → 유지 → 원위치 순서로 각도를 바꾼다. 왼쪽을 볼 때는 회전 방향을 뒤집는다
         private void ApplySlamPose(float progress)
         {
             float angle;
@@ -164,7 +171,7 @@ namespace KnightTower.Players
                 angle = Mathf.Lerp(_slamStrikeAngle, 0f, Mathf.InverseLerp(_slamHoldEnd, 1f, progress));
             }
 
-            SetLancePose(GetHoldPosition(), _facingSign > 0f ? angle : 180f - angle);
+            SetLancePose(GetHoldPosition(), _aimAngle + (_facingSign > 0f ? angle : -angle));
         }
 
         private void ApplyShieldPose()

@@ -127,7 +127,7 @@ namespace KnightTower.Players
             _model.Position = _rigidbody.position;
             _model.MoveInput = _passive.FilterMoveInput(_input.Move);
             UpdateAim();
-            _view.SetFacing(_model.AimDirection.x);
+            _view.SetAim(_model.AimDirection);
 
             _basicAttack.Tick(deltaTime);
             _slam.Tick(deltaTime);

@@ -67,16 +67,20 @@ namespace KnightTower.Players
             }
         }
 
-        // 스프라이트는 오른쪽을 보는 것을 기준으로 만든다
-        public void SetFacing(float directionX)
+        // 몸은 좌우 반전만, 랜스는 조준 방향으로 360도 회전한다. 스프라이트는 오른쪽을 보는 것을 기준으로 만든다
+        public void SetAim(Vector2 direction)
         {
-            if (_isDead || Mathf.Approximately(directionX, 0f))
+            if (_isDead)
             {
                 return;
             }
 
-            _renderer.flipX = directionX < 0f;
-            _weapon.SetFacing(directionX);
+            if (!Mathf.Approximately(direction.x, 0f))
+            {
+                _renderer.flipX = direction.x < 0f;
+            }
+
+            _weapon.SetAim(direction);
         }
 
         public void PlayHit()

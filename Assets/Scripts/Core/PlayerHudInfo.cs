@@ -2,7 +2,7 @@
 
 namespace KnightTower.Core
 {
-    // UI에 넘기는 플레이어 표시 정보. 경험치는 현재 레벨 안에서 얻은 양과 다음 레벨까지 필요한 총량, 능력치 레벨은 강화 횟수
+    // UI에 넘기는 플레이어 표시 정보. 경험치는 현재 레벨 안에서 얻은 양과 다음 레벨까지 필요한 총량, 능력치 레벨은 강화 횟수. 패시브는 충전 남은 시간을 쿨타임 형식으로 담는다
     public struct PlayerHudInfo
     {
         public int Level;
@@ -14,6 +14,7 @@ namespace KnightTower.Core
         public CooldownInfo Shield;
         public CooldownInfo Slam;
         public CooldownInfo Lance;
+        public CooldownInfo Passive;
         public BoonData Boon;
         public int BoonLevel;
         public int MaxBoonLevel;

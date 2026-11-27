@@ -30,6 +30,10 @@ namespace KnightTower.EditorTools
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.45f);
         private static readonly Color GaugeBackColor = new Color(0f, 0f, 0f, 0.7f);
         private const int GaugeFontSize = 22;
+        private const float SkillSlotX = 154f;
+        private const float SkillSlotY = -86f;
+        private const float SkillSlotSize = 64f;
+        private const float SkillSlotStep = 74f;
 
         private static Font _font;
         private static Sprite _sprite;
@@ -251,23 +255,23 @@ namespace KnightTower.EditorTools
         }
 
         // 기본 배치 강화 카드 팝업. 화면을 어둡게 덮고 가운데에 카드 3장을 둔다. 자체 Canvas로 HUD 위에 그린다
-        // 기본 배치 보스 체력바. 화면 위쪽 가운데(타워 패널 아래), 보스 이름은 막대 위 라벨, 자체 Canvas로 HUD 바로 위에 그린다
+        // 기본 배치 보스 체력바 (2026-11-27 시안): 화면 아래 가운데 빨간 막대, 보스 이름은 막대 위 왼쪽. 자체 Canvas로 HUD 바로 위에 그린다
         private static GameObject BuildDefaultBossBar()
         {
             LoadDefaultAssets();
             GameObject canvasObject = CreateCanvasObject("BossHealthBar", 11);
-            Vector2 topCenter = new Vector2(0.5f, 1f);
+            Vector2 bottomCenter = new Vector2(0.5f, 0f);
 
             GameObject frameObject = new GameObject("Frame", typeof(RectTransform));
             frameObject.transform.SetParent(canvasObject.transform, false);
             RectTransform frame = frameObject.GetComponent<RectTransform>();
-            frame.anchorMin = topCenter;
-            frame.anchorMax = topCenter;
-            frame.pivot = topCenter;
-            frame.anchoredPosition = new Vector2(0f, -205f);
-            frame.sizeDelta = new Vector2(900f, 60f);
+            frame.anchorMin = bottomCenter;
+            frame.anchorMax = bottomCenter;
+            frame.pivot = bottomCenter;
+            frame.anchoredPosition = new Vector2(0f, 84f);
+            frame.sizeDelta = new Vector2(808f, 56f);
 
-            GaugeUI gauge = CreateGauge(frame, "HealthGauge", "보스", new Vector2(0f, -32f), new Vector2(900f, 24f), new Color(0.85f, 0.2f, 0.2f), true);
+            GaugeUI gauge = CreateGauge(frame, "HealthGauge", "보스", new Vector2(0f, -30f), new Vector2(808f, 26f), new Color(0.92f, 0.25f, 0.25f), true, true, false);
             Text nameText = gauge.transform.Find("Label").GetComponent<Text>();
 
             BossStatusUI view = canvasObject.AddComponent<BossStatusUI>();
@@ -275,13 +279,14 @@ namespace KnightTower.EditorTools
             return canvasObject;
         }
 
+        // 기본 배치 강화 카드 팝업 (2026-11-27 시안): 가운데 카드 3장, 카드는 테두리 + 배경 이미지 + 이름 칸 + 설명 칸. 자체 Canvas로 HUD 위에 그린다
         private static GameObject BuildDefaultCardPopup()
         {
             LoadDefaultAssets();
             GameObject popupObject = CreateCanvasObject("UpgradeCardPopup", 20);
             Transform root = popupObject.transform;
 
-            Image overlay = CreateImage(root, "Overlay", new Color(0f, 0f, 0f, 0.65f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            Image overlay = CreateImage(root, "Overlay", new Color(0f, 0f, 0f, 0.45f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
             Stretch(overlay.rectTransform);
             overlay.sprite = null;
             overlay.raycastTarget = true;
@@ -292,14 +297,15 @@ namespace KnightTower.EditorTools
             titleRect.anchorMin = topCenter;
             titleRect.anchorMax = topCenter;
             titleRect.pivot = topCenter;
-            titleRect.anchoredPosition = new Vector2(0f, -170f);
+            titleRect.anchoredPosition = new Vector2(0f, -110f);
             title.fontStyle = FontStyle.Bold;
+            AddOutline(title);
 
             UpgradeCardSlotUI[] slots = new UpgradeCardSlotUI[3];
 
             for (int i = 0; i < slots.Length; i++)
             {
-                slots[i] = CreateCardSlot(overlay.transform, $"Card{i + 1}", new Vector2((i - 1) * 420f, -30f));
+                slots[i] = CreateCardSlot(overlay.transform, $"Card{i + 1}", new Vector2((i - 1) * 615f, 0f));
             }
 
             UpgradeCardUI popup = popupObject.AddComponent<UpgradeCardUI>();
@@ -318,23 +324,50 @@ namespace KnightTower.EditorTools
             return popupObject;
         }
 
-        // 카드 한 장: 배경(버튼), 대상·종류, 이름, 설명
+        // 카드 한 장: 회색 테두리(버튼) 안에 배경 이미지(Artwork, Source Image를 바꿔 쓴다), 위쪽 반투명 이름 칸, 아래 반투명 설명 칸. 글자는 외곽선
         private static UpgradeCardSlotUI CreateCardSlot(Transform parent, string name, Vector2 position)
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
-            Image background = CreateImage(parent, name, new Color(0.2f, 0.32f, 0.5f, 0.95f), center, center, position, new Vector2(360f, 460f));
-            background.raycastTarget = true;
-            Button button = background.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
+            Vector2 size = new Vector2(455f, 607f);
+            Image frame = CreateImage(parent, name, new Color(0.4f, 0.4f, 0.4f, 1f), center, center, position, size);
+            frame.type = Image.Type.Sliced;
+            frame.raycastTarget = true;
+            Button button = frame.gameObject.AddComponent<Button>();
+            button.targetGraphic = frame;
 
-            Text category = CreateText(background.transform, "CategoryText", "기사 · 능력치 강화", 24, new Vector2(24f, -28f), new Vector2(312f, 34f), TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.35f));
-            Text title = CreateText(background.transform, "NameText", "체력 강화", 40, new Vector2(24f, -90f), new Vector2(312f, 60f), TextAnchor.MiddleCenter, Color.white);
+            Image artwork = CreateImage(frame.transform, "Artwork", Color.white, TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            artwork.sprite = null;
+            Inset(artwork.rectTransform, 9f, 9f, 9f, 9f);
+
+            Image namePanel = CreateImage(frame.transform, "NamePanel", new Color(1f, 1f, 1f, 0.35f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            namePanel.type = Image.Type.Sliced;
+            RectTransform nameRect = namePanel.rectTransform;
+            nameRect.anchorMin = new Vector2(0f, 1f);
+            nameRect.anchorMax = new Vector2(1f, 1f);
+            nameRect.pivot = new Vector2(0.5f, 1f);
+            nameRect.offsetMin = new Vector2(18f, -110f);
+            nameRect.offsetMax = new Vector2(-18f, -18f);
+
+            Image descriptionPanel = CreateImage(frame.transform, "DescriptionPanel", new Color(1f, 1f, 1f, 0.3f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            descriptionPanel.type = Image.Type.Sliced;
+            Inset(descriptionPanel.rectTransform, 18f, 18f, 136f, 18f);
+
+            Text title = CreateText(namePanel.transform, "NameText", "Card Name", 46, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Color.white);
+            Stretch(title.rectTransform);
             title.fontStyle = FontStyle.Bold;
-            Text description = CreateText(background.transform, "DescriptionText", "최대 체력 +20%", 28, new Vector2(24f, -180f), new Vector2(312f, 250f), TextAnchor.UpperCenter, new Color(0.9f, 0.9f, 0.9f));
-            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            AddOutline(title);
 
-            UpgradeCardSlotUI slot = background.gameObject.AddComponent<UpgradeCardSlotUI>();
-            SetReferences(slot, ("_categoryText", category), ("_nameText", title), ("_descriptionText", description), ("_background", background));
+            Text description = CreateText(descriptionPanel.transform, "DescriptionText", "Subscribe card ability", 34, Vector2.zero, Vector2.zero, TextAnchor.UpperLeft, Color.white);
+            Inset(description.rectTransform, 20f, 20f, 22f, 20f);
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            description.verticalOverflow = VerticalWrapMode.Truncate;
+            AddOutline(description);
+
+            UpgradeCardSlotUI slot = frame.gameObject.AddComponent<UpgradeCardSlotUI>();
+            SetReferences(slot, ("_nameText", title), ("_descriptionText", description), ("_background", artwork));
+            SerializedObject slotObject = new SerializedObject(slot);
+            slotObject.FindProperty("_tintBackgroundByTarget").boolValue = false;
+            slotObject.ApplyModifiedPropertiesWithoutUndo();
             return slot;
         }
 
@@ -371,6 +404,7 @@ namespace KnightTower.EditorTools
         }
 
         // 기본 배치 HUD. 프리팹 저장용으로 만든 뒤 지운다
+        // 기본 배치 HUD (2026-11-27 시안): 좌상단 원형 타워 체력, 그 오른쪽에 기사 체력·경험치 막대, 아래 스킬 슬롯. 웨이브 정보는 위쪽 가운데
         private static GameObject BuildDefaultHud()
         {
             LoadDefaultAssets();
@@ -386,72 +420,138 @@ namespace KnightTower.EditorTools
             return canvasObject;
         }
 
-        // 좌상단: 웨이브, 남은 적, 준비 카운트다운
+        // 위쪽 가운데: 웨이브, 남은 적, 준비 카운트다운 (배경 없이 외곽선 글자)
         private static WaveStatusUI BuildWavePanel(Transform root)
         {
-            RectTransform panel = CreateImage(root, "WavePanel", PanelColor, TopLeft, TopLeft, new Vector2(30f, -30f), new Vector2(420f, 140f)).rectTransform;
-            Text wave = CreateText(panel, "WaveText", "WAVE 1 / 10", 36, new Vector2(16f, -10f), new Vector2(388f, 46f), TextAnchor.MiddleLeft, Color.white);
-            Text remaining = CreateText(panel, "RemainingText", "남은 적 0", 26, new Vector2(16f, -58f), new Vector2(388f, 34f), TextAnchor.MiddleLeft, Color.white);
-            Text ready = CreateText(panel, "ReadyText", "다음 웨이브까지 5", 26, new Vector2(16f, -96f), new Vector2(388f, 34f), TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.35f));
+            Vector2 topCenter = new Vector2(0.5f, 1f);
+            RectTransform panel = CreateRect(root, "WavePanel", Vector2.zero, new Vector2(600f, 130f));
+            panel.anchorMin = topCenter;
+            panel.anchorMax = topCenter;
+            panel.pivot = topCenter;
+            panel.anchoredPosition = new Vector2(0f, -14f);
+
+            Text wave = CreateText(panel, "WaveText", "WAVE 1 / 10", 34, new Vector2(0f, 0f), new Vector2(600f, 44f), TextAnchor.MiddleCenter, Color.white);
+            Text remaining = CreateText(panel, "RemainingText", "남은 적 0", 22, new Vector2(0f, -46f), new Vector2(600f, 30f), TextAnchor.MiddleCenter, Color.white);
+            Text ready = CreateText(panel, "ReadyText", "다음 웨이브까지 5", 24, new Vector2(0f, -80f), new Vector2(600f, 32f), TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.35f));
+            AddOutline(wave);
+            AddOutline(remaining);
+            AddOutline(ready);
 
             WaveStatusUI view = panel.gameObject.AddComponent<WaveStatusUI>();
             SetReferences(view, ("_waveText", wave), ("_remainingText", remaining), ("_readyText", ready));
             return view;
         }
 
-        // 중앙 상단: 타워 체력, 특수능력·쿨타임, 능력치 레벨
+        // 좌상단 원형: 노란 바깥 링 = 타워 체력(줄면 링이 줄어듦), 가운데 원 = 타워 특수능력(Q) 슬롯. 체력 숫자는 원 아래. TowerPanel은 화면 전체를 덮는 묶음이라 프리팹에서 통째로 옮길 수 있다
         private static TowerStatusUI BuildTowerPanel(Transform root)
         {
-            Vector2 topCenter = new Vector2(0.5f, 1f);
-            RectTransform panel = CreateImage(root, "TowerPanel", PanelColor, topCenter, topCenter, new Vector2(0f, -20f), new Vector2(760f, 170f)).rectTransform;
-            GaugeUI health = CreateGauge(panel, "HealthGauge", "타워", new Vector2(20f, -44f), new Vector2(620f, 28f), new Color(0.95f, 0.75f, 0.25f), true);
-            Text skill = CreateText(panel, "SkillText", "특수능력 없음", 24, new Vector2(20f, -90f), new Vector2(620f, 32f), TextAnchor.MiddleLeft, Color.white);
-            Text stats = CreateText(panel, "StatText", "체력 Lv0  공격력 Lv0  공격 속도 Lv0", 22, new Vector2(20f, -128f), new Vector2(620f, 30f), TextAnchor.MiddleLeft, new Color(0.85f, 0.85f, 0.85f));
-            CooldownSlotUI slot = CreateSlot(panel, "SkillSlot", "Q", "특수능력", new Vector2(656f, -46f), 88f);
+            RectTransform panel = CreateRect(root, "TowerPanel", Vector2.zero, Vector2.zero);
+            Stretch(panel);
+            Vector2 circlePosition = new Vector2(18f, -18f);
+            float diameter = 120f;
+            float ringWidth = 10f;
+
+            GaugeUI health = CreateRingGauge(panel, "HealthGauge", circlePosition, diameter, ringWidth, new Color(1f, 0.86f, 0.1f));
+            Sprite circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            CooldownSlotUI slot = CreateSlot(panel, "TowerSkillSlot", "Q", "타워", circlePosition + new Vector2(ringWidth, -ringWidth), diameter - ringWidth * 2f, circle);
 
             TowerStatusUI view = panel.gameObject.AddComponent<TowerStatusUI>();
-            SetReferences(view, ("_healthGauge", health), ("_skillText", skill), ("_skillSlot", slot), ("_statText", stats));
+            SetReferences(view, ("_healthGauge", health), ("_skillSlot", slot));
             return view;
         }
 
-        // 좌하단: 레벨·경험치, 체력, 특수능력, 능력치 레벨 / 하단 중앙: 스킬 쿨타임 4칸
+        // 원형 타워 체력 오른쪽: 기사 체력(초록)·경험치(파랑) 막대와 레벨, 그 아래 스킬 슬롯 5칸(기본 공격·찍기 | 방패·랜스·패시브)과 특수능력 글자. 타워 특수능력(Q)은 원형 타워 체력 가운데
         private static PlayerStatusUI BuildPlayerPanel(Transform root)
         {
-            Vector2 bottomLeft = Vector2.zero;
-            RectTransform panel = CreateImage(root, "PlayerPanel", PanelColor, bottomLeft, bottomLeft, new Vector2(30f, 30f), new Vector2(600f, 230f)).rectTransform;
-            Text level = CreateText(panel, "LevelText", "Lv 1", 32, new Vector2(20f, -10f), new Vector2(140f, 40f), TextAnchor.MiddleLeft, Color.white);
-            GaugeUI experience = CreateGauge(panel, "ExperienceGauge", "경험치", new Vector2(160f, -40f), new Vector2(420f, 18f), new Color(0.35f, 0.6f, 1f), false);
-            GaugeUI health = CreateGauge(panel, "HealthGauge", "기사", new Vector2(20f, -100f), new Vector2(560f, 24f), new Color(0.3f, 0.8f, 0.4f), true);
-            Text boon = CreateText(panel, "BoonText", "특수능력 없음", 26, new Vector2(20f, -136f), new Vector2(560f, 36f), TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.35f));
-            Text stats = CreateText(panel, "StatText", "체력 Lv0  이동 Lv0  어그로 Lv0  공격력 Lv0", 22, new Vector2(20f, -180f), new Vector2(560f, 32f), TextAnchor.MiddleLeft, new Color(0.85f, 0.85f, 0.85f));
+            RectTransform panel = CreateRect(root, "PlayerPanel", Vector2.zero, Vector2.zero);
+            Stretch(panel);
+            GaugeUI health = CreateGauge(panel, "PlayerHealthGauge", null, new Vector2(150f, -36f), new Vector2(540f, 20f), new Color(0.3f, 0.92f, 0.3f), true, true, true);
+            GaugeUI experience = CreateGauge(panel, "ExperienceGauge", null, new Vector2(150f, -64f), new Vector2(490f, 12f), new Color(0.12f, 0.5f, 0.95f), false, false, false);
+            Text level = CreateText(panel, "LevelText", "Lv 1", 20, new Vector2(650f, -56f), new Vector2(90f, 28f), TextAnchor.MiddleLeft, Color.white);
+            AddOutline(level);
 
-            Vector2 bottomCenter = new Vector2(0.5f, 0f);
-            RectTransform skillBar = CreateImage(root, "SkillBar", PanelColor, bottomCenter, bottomCenter, new Vector2(0f, 30f), new Vector2(488f, 132f)).rectTransform;
-            CooldownSlotUI basicAttack = CreateSlot(skillBar, "BasicAttackSlot", "좌클릭", "기본 공격", new Vector2(16f, -16f), 100f);
-            CooldownSlotUI shield = CreateSlot(skillBar, "ShieldSlot", "우클릭", "방패", new Vector2(132f, -16f), 100f);
-            CooldownSlotUI slam = CreateSlot(skillBar, "SlamSlot", "E", "찍기", new Vector2(248f, -16f), 100f);
-            CooldownSlotUI lance = CreateSlot(skillBar, "LanceSlot", "Shift", "랜스", new Vector2(364f, -16f), 100f);
+            CooldownSlotUI basicAttack = CreateSlot(panel, "BasicAttackSlot", "좌클릭", "기본 공격", new Vector2(SkillSlotX, SkillSlotY), SkillSlotSize);
+            CooldownSlotUI slam = CreateSlot(panel, "SlamSlot", "E", "찍기", new Vector2(SkillSlotX + SkillSlotStep, SkillSlotY), SkillSlotSize);
+            CooldownSlotUI shield = CreateSlot(panel, "ShieldSlot", "우클릭", "방패", new Vector2(SkillSlotX + SkillSlotStep * 2f + 12f, SkillSlotY), SkillSlotSize);
+            CooldownSlotUI lance = CreateSlot(panel, "LanceSlot", "Shift", "랜스", new Vector2(SkillSlotX + SkillSlotStep * 3f + 12f, SkillSlotY), SkillSlotSize);
+            CooldownSlotUI passive = CreateSlot(panel, "PassiveSlot", "A·D", "패시브", new Vector2(SkillSlotX + SkillSlotStep * 4f + 12f, SkillSlotY), SkillSlotSize);
+
+            Text boon = CreateText(panel, "BoonText", "특수능력 없음", 20, new Vector2(SkillSlotX, SkillSlotY - SkillSlotSize - 8f), new Vector2(520f, 28f), TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.35f));
+            AddOutline(boon);
 
             PlayerStatusUI view = panel.gameObject.AddComponent<PlayerStatusUI>();
             SetReferences(view, ("_levelText", level), ("_experienceGauge", experience), ("_healthGauge", health),
-                ("_basicAttackSlot", basicAttack), ("_shieldSlot", shield), ("_slamSlot", slam), ("_lanceSlot", lance),
-                ("_boonText", boon), ("_statText", stats));
+                ("_basicAttackSlot", basicAttack), ("_shieldSlot", shield), ("_slamSlot", slam), ("_lanceSlot", lance), ("_passiveSlot", passive),
+                ("_boonText", boon));
             return view;
         }
 
-        // BattleHUD와 같은 막대: 테두리 배경, 흰 잔상, 채움(앵커로 길이 조절), 막대 위 좌측 라벨·우측 값
-        private static GaugeUI CreateGauge(Transform parent, string name, string label, Vector2 position, Vector2 size, Color fillColor, bool useTrail)
+        // 링 게이지: 어두운 바탕 원, 흰 잔상, 노란 채움(Image Filled Radial 360)을 겹치고, 가운데는 위에 올리는 Q 슬롯이 가려 링만 보이게 한다. 값은 원 아래 글자
+        private static GaugeUI CreateRingGauge(Transform parent, string name, Vector2 position, float diameter, float ringWidth, Color ringColor)
+        {
+            Sprite circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            RectTransform root = CreateRect(parent, name, position, new Vector2(diameter, diameter));
+
+            CreateCirclePart(root, "Back", circle, new Color(0.12f, 0.12f, 0.12f, 0.9f), 0f, false);
+            Image trail = CreateCirclePart(root, "Trail", circle, new Color(1f, 1f, 1f, 0.85f), 0f, true);
+            Image fill = CreateCirclePart(root, "Fill", circle, ringColor, 0f, true);
+
+            Text value = CreateText(root, "Value", "0 / 0", 18, new Vector2(0f, -diameter - 4f), new Vector2(diameter, 24f), TextAnchor.MiddleCenter, Color.white);
+            AddOutline(value);
+
+            GaugeUI gauge = root.gameObject.AddComponent<GaugeUI>();
+            SetReferences(gauge, ("_fill", fill.rectTransform), ("_trail", trail.rectTransform), ("_valueText", value));
+            SerializedObject gaugeObject = new SerializedObject(gauge);
+            gaugeObject.FindProperty("_fillMode").enumValueIndex = (int)GaugeFillMode.ImageFill;
+            gaugeObject.ApplyModifiedPropertiesWithoutUndo();
+            return gauge;
+        }
+
+        private static Image CreateCirclePart(RectTransform parent, string name, Sprite circle, Color color, float inset, bool isFilled)
+        {
+            Image image = CreateImage(parent, name, color, TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            image.sprite = circle;
+            Inset(image.rectTransform, inset, inset, inset, inset);
+
+            if (isFilled)
+            {
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Radial360;
+                image.fillOrigin = (int)Image.Origin360.Top;
+                image.fillClockwise = false;
+            }
+
+            return image;
+        }
+
+        // BattleHUD와 같은 막대: 테두리 배경, 흰 잔상, 채움(앵커로 길이 조절). label이 있으면 막대 위 왼쪽에, 값은 막대 위 오른쪽 또는 막대 안 가운데에 둔다
+        private static GaugeUI CreateGauge(Transform parent, string name, string label, Vector2 position, Vector2 size, Color fillColor, bool useTrail, bool showValue, bool valueInside)
         {
             RectTransform root = CreateRect(parent, name, position, size);
-            RectTransform back = CreateBarPart(root, "Back", GaugeBackColor, new Vector2(-3f, -3f), new Vector2(3f, 3f));
+            RectTransform back = CreateBarPart(root, "Back", GaugeBackColor, new Vector2(-2f, -2f), new Vector2(2f, 2f));
             RectTransform trail = CreateBarPart(root, "Trail", new Color(1f, 1f, 1f, 0.8f), Vector2.zero, Vector2.zero);
             RectTransform fill = CreateBarPart(root, "Fill", fillColor, Vector2.zero, Vector2.zero);
             back.SetAsFirstSibling();
 
-            Text labelText = CreateText(root, "Label", label, GaugeFontSize, new Vector2(0f, 30f), new Vector2(size.x, 28f), TextAnchor.LowerLeft, Color.white);
-            Text value = CreateText(root, "Value", "0 / 0", GaugeFontSize, new Vector2(0f, 30f), new Vector2(size.x, 28f), TextAnchor.LowerRight, Color.white);
-            labelText.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
-            value.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
+            if (label != null)
+            {
+                Text labelText = CreateText(root, "Label", label, GaugeFontSize, new Vector2(0f, 30f), new Vector2(size.x, 28f), TextAnchor.LowerLeft, Color.white);
+                AddOutline(labelText);
+            }
+
+            Text value = null;
+
+            if (showValue && valueInside)
+            {
+                value = CreateText(root, "Value", "0 / 0", Mathf.Max(10, Mathf.RoundToInt(size.y * 0.8f)), Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Color.white);
+                Stretch(value.rectTransform);
+                AddOutline(value);
+            }
+            else if (showValue)
+            {
+                value = CreateText(root, "Value", "0 / 0", GaugeFontSize, new Vector2(0f, 30f), new Vector2(size.x, 28f), TextAnchor.LowerRight, Color.white);
+                AddOutline(value);
+            }
 
             GaugeUI gauge = root.gameObject.AddComponent<GaugeUI>();
             SetReferences(gauge, ("_fill", fill), ("_trail", trail), ("_valueText", value));
@@ -459,6 +559,21 @@ namespace KnightTower.EditorTools
             gaugeObject.FindProperty("_useTrail").boolValue = useTrail;
             gaugeObject.ApplyModifiedPropertiesWithoutUndo();
             return gauge;
+        }
+
+        private static void AddOutline(Text text)
+        {
+            text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.85f);
+        }
+
+        // 부모를 채우되 왼쪽·오른쪽·위·아래를 안쪽으로 띄운다
+        private static void Inset(RectTransform rect, float left, float right, float top, float bottom)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = new Vector2(left, bottom);
+            rect.offsetMax = new Vector2(-right, -top);
         }
 
         private static RectTransform CreateRect(Transform parent, string name, Vector2 position, Vector2 size)
@@ -490,9 +605,16 @@ namespace KnightTower.EditorTools
             return rect;
         }
 
-        private static CooldownSlotUI CreateSlot(Transform parent, string name, string keyLabel, string skillName, Vector2 position, float size)
+        // 스킬 슬롯. shape를 넘기면(원 스프라이트 등) 배경과 쿨타임 덮개를 그 모양으로 만든다
+        private static CooldownSlotUI CreateSlot(Transform parent, string name, string keyLabel, string skillName, Vector2 position, float size, Sprite shape = null)
         {
-            Image back = CreateImage(parent, name, new Color(0.22f, 0.24f, 0.3f, 0.95f), TopLeft, TopLeft, position, new Vector2(size, size));
+            Image back = CreateImage(parent, name, new Color(0.22f, 0.24f, 0.3f, shape != null ? 1f : 0.95f), TopLeft, TopLeft, position, new Vector2(size, size));
+
+            if (shape != null)
+            {
+                back.sprite = shape;
+            }
+
             CreateText(back.transform, "SkillName", skillName, Mathf.RoundToInt(size * 0.2f), new Vector2(0f, -size * 0.3f), new Vector2(size, size * 0.3f), TextAnchor.MiddleCenter, Color.white);
             Image cover = CreateImage(back.transform, "CooldownCover", new Color(0f, 0f, 0f, 0.65f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
             Stretch(cover.rectTransform);
@@ -501,6 +623,11 @@ namespace KnightTower.EditorTools
             cover.fillOrigin = (int)Image.Origin360.Top;
             cover.fillClockwise = false;
             cover.fillAmount = 0f;
+
+            if (shape != null)
+            {
+                cover.sprite = shape;
+            }
             Text remaining = CreateText(back.transform, "RemainingText", string.Empty, Mathf.RoundToInt(size * 0.4f), new Vector2(0f, -size * 0.2f), new Vector2(size, size * 0.5f), TextAnchor.MiddleCenter, Color.white);
             Text key = CreateText(back.transform, "KeyText", keyLabel, Mathf.RoundToInt(size * 0.16f), new Vector2(6f, -2f), new Vector2(size - 12f, size * 0.22f), TextAnchor.UpperLeft, new Color(1f, 0.85f, 0.35f));
             Text max = CreateText(back.transform, "MaxText", string.Empty, Mathf.RoundToInt(size * 0.16f), new Vector2(6f, -size * 0.76f), new Vector2(size - 12f, size * 0.22f), TextAnchor.LowerRight, new Color(0.8f, 0.8f, 0.8f));

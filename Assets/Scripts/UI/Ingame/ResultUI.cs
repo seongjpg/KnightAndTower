@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace KnightTower.UI.InGame
 {
-    // 결과 화면. 설정창과 같은 톤(UiFactory)으로 런타임에 만든다. 승리/패배, 패배 원인, 도달 웨이브, 처치 수를 보여 주고 재시작·종료 클릭을 알린다
+    // 결과 화면. 설정창과 같은 톤(UIFactory)으로 런타임에 만든다. 승리/패배, 패배 원인, 도달 웨이브, 처치 수를 보여 주고 재시작·타이틀로·종료 클릭을 알린다
     public class ResultUI : MonoBehaviour
     {
         private const float PanelWidth = 640f;
@@ -25,6 +25,7 @@ namespace KnightTower.UI.InGame
         private TMP_Text _killText;
 
         public event Action RestartClicked;
+        public event Action TitleClicked;
         public event Action QuitClicked;
 
         public bool IsOpen => _window != null && _window.activeSelf;
@@ -82,12 +83,14 @@ namespace KnightTower.UI.InGame
             y += 54f;
             _killText = CreateRow(panel, "처치 수", y);
 
-            float buttonWidth = 200f;
-            float gap = 24f;
-            float buttonX = (PanelWidth - (buttonWidth * 2f + gap)) * 0.5f;
+            float buttonWidth = 170f;
+            float gap = 18f;
+            float buttonX = (PanelWidth - (buttonWidth * 3f + gap * 2f)) * 0.5f;
             float buttonY = PanelHeight - 56f;
             UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, MiddleLeft, new Vector2(buttonX, -buttonY), new Vector2(buttonWidth, 52f), HandleQuitClicked);
-            Button restart = UIFactory.Button(panel, "Restart", "재시작", TopLeft, MiddleLeft, new Vector2(buttonX + buttonWidth + gap, -buttonY),
+            UIFactory.Button(panel, "ToTitle", "타이틀로", TopLeft, MiddleLeft, new Vector2(buttonX + buttonWidth + gap, -buttonY),
+                new Vector2(buttonWidth, 52f), HandleTitleClicked);
+            Button restart = UIFactory.Button(panel, "Restart", "재시작", TopLeft, MiddleLeft, new Vector2(buttonX + (buttonWidth + gap) * 2f, -buttonY),
                 new Vector2(buttonWidth, 52f), HandleRestartClicked);
             restart.targetGraphic.color = UIFactory.SelectedColor;
             restart.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
@@ -129,6 +132,11 @@ namespace KnightTower.UI.InGame
         private void HandleRestartClicked()
         {
             RestartClicked?.Invoke();
+        }
+
+        private void HandleTitleClicked()
+        {
+            TitleClicked?.Invoke();
         }
 
         private void HandleQuitClicked()
