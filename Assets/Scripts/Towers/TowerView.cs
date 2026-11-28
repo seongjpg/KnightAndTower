@@ -2,7 +2,7 @@
 
 namespace KnightTower.Towers
 {
-    // 타워의 표시 담당. 피격 점멸, 파괴, 특수능력 조준·발동 임시 표시를 처리한다
+    // 타워의 표시 담당. 외형(데이터의 그림) 적용, 피격 점멸·찌그러짐(SpriteMotion), 파괴, 특수능력 조준·발동 임시 표시를 처리한다
     public class TowerView : MonoBehaviour
     {
         [Header("몸")]
@@ -10,6 +10,7 @@ namespace KnightTower.Towers
         [SerializeField] private Color _hitColor = new Color(1f, 0.6f, 0.6f);
         [SerializeField] private Color _destroyedColor = new Color(0.3f, 0.3f, 0.3f);
         [SerializeField] private float _hitFlashDuration = 0.1f;
+        [SerializeField] private SpriteMotion _motion;
 
         [Header("특수능력 임시 표시")]
         [SerializeField] private SpriteRenderer _aimCircle;
@@ -55,6 +56,20 @@ namespace KnightTower.Towers
             }
         }
 
+        // 데이터에 그림이 있으면 지정 너비로 입히고, 없으면 임시 도형을 그대로 둔다
+        public void ApplySkin(Sprite bodySprite, float bodyWidth)
+        {
+            if (SpriteFit.ApplyWidth(_renderer, bodySprite, bodyWidth))
+            {
+                _baseColor = _renderer.color;
+            }
+
+            if (_motion != null)
+            {
+                _motion.Rebase();
+            }
+        }
+
         public void PlayHit()
         {
             if (_isDestroyed)
@@ -64,12 +79,23 @@ namespace KnightTower.Towers
 
             _hitTimer = _hitFlashDuration;
             _renderer.color = _hitColor;
+
+            if (_motion != null)
+            {
+                _motion.PlayHit();
+            }
         }
 
         public void PlayDestroyed()
         {
             _isDestroyed = true;
             _renderer.color = _destroyedColor;
+
+            if (_motion != null)
+            {
+                _motion.Stop();
+            }
+
             HideAim();
             HideBeam();
         }

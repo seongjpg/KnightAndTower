@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c4cf8660c63df141ac6520bc1d1939d, type: 3}
   m_Name: TowerSkill_AroundTower
   m_EditorClassIdentifier: 
-  _displayName: "\uBC94\uC704 (\uC8FC\uBCC0 \uBC18\uACBD)"
+  _displayName: "\uBC94\uC704 \uD3EC\uACA9"
   _description: "\uD0C0\uC6CC \uC8FC\uBCC0 \uD53C\uD574 + \uB109\uBC31"
   _cooldown: 10
   _damageRate: 2

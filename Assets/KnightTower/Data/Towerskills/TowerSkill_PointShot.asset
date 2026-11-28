@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77395ca7eee1df347b069255931c5388, type: 3}
   m_Name: TowerSkill_PointShot
   m_EditorClassIdentifier: 
-  _displayName: "\uB2E8\uC77C \uACE0\uCD9C\uB825"
-  _description: "\uACF5\uACA9 \uC911\uC778 \uC801\uC5D0\uAC8C \uAC15\uD55C \uD55C
-    \uBC1C"
+  _displayName: "\uC751\uCD95 \uB808\uC774\uC800"
+  _description: "\uD0C0\uC6CC\uAC00 \uACF5\uACA9\uD558\uACE0 \uC788\uB294 \uC801\uC5D0\uAC8C
+    \uB2E8\uC77C \uD53C\uD574"
   _cooldown: 10
   _damageRate: 6
   _markerRadius: 0.6

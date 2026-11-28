@@ -332,6 +332,7 @@ namespace KnightTower.EditorTools
 
                 var vso = new SerializedObject(view);
                 vso.FindProperty("body").objectReferenceValue = body;
+                vso.FindProperty("motion").objectReferenceValue = AddMotion(body.transform, true); // 코드 움직임(통통 튀기·찌그러짐)
                 vso.FindProperty("aggroBarRoot").objectReferenceValue = bar.gameObject;
                 vso.FindProperty("aggroBarFill").objectReferenceValue = pivot;
                 vso.FindProperty("tauntIcon").objectReferenceValue = taunt.gameObject;
@@ -502,6 +503,7 @@ namespace KnightTower.EditorTools
             var towerView = towerViewRoot.AddComponent<TowerView>();
             var tvso = new SerializedObject(towerView);
             tvso.FindProperty("_renderer").objectReferenceValue = towerBody;
+            tvso.FindProperty("_motion").objectReferenceValue = AddMotion(towerBody.transform, false); // 타워는 피격 찌그러짐만
             tvso.FindProperty("_aimCircle").objectReferenceValue = aimCircle;
             tvso.FindProperty("_aimLine").objectReferenceValue = aimLine;
             tvso.FindProperty("_impactArea").objectReferenceValue = impactArea;
@@ -562,6 +564,7 @@ namespace KnightTower.EditorTools
             var playerView = viewRoot.AddComponent<PlayerView>();
             var vso = new SerializedObject(playerView);
             vso.FindProperty("_renderer").objectReferenceValue = knightBody;
+            vso.FindProperty("_motion").objectReferenceValue = AddMotion(knightBody.transform, true);
             vso.FindProperty("_shieldVisual").objectReferenceValue = shieldVisual;
             vso.FindProperty("_passiveVisual").objectReferenceValue = passiveVisual;
             vso.FindProperty("_attackArea").objectReferenceValue = attackArea;
@@ -580,7 +583,7 @@ namespace KnightTower.EditorTools
             pso.FindProperty("_camera").objectReferenceValue = cam;
             pso.FindProperty("_tower").objectReferenceValue = towerController;
             pso.ApplyModifiedPropertiesWithoutUndo();
-            var tester = knight.AddComponent<PlayerDebugTester>();
+            //var tester = knight.AddComponent<PlayerDebugTester>();
 
             // 체력 UI
             AddSceneBar(tower, new Color(0.95f, 0.75f, 0.25f));
@@ -615,10 +618,10 @@ namespace KnightTower.EditorTools
             ison.FindProperty("_pickupPrefab").objectReferenceValue = healthPickup.GetComponent<HealthPickup>();
             ison.ApplyModifiedPropertiesWithoutUndo();
 
-            var dso = new SerializedObject(tester);
-            dso.FindProperty("_player").objectReferenceValue = player;
-            dso.FindProperty("_waves").objectReferenceValue = manager;
-            dso.ApplyModifiedPropertiesWithoutUndo();
+            ////var dso = new SerializedObject(tester);
+            //dso.FindProperty("_player").objectReferenceValue = player;
+            //dso.FindProperty("_waves").objectReferenceValue = manager;
+            //dso.ApplyModifiedPropertiesWithoutUndo();
 
             KnightTowerSoundSetup.ApplyToScene(); // 사운드 에셋이 있으면 기사·타워에 연결(6번 메뉴)
             KnightTowerUiSetup.AddSettingsMenu(); // 설정·일시정지 창(7번 메뉴)
@@ -755,6 +758,20 @@ namespace KnightTower.EditorTools
         }
 
         // ───────────────────────────── 유틸 ─────────────────────────────
+
+        // 몸 그림에 코드 움직임을 붙인다. 움직이지 않는 것(타워)은 숨쉬기를 끄고 피격 찌그러짐만 약하게
+        static SpriteMotion AddMotion(Transform body, bool isCharacter)
+        {
+            var motion = body.gameObject.AddComponent<SpriteMotion>();
+            if (!isCharacter)
+            {
+                var mso = new SerializedObject(motion);
+                mso.FindProperty("_breathAmount").floatValue = 0f;
+                mso.FindProperty("_hitSquash").floatValue = 0.05f;
+                mso.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return motion;
+        }
 
         static SpriteRenderer AddSprite(Transform parent, string name, Sprite sprite, Color color, Vector3 scale,
             int order, GameObject onRoot = null)

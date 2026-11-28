@@ -1,4 +1,4 @@
-using KnightTower.Audio;
+﻿using KnightTower.Audio;
 using UnityEngine;
 
 namespace KnightTower.Enemies
@@ -18,6 +18,10 @@ namespace KnightTower.Enemies
         public float attack = 10f;
         [Tooltip("타일/초")] public float moveSpeed = 2f;
         [Tooltip("몸 반경. 사거리·충돌 판정에 쓰인다")] public float bodyRadius = 0.35f;
+
+        [Header("외형")]
+        [Tooltip("비워 두면 프리팹의 임시 도형을 그대로 쓴다. 오른쪽을 보는 그림 기준(왼쪽은 좌우 반전)")] public Sprite bodySprite;
+        [Tooltip("그림 높이(타일). 비율 유지")] public float bodyHeight = 0.8f;
 
         [Header("공격")]
         public AttackBehaviour attackBehaviour;

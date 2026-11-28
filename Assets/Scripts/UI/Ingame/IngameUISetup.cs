@@ -113,8 +113,8 @@ namespace KnightTower.EditorTools
             GameManager gameManager = systems.AddComponent<GameManager>();
             SetReferences(gameManager, ("_waveManager", waveManager), ("_upgradeManager", upgradeManager), ("_player", player), ("_tower", tower));
 
-            UpgradeTestDriver driver = systems.AddComponent<UpgradeTestDriver>();
-            SetReferences(driver, ("_upgradeManager", upgradeManager), ("_player", player), ("_tower", tower));
+            //UpgradeTestDriver driver = systems.AddComponent<UpgradeTestDriver>();
+            //SetReferences(driver, ("_upgradeManager", upgradeManager), ("_player", player), ("_tower", tower));
 
             BuildHud(gameManager);
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
@@ -151,7 +151,7 @@ namespace KnightTower.EditorTools
                 Undo.DestroyObjectImmediate(cardPopups[i].gameObject);
             }
 
-            RemoveComponents<UpgradeTestDriver>();
+            //RemoveComponents<UpgradeTestDriver>();
             RemoveComponents<GameManager>();
             RemoveComponents<UpgradeManager>();
         }

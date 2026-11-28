@@ -42,6 +42,7 @@ namespace KnightTower.Towers
             _autoAttack = new TowerAutoAttack(_model, _data, _arrowPrefab, gameObject);
             _contactAttack = new TowerContactAttack(_model, _data, gameObject);
             _model.SetSkill(_startingSkill);
+            _view.ApplySkin(_data.BodySprite, _data.BodyWidth);
             TowerSkillContext skillContext = new TowerSkillContext(_model, _view, _autoAttack, gameObject);
             _skillSlot = new TowerSkillSlot(_model, skillContext);
             _wall = new TowerWall(transform.position, _data.WallSize);

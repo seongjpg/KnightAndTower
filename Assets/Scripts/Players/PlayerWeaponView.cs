@@ -2,7 +2,7 @@
 
 namespace KnightTower.Players
 {
-    // 몸과 분리된 무기 표시. 랜스는 평소 조준 방향을 가리키고, 공격 순간 찌르기·내려찍기 모션을 한다. 방패는 들고 있을 때만 보인다
+    // 몸과 분리된 무기 표시. 랜스는 평소 조준 방향(360도)을 가리키고, 공격 순간 찌르기·내려찍기 모션을 한다. 방패는 들고 있을 때만 보인다
     public class PlayerWeaponView : MonoBehaviour
     {
         [Header("랜스")]
@@ -113,6 +113,18 @@ namespace KnightTower.Players
             }
 
             StartMotion(true, duration);
+        }
+
+        // 데이터의 랜스·방패 그림을 입힌다. 랜스 그림은 오른쪽을 가리키고 피벗이 가운데인 것을 기준으로, 손잡이에서 길이의 절반만큼 앞에 둔다
+        public void ApplySkin(Sprite lanceSprite, float lanceLength, Sprite shieldSprite, float shieldHeight)
+        {
+            if (SpriteFit.ApplyWidth(_lanceRenderer, lanceSprite, lanceLength))
+            {
+                _lanceLength = lanceLength;
+                _lanceRenderer.transform.localPosition = new Vector3(lanceLength * 0.5f, 0f, 0f);
+            }
+
+            SpriteFit.ApplyHeight(_shieldRenderer, shieldSprite, shieldHeight);
         }
 
         public void SetShield(bool isRaised)
