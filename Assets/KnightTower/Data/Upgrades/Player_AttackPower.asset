@@ -15,5 +15,8 @@ MonoBehaviour:
   _displayName: "\uACF5\uACA9\uB825 \uAC15\uD654"
   _description: "\uACF5\uACA9\uB825 +15%"
   _target: 0
+  _kind: 0
+  _artwork: {fileID: 0}
   _statType: 3
   _bonusRate: 0.15
+  _boon: {fileID: 0}

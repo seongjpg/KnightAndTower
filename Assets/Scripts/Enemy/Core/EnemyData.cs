@@ -22,6 +22,7 @@ namespace KnightTower.Enemies
         [Header("외형")]
         [Tooltip("비워 두면 프리팹의 임시 도형을 그대로 쓴다. 오른쪽을 보는 그림 기준(왼쪽은 좌우 반전)")] public Sprite bodySprite;
         [Tooltip("그림 높이(타일). 비율 유지")] public float bodyHeight = 0.8f;
+        [Tooltip("비워 두면 애니메이션 없이 그림만 표시. 파라미터: Speed(float 0~1), Stunned(bool), Attack·Hit·Dead(trigger). 클립에서 크기(Scale)는 건드리지 않는다")] public RuntimeAnimatorController animatorController;
 
         [Header("공격")]
         public AttackBehaviour attackBehaviour;

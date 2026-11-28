@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f45054e3a677d3545a7215337326a15a, type: 3}
   m_Name: Tower_Swap_SelectedSpotShot
   m_EditorClassIdentifier: 
-  _displayName: "\uC6D0\uAC70\uB9AC \uAD11\uC5ED\uC73C\uB85C \uAD50\uCCB4"
+  _displayName: "\uB300\uD3EC\uB85C \uAD50\uCCB4"
   _description: "\uD2B9\uC218\uB2A5\uB825 \uAD50\uCCB4, \uB808\uBCA8 \uC720\uC9C0"
   _target: 1
   _kind: 2
+  _background: {fileID: 21300000, guid: de2f830b98517134a8bb2b2ef1371a3d, type: 3}
   _statType: 0
   _bonusRate: 0
-  _healRatioOfMax: 0
   _boon: {fileID: 11400000, guid: d5b411bab37737a4ca40ef80003bdc97, type: 2}

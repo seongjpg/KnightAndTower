@@ -15,5 +15,8 @@ MonoBehaviour:
   _displayName: "\uC774\uB3D9 \uC18D\uB3C4 \uAC15\uD654"
   _description: "\uC774\uB3D9 \uC18D\uB3C4 +10%"
   _target: 0
+  _kind: 0
+  _artwork: {fileID: 0}
   _statType: 1
   _bonusRate: 0.1
+  _boon: {fileID: 0}

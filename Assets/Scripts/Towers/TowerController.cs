@@ -33,6 +33,7 @@ namespace KnightTower.Towers
         public bool IsAlive => _model != null && !_model.IsDead;
         public TargetKind Kind => TargetKind.Tower;
         public IDamageable Damageable => _damageReceiver;
+        public float DestroyPresentationDuration => _view.DestroyDuration;
 
         private void Awake()
         {
@@ -42,7 +43,7 @@ namespace KnightTower.Towers
             _autoAttack = new TowerAutoAttack(_model, _data, _arrowPrefab, gameObject);
             _contactAttack = new TowerContactAttack(_model, _data, gameObject);
             _model.SetSkill(_startingSkill);
-            _view.ApplySkin(_data.BodySprite, _data.BodyWidth);
+            _view.ApplySkin(_data.BodySprite, _data.BodyWidth, _data.DustSprite, _data.DustSize);
             TowerSkillContext skillContext = new TowerSkillContext(_model, _view, _autoAttack, gameObject);
             _skillSlot = new TowerSkillSlot(_model, skillContext);
             _wall = new TowerWall(transform.position, _data.WallSize);

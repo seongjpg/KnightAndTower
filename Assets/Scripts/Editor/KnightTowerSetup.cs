@@ -332,7 +332,7 @@ namespace KnightTower.EditorTools
 
                 var vso = new SerializedObject(view);
                 vso.FindProperty("body").objectReferenceValue = body;
-                vso.FindProperty("motion").objectReferenceValue = AddMotion(body.transform, true); // 코드 움직임(통통 튀기·찌그러짐)
+                vso.FindProperty("animator").objectReferenceValue = body.gameObject.AddComponent<Animator>(); // 컨트롤러는 EnemyData.animatorController
                 vso.FindProperty("aggroBarRoot").objectReferenceValue = bar.gameObject;
                 vso.FindProperty("aggroBarFill").objectReferenceValue = pivot;
                 vso.FindProperty("tauntIcon").objectReferenceValue = taunt.gameObject;
@@ -618,7 +618,7 @@ namespace KnightTower.EditorTools
             ison.FindProperty("_pickupPrefab").objectReferenceValue = healthPickup.GetComponent<HealthPickup>();
             ison.ApplyModifiedPropertiesWithoutUndo();
 
-            ////var dso = new SerializedObject(tester);
+            //var dso = new SerializedObject(tester);
             //dso.FindProperty("_player").objectReferenceValue = player;
             //dso.FindProperty("_waves").objectReferenceValue = manager;
             //dso.ApplyModifiedPropertiesWithoutUndo();

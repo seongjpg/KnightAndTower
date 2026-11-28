@@ -15,11 +15,13 @@ namespace KnightTower.Core
         [SerializeField] private PlayerController _player;
         [SerializeField] private TowerController _tower;
         [SerializeField] private float _readyDuration = 5f;
+        [SerializeField] private float _resultDelayAfterTowerSink = 0.3f;
 
         private int _pendingLevelUps;
         private bool _hasPendingWaveReward;
         private bool _isWaitingNextWave;
         private float _readyTimer;
+        private float _resultTimer = -1f;
         private int _killCount;
         private EnemyController _boss;
         private readonly object _offerPauseOwner = new object();
@@ -101,6 +103,12 @@ namespace KnightTower.Core
 
         private void Update()
         {
+            if (_resultTimer >= 0f)
+            {
+                TickResultDelay();
+                return;
+            }
+
             if (State != GameState.Ready)
             {
                 return;
@@ -358,12 +366,14 @@ namespace KnightTower.Core
             EndGame(GameEndReason.PlayerDied);
         }
 
+        // 타워가 땅속으로 꺼지는 연출을 보여 준 뒤 결과 화면을 띄운다
         private void HandleTowerDestroyed()
         {
-            EndGame(GameEndReason.TowerDestroyed);
+            EndGame(GameEndReason.TowerDestroyed, _tower.DestroyPresentationDuration + _resultDelayAfterTowerSink);
         }
 
-        private void EndGame(GameEndReason reason)
+        // 승패는 바로 확정하고 입력을 끊는다. 지연이 있으면 그동안 게임은 흐르고, 끝나면 일시정지와 결과 화면을 띄운다
+        private void EndGame(GameEndReason reason, float resultDelay = 0f)
         {
             if (State == GameState.Result)
             {
@@ -372,9 +382,32 @@ namespace KnightTower.Core
 
             IsVictory = reason == GameEndReason.BossDefeated;
             EndReason = reason;
-            GamePause.Push(_resultPauseOwner);
             _player.SetControlEnabled(false);
             SetState(GameState.Result);
+
+            if (resultDelay > 0f)
+            {
+                _resultTimer = resultDelay;
+                return;
+            }
+
+            ShowResult();
+        }
+
+        private void TickResultDelay()
+        {
+            _resultTimer -= Time.deltaTime;
+
+            if (_resultTimer < 0f)
+            {
+                ShowResult();
+            }
+        }
+
+        private void ShowResult()
+        {
+            _resultTimer = -1f;
+            GamePause.Push(_resultPauseOwner);
             GameEnded?.Invoke(IsVictory);
         }
 

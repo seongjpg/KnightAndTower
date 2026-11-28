@@ -16,6 +16,7 @@ MonoBehaviour:
   _description: "\uBCF4\uC720 \uD2B9\uC218\uB2A5\uB825 \uB808\uBCA8 +1"
   _target: 0
   _kind: 1
+  _artwork: {fileID: 0}
   _statType: 0
   _bonusRate: 0
   _boon: {fileID: 0}

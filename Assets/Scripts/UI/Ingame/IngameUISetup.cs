@@ -324,7 +324,7 @@ namespace KnightTower.EditorTools
             return popupObject;
         }
 
-        // 카드 한 장: 회색 테두리(버튼) 안에 배경 이미지(Artwork, Source Image를 바꿔 쓴다), 위쪽 반투명 이름 칸, 아래 반투명 설명 칸. 글자는 외곽선
+        // 카드 한 장: 회색 테두리(버튼) 안에 대상별 색 배경(Background), 그 위 카드 이미지(Artwork, 비율 유지), 위쪽 반투명 이름 칸, 아래 반투명 설명 칸. 글자는 외곽선
         private static UpgradeCardSlotUI CreateCardSlot(Transform parent, string name, Vector2 position)
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
@@ -335,9 +335,14 @@ namespace KnightTower.EditorTools
             Button button = frame.gameObject.AddComponent<Button>();
             button.targetGraphic = frame;
 
-            Image artwork = CreateImage(frame.transform, "Artwork", Color.white, TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            Image background = CreateImage(frame.transform, "Background", Color.white, TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            Inset(background.rectTransform, 9f, 9f, 9f, 9f);
+
+            Image artwork = CreateImage(background.transform, "Artwork", Color.white, TopLeft, TopLeft, Vector2.zero, Vector2.zero);
             artwork.sprite = null;
-            Inset(artwork.rectTransform, 9f, 9f, 9f, 9f);
+            artwork.preserveAspect = true;
+            artwork.enabled = false;
+            Stretch(artwork.rectTransform);
 
             Image namePanel = CreateImage(frame.transform, "NamePanel", new Color(1f, 1f, 1f, 0.35f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
             namePanel.type = Image.Type.Sliced;
@@ -364,10 +369,7 @@ namespace KnightTower.EditorTools
             AddOutline(description);
 
             UpgradeCardSlotUI slot = frame.gameObject.AddComponent<UpgradeCardSlotUI>();
-            SetReferences(slot, ("_nameText", title), ("_descriptionText", description), ("_background", artwork));
-            SerializedObject slotObject = new SerializedObject(slot);
-            slotObject.FindProperty("_tintBackgroundByTarget").boolValue = false;
-            slotObject.ApplyModifiedPropertiesWithoutUndo();
+            SetReferences(slot, ("_nameText", title), ("_descriptionText", description), ("_background", background), ("_artwork", artwork));
             return slot;
         }
 
@@ -454,9 +456,10 @@ namespace KnightTower.EditorTools
             GaugeUI health = CreateRingGauge(panel, "HealthGauge", circlePosition, diameter, ringWidth, new Color(1f, 0.86f, 0.1f));
             Sprite circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             CooldownSlotUI slot = CreateSlot(panel, "TowerSkillSlot", "Q", "타워", circlePosition + new Vector2(ringWidth, -ringWidth), diameter - ringWidth * 2f, circle);
+            Image icon = CreateSkillIcon(slot.transform);
 
             TowerStatusUI view = panel.gameObject.AddComponent<TowerStatusUI>();
-            SetReferences(view, ("_healthGauge", health), ("_skillSlot", slot));
+            SetReferences(view, ("_healthGauge", health), ("_skillSlot", slot), ("_skillIcon", icon));
             return view;
         }
 
@@ -603,6 +606,19 @@ namespace KnightTower.EditorTools
             image.color = color;
             image.raycastTarget = false;
             return rect;
+        }
+
+        // 특수능력 아이콘. 슬롯 원 모양으로 잘리고, 쿨타임 덮개·글자 아래(맨 앞 자식)에 깔린다. 특수능력에 아이콘이 없으면 숨는다
+        private static Image CreateSkillIcon(Transform slot)
+        {
+            slot.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            Image icon = CreateImage(slot, "SkillIcon", Color.white, TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            Stretch(icon.rectTransform);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            icon.enabled = false;
+            icon.transform.SetAsFirstSibling();
+            return icon;
         }
 
         // 스킬 슬롯. shape를 넘기면(원 스프라이트 등) 배경과 쿨타임 덮개를 그 모양으로 만든다
