@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9fba3ca5b59f6740ab16830570e5f31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _renderer: {fileID: 0}
 --- !u!1 &3678527585763927255
 GameObject:
   m_ObjectHideFlags: 0
@@ -118,7 +119,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 2
-  m_Sprite: {fileID: 21300000, guid: 94c55ae061cfa4c42877910ad0092c67, type: 3}
+  m_Sprite: {fileID: 21300000, guid: fda22bfb4cc4c004c958e5d1896011c0, type: 3}
   m_Color: {r: 0.35, g: 0.95, b: 0.45, a: 1}
   m_FlipX: 0
   m_FlipY: 0

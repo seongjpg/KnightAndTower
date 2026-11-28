@@ -606,8 +606,11 @@ namespace KnightTower.EditorTools
             var healthPickup = BuildOrLoad(PrefabDir + "/HealthPickup.prefab", false, () =>
             {
                 var go = new GameObject("HealthPickup");
-                AddSprite(go.transform, "Sprite", circle, new Color(0.35f, 0.95f, 0.45f), new Vector3(0.4f, 0.4f, 1f), 2);
-                go.AddComponent<HealthPickup>();
+                var pickupSprite = AddSprite(go.transform, "Sprite", circle, new Color(0.35f, 0.95f, 0.45f), new Vector3(0.4f, 0.4f, 1f), 2);
+                var pickup = go.AddComponent<HealthPickup>();
+                var pso = new SerializedObject(pickup);
+                pso.FindProperty("_renderer").objectReferenceValue = pickupSprite;
+                pso.ApplyModifiedPropertiesWithoutUndo();
                 return go;
             });
             var items = new GameObject("Items");
