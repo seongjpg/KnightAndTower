@@ -16,7 +16,7 @@ MonoBehaviour:
   _description: "\uD2B9\uC218\uB2A5\uB825 \uAD50\uCCB4, \uB808\uBCA8 \uC720\uC9C0"
   _target: 1
   _kind: 2
+  _background: {fileID: 21300000, guid: 2568e1ba428f91841ae295aa209f3334, type: 3}
   _statType: 0
   _bonusRate: 0
-  _healRatioOfMax: 0
   _boon: {fileID: 11400000, guid: d1f463a638af3d64f86d99015bca7bd9, type: 2}

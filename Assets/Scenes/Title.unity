@@ -343,6 +343,9 @@ MonoBehaviour:
   _credits: {fileID: 1602879843}
   _sortingOrder: 100
   _backgroundColor: {r: 0.06, g: 0.07, b: 0.09, a: 1}
+  _backgroundImage: {fileID: 21300000, guid: 58aa4a9dbb5a25e468fd30c13bc4ad6b, type: 3}
+  _backgroundTint: {r: 1, g: 1, b: 1, a: 1}
+  _coverScreen: 1
 --- !u!4 &2056743182
 Transform:
   m_ObjectHideFlags: 0

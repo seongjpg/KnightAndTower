@@ -1,8 +1,9 @@
-﻿using UnityEngine;
+﻿using KnightTower.Data;
+using UnityEngine;
 
 namespace KnightTower.Players
 {
-    // 플레이어의 표시 담당. 좌우 반전, 피격 점멸, 사망, 스킬 범위 임시 표시를 처리하고 무기 모션을 같은 타이밍에 재생한다
+    // 플레이어의 표시 담당. 외형(데이터의 그림) 적용, 좌우 반전, 코드 움직임(SpriteMotion), 피격 점멸, 사망, 스킬 범위 임시 표시를 처리하고 무기 모션을 같은 타이밍에 재생한다
     public class PlayerView : MonoBehaviour
     {
         [Header("몸")]
@@ -10,6 +11,7 @@ namespace KnightTower.Players
         [SerializeField] private Color _hitColor = Color.red;
         [SerializeField] private Color _deadColor = Color.gray;
         [SerializeField] private float _hitFlashDuration = 0.15f;
+        [SerializeField] private SpriteMotion _motion;
 
         [Header("무기")]
         [SerializeField] private PlayerWeaponView _weapon;
@@ -83,6 +85,31 @@ namespace KnightTower.Players
             _weapon.SetAim(direction);
         }
 
+        // 데이터에 그림이 있으면 지정 크기로 입히고, 없으면 임시 도형을 그대로 둔다. 무기 그림도 함께 넘긴다
+        public void ApplySkin(PlayerData data)
+        {
+            if (SpriteFit.ApplyHeight(_renderer, data.BodySprite, data.BodyHeight))
+            {
+                _baseColor = _renderer.color;
+            }
+
+            if (_motion != null)
+            {
+                _motion.Rebase();
+            }
+
+            _weapon.ApplySkin(data.LanceSprite, data.LanceLength, data.ShieldSprite, data.ShieldHeight);
+        }
+
+        // 0이면 서 있음, 1이면 이동 중. 통통 튀기·기울기 정도를 정한다
+        public void SetMoving(float amount)
+        {
+            if (_motion != null && !_isDead)
+            {
+                _motion.SetMoving(amount);
+            }
+        }
+
         public void PlayHit()
         {
             if (_isDead)
@@ -92,6 +119,7 @@ namespace KnightTower.Players
 
             _hitTimer = _hitFlashDuration;
             _renderer.color = _hitColor;
+            PlayMotionHit();
         }
 
         public void PlayDeath()
@@ -100,6 +128,11 @@ namespace KnightTower.Players
             _renderer.color = _deadColor;
             HideAllEffects();
             _weapon.Stop();
+
+            if (_motion != null)
+            {
+                _motion.Stop();
+            }
         }
 
         public void SetShield(bool isActive)
@@ -124,6 +157,7 @@ namespace KnightTower.Players
             _attackArea.gameObject.SetActive(true);
             _attackTimer = _attackShowDuration;
             _weapon.PlayThrust(direction, range, _attackShowDuration);
+            PlayMotionAction();
         }
 
         public void ShowSlam(Vector2 center, float radius, float stunRadius, bool isEnhanced)
@@ -135,6 +169,7 @@ namespace KnightTower.Players
             _slamStunArea.gameObject.SetActive(!isEnhanced);
             _slamTimer = _skillShowDuration;
             _weapon.PlaySlam(_skillShowDuration);
+            PlayMotionAction();
         }
 
         public void ShowLance(Vector2 origin, Vector2 direction, float length, float width, bool isEnhanced)
@@ -144,6 +179,7 @@ namespace KnightTower.Players
             _lanceArea.gameObject.SetActive(true);
             _lanceTimer = _skillShowDuration;
             _weapon.PlayThrust(direction, length, _skillShowDuration);
+            PlayMotionAction();
         }
 
         private void HideAllEffects()
@@ -160,6 +196,22 @@ namespace KnightTower.Players
         }
 
         // 1유닛 크기 원 스프라이트를 반경에 맞춰 늘린다
+        private void PlayMotionHit()
+        {
+            if (_motion != null)
+            {
+                _motion.PlayHit();
+            }
+        }
+
+        private void PlayMotionAction()
+        {
+            if (_motion != null)
+            {
+                _motion.PlayAction();
+            }
+        }
+
         private static void SetCircle(SpriteRenderer target, Vector2 center, float radius)
         {
             Transform targetTransform = target.transform;

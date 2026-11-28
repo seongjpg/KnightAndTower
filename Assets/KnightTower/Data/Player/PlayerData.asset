@@ -17,5 +17,13 @@ MonoBehaviour:
   _aggroGain: 1
   _attackPower: 8
   _bodyRadius: 0.4
+  _maxBoonUpgradeCount: 5
   _baseRequiredExperience: 100
   _requiredExperienceGrowth: 1.2
+  _levelUpHealRatio: 0.3
+  _bodySprite: {fileID: 21300000, guid: 6763b57d5eb287543aa3026137b4d93c, type: 3}
+  _bodyHeight: 2
+  _lanceSprite: {fileID: 21300000, guid: aff7f889b599cd84db437ac1f66e1ea8, type: 3}
+  _lanceLength: 2.4
+  _shieldSprite: {fileID: 21300000, guid: 6086906ed773dda4899597e4f509eda5, type: 3}
+  _shieldHeight: 1.2

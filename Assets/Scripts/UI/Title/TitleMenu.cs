@@ -17,6 +17,11 @@ namespace KnightTower.UI.Title
         [SerializeField] private int _sortingOrder = 100;
         [SerializeField] private Color _backgroundColor = new Color(0.06f, 0.07f, 0.09f, 1f);
 
+        [Header("배경 이미지 (비워 두면 배경색)")]
+        [SerializeField] private Sprite _backgroundImage;
+        [SerializeField] private Color _backgroundTint = Color.white;
+        [SerializeField] private bool _coverScreen = true;
+
         private void Awake()
         {
             UIFactory.EnsureEventSystem();
@@ -26,7 +31,8 @@ namespace KnightTower.UI.Title
         private void Build()
         {
             RectTransform canvas = UIFactory.Canvas(transform, "TitleCanvas", _sortingOrder);
-            UIFactory.Fill(canvas, "Background", _backgroundColor, 0f, true);
+            Image background = UIFactory.Fill(canvas, "Background", _backgroundColor, 0f, true);
+            ApplyBackgroundImage(background);
 
             TextMeshProUGUI title = UIFactory.Label(canvas, "Title", _gameTitle, 96, TextAlignmentOptions.Center, UIFactory.TextColor,
                 Center, Center, new Vector2(0f, 230f), new Vector2(1400f, 130f));
@@ -49,6 +55,25 @@ namespace KnightTower.UI.Title
             {
                 y -= step;
                 UIFactory.Button(canvas, "Quit", "게임 종료", Center, Center, new Vector2(0f, y), buttonSize, SceneLoader.Quit, 26f);
+            }
+        }
+
+        // 배경 이미지를 넣는다. 화면 덮기면 비율을 유지한 채 화면을 꽉 채우고 넘치는 부분은 잘린다
+        private void ApplyBackgroundImage(Image background)
+        {
+            if (_backgroundImage == null)
+            {
+                return;
+            }
+
+            background.sprite = _backgroundImage;
+            background.color = _backgroundTint;
+            background.preserveAspect = !_coverScreen;
+            if (_coverScreen)
+            {
+                AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = _backgroundImage.rect.width / _backgroundImage.rect.height;
             }
         }
 

@@ -20,6 +20,9 @@ MonoBehaviour:
   attack: 18
   moveSpeed: 1.5
   bodyRadius: 0.45
+  bodySprite: {fileID: 21300000, guid: 997827db13dd7934ea931509d13aeacf, type: 3}
+  bodyHeight: 0.8
+  animatorController: {fileID: 0}
   attackBehaviour: {fileID: 11400000, guid: acc459fb822a65e408fed9bedeb8c9da, type: 2}
   attackRange: 1
   attackInterval: 1

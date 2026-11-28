@@ -64,6 +64,7 @@ namespace KnightTower.Players
             bodyCollider.radius = _model.BodyRadius;
 
             _model.SetBoon(_startingBoon);
+            _view.ApplySkin(_data);
 
             PlayerSkillContext context = new PlayerSkillContext(_model, _skillData, gameObject);
             _basicAttack = new BasicAttackSkill(context);
@@ -128,6 +129,7 @@ namespace KnightTower.Players
             _model.MoveInput = _passive.FilterMoveInput(_input.Move);
             UpdateAim();
             _view.SetAim(_model.AimDirection);
+            _view.SetMoving(_model.MoveInput.sqrMagnitude > 0.01f ? 1f : 0f);
 
             _basicAttack.Tick(deltaTime);
             _slam.Tick(deltaTime);
