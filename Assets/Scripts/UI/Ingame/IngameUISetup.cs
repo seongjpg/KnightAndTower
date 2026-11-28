@@ -671,6 +671,7 @@ namespace KnightTower.EditorTools
             text.alignment = alignment;
             text.color = color;
             text.text = content;
+            LocalizationSetup.BindIfStatic(text, content); // 다국어: 고정 글자(슬롯 이름 등)면 번역 키를 붙인다
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.raycastTarget = false;

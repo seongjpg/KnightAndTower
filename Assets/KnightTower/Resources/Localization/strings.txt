@@ -1,0 +1,141 @@
+# 다국어 번역표 — 탭으로 구분. 첫 줄은 언어 코드(열을 추가하면 언어가 늘어난다). '#' 줄은 주석, \n은 줄바꿈, {0}{1}은 숫자 등이 들어갈 자리
+key	ko	en
+lang.name	한국어	English
+# 공통 버튼
+ui.settings	설정	Settings
+ui.pause	일시정지	Paused
+ui.close	닫기	Close
+ui.resume	계속하기	Resume
+ui.restart	재시작	Restart
+ui.to_title	타이틀로	Title
+ui.quit	게임 종료	Quit
+ui.defaults	기본값	Defaults
+# 타이틀·크레딧
+title.game	나이트 앤 타워	Knight & Tower
+title.subtitle	Knight & Tower	Defend the Tower
+title.start	게임 시작	Start Game
+title.credits	크레딧	Credits
+credits.attribution	저작자 표시	Attributions
+credits.empty	저작자 표시가 필요한 저작물이 아직 없습니다.	No works require attribution yet.
+credits.note	아래 저작물은 각 라이선스의 저작자 표시 조건에 따라 표기합니다.	The works below are credited according to the attribution terms of their licenses.
+# 설정
+settings.language	언어	Language
+settings.sound	사운드	Sound
+settings.master	전체 볼륨	Master
+settings.sfx	효과음	Effects
+settings.bgm	배경음	Music
+settings.mute	음소거	Mute
+settings.combat	전투 표시	Combat Display
+settings.telegraph	몬스터 공격 예고	Enemy Telegraphs
+settings.healthbar	머리 위 체력바	Overhead HP Bars
+settings.aggro	어그로 표시	Show Aggro
+settings.aggro_hint	적 머리 위 어그로 게이지와 도발(!) 아이콘	Aggro gauge and taunt (!) icon above enemies
+settings.hint	기본 = 몬스터·캐릭터마다 정한 값.  보스 공격 예고는 항상 표시됩니다.	Default = each unit's own setting.  Boss telegraphs are always shown.
+settings.opt.default	기본	Default
+settings.opt.strong	진하게	Strong
+settings.opt.faint	옅게	Faint
+settings.opt.off	끔	Off
+settings.opt.always	항상	Always
+settings.opt.damaged	피해 시	On Hit
+# 결과 화면
+result.victory	승리	Victory
+result.defeat	패배	Defeat
+result.records	기록	Records
+result.reached_wave	도달 웨이브	Wave Reached
+result.kills	처치 수	Enemies Defeated
+result.reason.boss	보스를 쓰러뜨렸습니다	You defeated the boss
+result.reason.tower	타워가 파괴되었습니다	The tower was destroyed
+result.reason.knight	기사가 쓰러졌습니다	The knight has fallen
+# 강화 카드
+card.title.levelup	레벨 업! 강화를 하나 고르세요	Level Up! Choose an upgrade
+card.title.wave	웨이브 클리어! 타워 강화를 하나 고르세요	Wave Clear! Choose a tower upgrade
+card.target.player	기사	Knight
+card.target.tower	타워	Tower
+card.kind.stat	능력치 강화	Stat Boost
+card.kind.boon_upgrade	특수능력 업그레이드	Ability Upgrade
+card.kind.boon_swap	특수능력 교체	Ability Swap
+# HUD — 실행 중에 바뀌는 글자
+hud.wave	WAVE {0} / {1}	WAVE {0} / {1}
+hud.remaining	남은 적 {0}	Enemies Left {0}
+hud.next_wave	다음 웨이브까지 {0}	Next Wave in {0}
+hud.seconds	{0}초	{0}s
+hud.no_ability	특수능력 없음	No Ability
+hud.ability_level	{0} Lv{1}/{2}	{0} Lv{1}/{2}
+hud.player_stats	체력 Lv{0}  이동 Lv{1}  어그로 Lv{2}  공격력 Lv{3}	HP Lv{0}  Speed Lv{1}  Aggro Lv{2}  ATK Lv{3}
+hud.tower_stats	체력 Lv{0}  공격력 Lv{1}  공격 속도 Lv{2}	HP Lv{0}  ATK Lv{1}  ATK Speed Lv{2}
+hud.tower	타워	Tower
+hud.knight	기사	Knight
+hud.enemies	적 {0}	Enemies {0}
+hud.wave_remaining	WAVE {0} / {1}    남은 적 {2}	WAVE {0} / {1}    Enemies Left {2}
+hud.debug_wave	WAVE 0 (디버그)    적 {0}    Shift+1~4 소환	WAVE 0 (Debug)    Enemies {0}    Shift+1~4 Spawn
+# HUD — 프리팹 고정 글자 (9번 메뉴가 같은 한글 글자를 찾아 키를 붙인다. 한국어 칸을 프리팹 글자와 똑같이 유지할 것)
+hud.label.boss	보스	Boss
+hud.slot.basic	기본 공격	Attack
+hud.slot.slam	찍기	Slam
+hud.slot.shield	방패	Shield
+hud.slot.lance	랜스	Lance
+hud.slot.passive	패시브	Passive
+hud.slot.tower	타워	Tower
+hud.key.lmb	좌클릭	LMB
+hud.key.rmb	우클릭	RMB
+# 데이터 에셋 — 한국어 칸은 참고용(한국어 화면은 에셋 값을 그대로 쓴다). 새 에셋은 9-1 메뉴로 줄을 추가
+# 강화 카드: upgrade.<에셋 이름>.name / .desc
+upgrade.Player_AggroGain.name	어그로 획득량 강화	Aggro Gain Up
+upgrade.Player_AggroGain.desc	어그로 획득량 +25%	Aggro gain +25%
+upgrade.Player_AttackPower.name	공격력 강화	Attack Up
+upgrade.Player_AttackPower.desc	공격력 +15%	Attack +15%
+upgrade.Player_BoonUpgrade.name	특수능력 업그레이드	Ability Upgrade
+upgrade.Player_BoonUpgrade.desc	보유 특수능력 레벨 +1	Current ability level +1
+upgrade.Player_MaxHealth.name	체력 강화	Health Up
+upgrade.Player_MaxHealth.desc	최대 체력 +20%	Max HP +20%
+upgrade.Player_MoveSpeed.name	이동 속도 강화	Move Speed Up
+upgrade.Player_MoveSpeed.desc	이동 속도 +10%	Move speed +10%
+upgrade.Player_Swap_Bulwark.name	철벽으로 교체	Swap to Iron Wall
+upgrade.Player_Swap_Bulwark.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Player_Swap_Butterfly.name	나비처럼 날아서로 교체	Swap to Float Like a Butterfly
+upgrade.Player_Swap_Butterfly.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Player_Swap_IronWall.name	철벽으로 교체	Swap to Iron Wall
+upgrade.Player_Swap_IronWall.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Player_Swap_Mark.name	표식 강화로 교체	Swap to Empowered Mark
+upgrade.Player_Swap_Mark.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Player_Swap_Thorns.name	가시 갑옷으로 교체	Swap to Thorn Armor
+upgrade.Player_Swap_Thorns.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Tower_AttackPower.name	타워 공격력 강화	Tower Attack Up
+upgrade.Tower_AttackPower.desc	공격력 +20%	Attack +20%
+upgrade.Tower_AttackSpeed.name	타워 공격 속도 강화	Tower Attack Speed Up
+upgrade.Tower_AttackSpeed.desc	공격 속도 +15%	Attack speed +15%
+upgrade.Tower_MaxHealth.name	타워 체력 강화	Tower Health Up
+upgrade.Tower_MaxHealth.desc	최대 HP +25%, 즉시 30% 회복	Max HP +25%, heal 30% now
+upgrade.Tower_SkillUpgrade.name	타워 특수능력 업그레이드	Tower Ability Upgrade
+upgrade.Tower_SkillUpgrade.desc	보유 특수능력 레벨 +1	Current ability level +1
+upgrade.Tower_Swap_AroundTower.name	범위로 교체	Swap to Shockwave
+upgrade.Tower_Swap_AroundTower.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Tower_Swap_Laser.name	레이저로 교체	Swap to Laser
+upgrade.Tower_Swap_Laser.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Tower_Swap_PointShot.name	단일 고출력으로 교체	Swap to Power Shot
+upgrade.Tower_Swap_PointShot.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+upgrade.Tower_Swap_SelectedSpotShot.name	원거리 광역으로 교체	Swap to Long-Range Blast
+upgrade.Tower_Swap_SelectedSpotShot.desc	특수능력 교체, 레벨 유지	Swap ability, keep level
+# 특수능력(기사 축복·타워 스킬): boon.<에셋 이름>.name / .desc
+boon.Boon_Butterfly.name	나비처럼 날아서	Float Like a Butterfly
+boon.Boon_Butterfly.desc	찍기 기절 시간·피해 증가	Slam stun duration and damage up
+boon.Boon_IronWall.name	철벽	Iron Wall
+boon.Boon_IronWall.desc	도발 상태 적에게 받는 피해 감소	Less damage from taunted enemies
+boon.Boon_Mark.name	표식 강화	Empowered Mark
+boon.Boon_Mark.desc	랜스 어택 쿨타임 감소	Lance Attack cooldown down
+boon.Boon_Thorns.name	가시 갑옷	Thorn Armor
+boon.Boon_Thorns.desc	받은 근접 피해의 일부를 반사	Reflects part of melee damage taken
+boon.TowerSkill_AroundTower.name	범위 (주변 반경)	Shockwave
+boon.TowerSkill_AroundTower.desc	타워 주변 피해 + 넉백	Damage + knockback around the tower
+boon.TowerSkill_Laser.name	레이저	Laser
+boon.TowerSkill_Laser.desc	마우스 방향 직선 지속 피해	Sustained line damage toward the cursor
+boon.TowerSkill_PointShot.name	단일 고출력	Power Shot
+boon.TowerSkill_PointShot.desc	공격 중인 적에게 강한 한 발	One heavy shot at the current target
+boon.TowerSkill_SelectedSpot.name	원거리 광역	Long-Range Blast
+boon.TowerSkill_SelectedSpot.desc	마우스 위치 주변 광역 피해	Area damage around the cursor
+# 적: enemy.<에셋 이름>.name
+enemy.Goblin.name	고블린	Goblin
+enemy.Wolf.name	늑대	Wolf
+enemy.SkeletonArcher.name	스켈레톤 궁수	Skeleton Archer
+enemy.OrcShield.name	오크 방패병	Orc Shieldbearer
+enemy.IronOgre.name	철갑 오우거	Ironclad Ogre

@@ -58,7 +58,7 @@ namespace KnightTower.UI.InGame
 
         private static string GetTargetLabel(UpgradeTarget target)
         {
-            return target == UpgradeTarget.Player ? "기사" : "타워";
+            return Loc.Get(target == UpgradeTarget.Player ? "card.target.player" : "card.target.tower");
         }
 
         private static string GetKindLabel(UpgradeKind kind)
@@ -66,11 +66,11 @@ namespace KnightTower.UI.InGame
             switch (kind)
             {
                 case UpgradeKind.Stat:
-                    return "능력치 강화";
+                    return Loc.Get("card.kind.stat");
                 case UpgradeKind.BoonUpgrade:
-                    return "특수능력 업그레이드";
+                    return Loc.Get("card.kind.boon_upgrade");
                 case UpgradeKind.BoonSwap:
-                    return "특수능력 교체";
+                    return Loc.Get("card.kind.boon_swap");
                 default:
                     return string.Empty;
             }

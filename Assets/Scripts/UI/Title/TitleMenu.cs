@@ -28,27 +28,31 @@ namespace KnightTower.UI.Title
             RectTransform canvas = UIFactory.Canvas(transform, "TitleCanvas", _sortingOrder);
             UIFactory.Fill(canvas, "Background", _backgroundColor, 0f, true);
 
+            // 제목·부제는 번역표(title.game / title.subtitle)를 쓰고, 키가 없으면 인스펙터 값을 쓴다
             TextMeshProUGUI title = UIFactory.Label(canvas, "Title", _gameTitle, 96, TextAlignmentOptions.Center, UIFactory.TextColor,
                 Center, Center, new Vector2(0f, 230f), new Vector2(1400f, 130f));
             title.fontStyle = FontStyles.Bold;
-            UIFactory.Label(canvas, "Subtitle", _subtitle, 30, TextAlignmentOptions.Center, UIFactory.SelectedColor,
+            LocalizedText.Bind(title, "title.game", _gameTitle);
+            TextMeshProUGUI subtitle = UIFactory.Label(canvas, "Subtitle", _subtitle, 30, TextAlignmentOptions.Center, UIFactory.SelectedColor,
                 Center, Center, new Vector2(0f, 140f), new Vector2(1000f, 44f));
+            LocalizedText.Bind(subtitle, "title.subtitle", _subtitle);
 
             Vector2 buttonSize = new Vector2(340f, 64f);
             float y = 10f;
             float step = 84f;
-            Button start = UIFactory.Button(canvas, "Start", "게임 시작", Center, Center, new Vector2(0f, y), buttonSize, SceneLoader.LoadInGame, 26f);
+            Button start = UIFactory.Button(canvas, "Start", string.Empty, Center, Center, new Vector2(0f, y), buttonSize, SceneLoader.LoadInGame, 26f);
+            LocalizedText.BindButton(start, "title.start");
             start.targetGraphic.color = UIFactory.SelectedColor;
             start.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
             y -= step;
-            UIFactory.Button(canvas, "Settings", "설정", Center, Center, new Vector2(0f, y), buttonSize, OpenSettings, 26f);
+            LocalizedText.BindButton(UIFactory.Button(canvas, "Settings", string.Empty, Center, Center, new Vector2(0f, y), buttonSize, OpenSettings, 26f), "ui.settings");
             y -= step;
-            UIFactory.Button(canvas, "Credits", "크레딧", Center, Center, new Vector2(0f, y), buttonSize, OpenCredits, 26f);
+            LocalizedText.BindButton(UIFactory.Button(canvas, "Credits", string.Empty, Center, Center, new Vector2(0f, y), buttonSize, OpenCredits, 26f), "title.credits");
 
             if (Application.platform != RuntimePlatform.WebGLPlayer)
             {
                 y -= step;
-                UIFactory.Button(canvas, "Quit", "게임 종료", Center, Center, new Vector2(0f, y), buttonSize, SceneLoader.Quit, 26f);
+                LocalizedText.BindButton(UIFactory.Button(canvas, "Quit", string.Empty, Center, Center, new Vector2(0f, y), buttonSize, SceneLoader.Quit, 26f), "ui.quit");
             }
         }
 

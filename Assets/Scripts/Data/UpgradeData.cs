@@ -18,8 +18,9 @@ namespace KnightTower.Data
         [Header("특수능력 교체")]
         [SerializeField] private BoonData _boon;
 
-        public string DisplayName => _displayName;
-        public string Description => _description;
+        // 다국어: 한국어는 에셋 값, 다른 언어는 번역표의 upgrade.<에셋 이름>.name/desc (없으면 에셋 값)
+        public string DisplayName => Loc.Data("upgrade." + name + ".name", _displayName);
+        public string Description => Loc.Data("upgrade." + name + ".desc", _description);
         public UpgradeTarget Target => _target;
         public UpgradeKind Kind => _kind;
         public StatType StatType => _statType;

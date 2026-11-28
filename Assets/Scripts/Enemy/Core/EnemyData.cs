@@ -10,6 +10,8 @@ namespace KnightTower.Enemies
         [Header("기본")]
         public string id = "goblin";
         public string displayName = "고블린";
+        /// <summary>화면에 보일 이름(다국어). 한국어는 displayName, 다른 언어는 번역표의 enemy.<에셋 이름>.name</summary>
+        public string DisplayName => Loc.Data("enemy." + name + ".name", displayName);
         public GameObject prefab;
         public bool isBoss;
 

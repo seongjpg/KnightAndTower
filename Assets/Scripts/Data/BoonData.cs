@@ -8,7 +8,8 @@ namespace KnightTower.Data
         [SerializeField] private string _displayName = "특수능력";
         [SerializeField] private string _description = "";
 
-        public string DisplayName => _displayName;
-        public string Description => _description;
+        // 다국어: 한국어는 에셋 값, 다른 언어는 번역표의 boon.<에셋 이름>.name/desc (없으면 에셋 값)
+        public string DisplayName => Loc.Data("boon." + name + ".name", _displayName);
+        public string Description => Loc.Data("boon." + name + ".desc", _description);
     }
 }

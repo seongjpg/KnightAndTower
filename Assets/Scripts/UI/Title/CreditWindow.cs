@@ -62,6 +62,7 @@ namespace KnightTower.UI.Title
         // 열려 있는 동안에는 ESC가 설정창을 열지 않고 이 창을 닫는다
         public void Open()
         {
+            RefillEntries(); // 설정에서 언어를 바꿨을 수 있으므로 열 때마다 다시 쓴다
             _window.SetActive(true);
             SettingsMenu.EscapeBlocked = true;
         }
@@ -80,12 +81,12 @@ namespace KnightTower.UI.Title
 
             RectTransform panel = UIFactory.Rect(overlay.transform, "Panel", Center, Center, Vector2.zero, new Vector2(PanelWidth, PanelHeight));
             UIFactory.Fill(panel, "Background", UIFactory.PanelColor, 0f, true);
-            UIFactory.Label(panel, "Title", "크레딧", 34, TextAlignmentOptions.Center, UIFactory.TextColor,
-                new Vector2(0.5f, 1f), Center, new Vector2(0f, -44f), new Vector2(PanelWidth, 50f));
+            LocalizedText.Bind(UIFactory.Label(panel, "Title", string.Empty, 34, TextAlignmentOptions.Center, UIFactory.TextColor,
+                new Vector2(0.5f, 1f), Center, new Vector2(0f, -44f), new Vector2(PanelWidth, 50f)), "title.credits");
 
             float y = 96f;
-            UIFactory.Label(panel, "Header", "저작자 표시", 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
-                TopLeft, MiddleLeft, new Vector2(MarginX - 8f, -y), new Vector2(300f, 36f));
+            LocalizedText.Bind(UIFactory.Label(panel, "Header", string.Empty, 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
+                TopLeft, MiddleLeft, new Vector2(MarginX - 8f, -y), new Vector2(300f, 36f)), "credits.attribution");
             RectTransform line = UIFactory.Rect(panel, "Line", TopLeft, MiddleLeft, new Vector2(MarginX - 8f, -(y + 22f)),
                 new Vector2(PanelWidth - 2f * (MarginX - 8f), 2f));
             line.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
@@ -95,7 +96,8 @@ namespace KnightTower.UI.Title
             _content = BuildScrollList(panel, new Vector2(MarginX, -listTop), new Vector2(PanelWidth - 2f * MarginX, listHeight));
             FillEntries();
 
-            Button close = UIFactory.Button(panel, "Close", "닫기", new Vector2(0.5f, 0f), Center, new Vector2(0f, 50f), new Vector2(200f, 52f), Close);
+            Button close = UIFactory.Button(panel, "Close", string.Empty, new Vector2(0.5f, 0f), Center, new Vector2(0f, 50f), new Vector2(200f, 52f), Close);
+            LocalizedText.BindButton(close, "ui.close");
             close.targetGraphic.color = UIFactory.SelectedColor;
             close.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
         }
@@ -134,16 +136,25 @@ namespace KnightTower.UI.Title
             return content;
         }
 
+        private void RefillEntries()
+        {
+            for (int i = _content.childCount - 1; i >= 0; i--)
+            {
+                Destroy(_content.GetChild(i).gameObject);
+            }
+            FillEntries();
+        }
+
         private void FillEntries()
         {
             if (_data != null && !string.IsNullOrEmpty(_data.Note))
             {
-                AddParagraph(_data.Note, 19, UIFactory.DimTextColor);
+                AddParagraph(Loc.Data("credits.note", _data.Note), 19, UIFactory.DimTextColor);
             }
 
             if (_data == null || _data.Entries.Count == 0)
             {
-                AddParagraph("저작자 표시가 필요한 저작물이 아직 없습니다.", 21, UIFactory.DimTextColor);
+                AddParagraph(Loc.Get("credits.empty"), 21, UIFactory.DimTextColor);
                 return;
             }
 

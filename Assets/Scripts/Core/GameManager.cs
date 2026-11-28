@@ -170,7 +170,7 @@ namespace KnightTower.Core
             return new BossHudInfo
             {
                 IsActive = true,
-                Name = _boss.Data.displayName,
+                Name = _boss.Data.DisplayName,
                 CurrentHealth = _boss.Health.Current,
                 MaxHealth = _boss.Health.MaxHp
             };

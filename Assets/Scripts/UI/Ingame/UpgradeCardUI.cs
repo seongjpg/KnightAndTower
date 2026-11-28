@@ -16,8 +16,13 @@ namespace KnightTower.UI.InGame
 
         public event Action<int> CardChosen;
 
+        // 카드가 떠 있는 동안 언어가 바뀌면 같은 카드로 다시 그린다
+        private UpgradeOfferKind _shownKind;
+        private IReadOnlyList<UpgradeData> _shownOffers;
+
         private void Awake()
         {
+            Loc.Changed += HandleLanguageChanged;
             for (int i = 0; i < _slots.Length; i++)
             {
                 _slots[i].Clicked += HandleSlotClicked;
@@ -28,6 +33,7 @@ namespace KnightTower.UI.InGame
 
         private void OnDestroy()
         {
+            Loc.Changed -= HandleLanguageChanged;
             for (int i = 0; i < _slots.Length; i++)
             {
                 if (_slots[i] != null)
@@ -39,7 +45,9 @@ namespace KnightTower.UI.InGame
 
         public void Show(UpgradeOfferKind kind, IReadOnlyList<UpgradeData> offers)
         {
-            _titleText.text = kind == UpgradeOfferKind.LevelUp ? "레벨 업! 강화를 하나 고르세요" : "웨이브 클리어! 타워 강화를 하나 고르세요";
+            _shownKind = kind;
+            _shownOffers = offers;
+            _titleText.text = Loc.Get(kind == UpgradeOfferKind.LevelUp ? "card.title.levelup" : "card.title.wave");
 
             for (int i = 0; i < _slots.Length; i++)
             {
@@ -59,6 +67,14 @@ namespace KnightTower.UI.InGame
         public void Hide()
         {
             _root.SetActive(false);
+        }
+
+        private void HandleLanguageChanged()
+        {
+            if (_root.activeSelf && _shownOffers != null)
+            {
+                Show(_shownKind, _shownOffers);
+            }
         }
 
         private void HandleSlotClicked(int index)

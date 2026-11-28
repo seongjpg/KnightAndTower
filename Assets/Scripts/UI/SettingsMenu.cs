@@ -12,6 +12,7 @@ namespace KnightTower.UI
     /// <summary>
     /// 설정 겸 일시정지 창. 빈 오브젝트에 붙이면 런타임에 UI를 만든다.
     /// - 우측 상단 "설정" 버튼 또는 ESC로 열고 닫는다. 열려 있는 동안 게임이 멈춘다(GamePause)
+    /// - 언어: 번역표(Loc)에 있는 언어 중 선택. 바꾸면 모든 글자가 즉시 바뀐다
     /// - 사운드: 전체·효과음·배경음 볼륨, 음소거
     /// - 전투 표시: 몬스터 공격 예고, 머리 위 체력바, 어그로 표시
     /// - 계속하기 / 재시작 / 타이틀로 / 게임 종료, 기본값 복원 (타이틀 씬에서는 inGameButtons를 끄면 기본값·닫기만 둔다)
@@ -41,7 +42,7 @@ namespace KnightTower.UI
         Slider masterSlider, sfxSlider, bgmSlider;
         TMP_Text masterValue, sfxValue, bgmValue;
         Toggle muteToggle, aggroToggle;
-        OptionRow telegraphRow, healthBarRow;
+        OptionRow telegraphRow, healthBarRow, languageRow;
 
         public bool IsOpen => window != null && window.activeSelf;
 
@@ -102,7 +103,7 @@ namespace KnightTower.UI
 
         // ───────────── UI 만들기 ─────────────
 
-        const float PanelW = 780f, PanelH = 720f, LabelX = 44f, ControlX = 280f, RowH = 54f;
+        const float PanelW = 780f, PanelH = 774f, LabelX = 44f, ControlX = 280f, RowH = 54f;
 
         void Build()
         {
@@ -110,8 +111,8 @@ namespace KnightTower.UI
 
             // 우측 상단 버튼
             if (cornerButton)
-                UIFactory.Button(canvas, "SettingsButton", "설정", new Vector2(1f, 1f), new Vector2(1f, 1f),
-                    new Vector2(-24f, -24f), new Vector2(100f, 46f), () => { if (IsOpen) Close(); else Open(); });
+                LocalizedText.BindButton(UIFactory.Button(canvas, "SettingsButton", string.Empty, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                    new Vector2(-24f, -24f), new Vector2(100f, 46f), () => { if (IsOpen) Close(); else Open(); }), "ui.settings");
 
             // 창: 화면 전체를 덮는 어두운 배경(뒤쪽 클릭 차단) + 가운데 패널
             var overlay = UIFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
@@ -119,68 +120,71 @@ namespace KnightTower.UI
             var panel = UIFactory.Rect(overlay.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PanelW, PanelH));
             UIFactory.Fill(panel, "Background", UIFactory.PanelColor, 0f, true);
 
-            Title(panel, inGameButtons ? "일시정지" : "설정", 34);
+            Title(panel, inGameButtons ? "ui.pause" : "ui.settings", 34);
 
             float y = 96f;
-            Header(panel, "사운드", y); y += 46f;
-            masterSlider = VolumeRow(panel, "전체 볼륨", y, v => GameSettings.MasterVolume = v, out masterValue); y += RowH;
-            sfxSlider = VolumeRow(panel, "효과음", y, v => GameSettings.SfxVolume = v, out sfxValue); y += RowH;
-            bgmSlider = VolumeRow(panel, "배경음", y, v => GameSettings.BgmVolume = v, out bgmValue); y += RowH;
-            RowLabel(panel, "음소거", y);
+            languageRow = LanguageRow(panel, y); y += RowH;
+            Header(panel, "settings.sound", y); y += 46f;
+            masterSlider = VolumeRow(panel, "settings.master", y, v => GameSettings.MasterVolume = v, out masterValue); y += RowH;
+            sfxSlider = VolumeRow(panel, "settings.sfx", y, v => GameSettings.SfxVolume = v, out sfxValue); y += RowH;
+            bgmSlider = VolumeRow(panel, "settings.bgm", y, v => GameSettings.BgmVolume = v, out bgmValue); y += RowH;
+            RowLabel(panel, "settings.mute", y);
             muteToggle = UIFactory.Toggle(panel, "Mute", TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), false,
                 v => GameSettings.Muted = v);
             y += RowH + 10f;
 
-            Header(panel, "전투 표시", y); y += 46f;
-            telegraphRow = Options(panel, "몬스터 공격 예고", y, new[] { "기본", "진하게", "옅게", "끔" },
+            Header(panel, "settings.combat", y); y += 46f;
+            telegraphRow = Options(panel, "settings.telegraph", y, new[] { "settings.opt.default", "settings.opt.strong", "settings.opt.faint", "settings.opt.off" },
                 i => GameSettings.MobTelegraph = (MobTelegraphOption)i);
             y += RowH;
-            healthBarRow = Options(panel, "머리 위 체력바", y, new[] { "기본", "항상", "피해 시", "끔" },
+            healthBarRow = Options(panel, "settings.healthbar", y, new[] { "settings.opt.default", "settings.opt.always", "settings.opt.damaged", "settings.opt.off" },
                 i => GameSettings.HealthBars = (HealthBarOption)i);
             y += RowH;
-            RowLabel(panel, "어그로 표시", y);
+            RowLabel(panel, "settings.aggro", y);
             aggroToggle = UIFactory.Toggle(panel, "Aggro", TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX, -y), true,
                 v => GameSettings.ShowAggro = v);
-            UIFactory.Label(panel, "AggroHint", "적 머리 위 어그로 게이지와 도발(!) 아이콘", 17, TextAlignmentOptions.Left, UIFactory.DimTextColor,
-                TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX + 50f, -y), new Vector2(400f, 30f));
+            LocalizedText.Bind(UIFactory.Label(panel, "AggroHint", string.Empty, 17, TextAlignmentOptions.Left, UIFactory.DimTextColor,
+                TopLeft, new Vector2(0f, 0.5f), new Vector2(ControlX + 50f, -y), new Vector2(400f, 30f)), "settings.aggro_hint");
             y += 40f;
-            UIFactory.Label(panel, "Hint", "기본 = 몬스터·캐릭터마다 정한 값.  보스 공격 예고는 항상 표시됩니다.", 17, TextAlignmentOptions.Left,
-                UIFactory.DimTextColor, TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(PanelW - 2 * LabelX, 30f));
+            LocalizedText.Bind(UIFactory.Label(panel, "Hint", string.Empty, 17, TextAlignmentOptions.Left,
+                UIFactory.DimTextColor, TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(PanelW - 2 * LabelX, 30f)), "settings.hint");
 
             // 아래 버튼: 인게임은 기본값·재시작·타이틀로·게임 종료·계속하기, 타이틀은 기본값·닫기
             int count = inGameButtons ? 5 : 2;
             float bw = inGameButtons ? 132f : 200f, gap = 14f, bx = (PanelW - (bw * count + gap * (count - 1))) * 0.5f, by = PanelH - 50f;
             int slot = 0;
-            UIFactory.Button(panel, "Defaults", "기본값", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f),
-                () => { GameSettings.ResetToDefaults(); RefreshFromSettings(); });
+            LocalizedText.BindButton(UIFactory.Button(panel, "Defaults", string.Empty, TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f),
+                () => { GameSettings.ResetToDefaults(); RefreshFromSettings(); }), "ui.defaults");
             if (inGameButtons)
             {
-                UIFactory.Button(panel, "Restart", "재시작", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Restart);
-                UIFactory.Button(panel, "ToTitle", "타이틀로", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), ToTitle);
-                UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Quit);
+                LocalizedText.BindButton(UIFactory.Button(panel, "Restart", string.Empty, TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Restart), "ui.restart");
+                LocalizedText.BindButton(UIFactory.Button(panel, "ToTitle", string.Empty, TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), ToTitle), "ui.to_title");
+                LocalizedText.BindButton(UIFactory.Button(panel, "Quit", string.Empty, TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Quit), "ui.quit");
             }
-            var resume = UIFactory.Button(panel, "Resume", inGameButtons ? "계속하기" : "닫기", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot, -by), new Vector2(bw, 52f), Close);
+            var resume = UIFactory.Button(panel, "Resume", string.Empty, TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot, -by), new Vector2(bw, 52f), Close);
+            LocalizedText.BindButton(resume, inGameButtons ? "ui.resume" : "ui.close");
             resume.targetGraphic.color = UIFactory.SelectedColor;
             resume.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
         }
 
         static readonly Vector2 TopLeft = new Vector2(0f, 1f);
 
-        static void Title(RectTransform panel, string text, float size) =>
-            UIFactory.Label(panel, "Title", text, size, TextAlignmentOptions.Center, UIFactory.TextColor,
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(PanelW, 50f));
+        // 아래 글자 함수들의 text·label은 번역 키(Loc)
+        static void Title(RectTransform panel, string key, float size) =>
+            LocalizedText.Bind(UIFactory.Label(panel, "Title", string.Empty, size, TextAlignmentOptions.Center, UIFactory.TextColor,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(PanelW, 50f)), key);
 
-        static void Header(RectTransform panel, string text, float y)
+        static void Header(RectTransform panel, string key, float y)
         {
-            UIFactory.Label(panel, "Header_" + text, text, 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
-                TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX - 8f, -y), new Vector2(300f, 36f));
+            LocalizedText.Bind(UIFactory.Label(panel, "Header_" + key, string.Empty, 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
+                TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX - 8f, -y), new Vector2(300f, 36f)), key);
             var line = UIFactory.Rect(panel, "Line", TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX - 8f, -(y + 22f)), new Vector2(PanelW - 2 * (LabelX - 8f), 2f));
             line.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
         }
 
-        static void RowLabel(RectTransform panel, string text, float y) =>
-            UIFactory.Label(panel, "Label_" + text, text, 21, TextAlignmentOptions.Left, UIFactory.TextColor,
-                TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(ControlX - LabelX - 10f, 36f));
+        static void RowLabel(RectTransform panel, string key, float y) =>
+            LocalizedText.Bind(UIFactory.Label(panel, "Label_" + key, string.Empty, 21, TextAlignmentOptions.Left, UIFactory.TextColor,
+                TopLeft, new Vector2(0f, 0.5f), new Vector2(LabelX, -y), new Vector2(ControlX - LabelX - 10f, 36f)), key);
 
         Slider VolumeRow(RectTransform panel, string label, float y, Action<float> onChange, out TMP_Text valueText)
         {
@@ -200,10 +204,36 @@ namespace KnightTower.UI
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i;
-                row.Buttons[i] = UIFactory.Button(panel, $"Option_{label}_{i}", names[i], TopLeft, new Vector2(0f, 0.5f),
+                row.Buttons[i] = UIFactory.Button(panel, $"Option_{label}_{i}", string.Empty, TopLeft, new Vector2(0f, 0.5f),
                     new Vector2(ControlX + i * (w + gap), -y), new Vector2(w, 42f), () => { onSelect(index); row.Select(index); }, 20);
+                LocalizedText.BindButton(row.Buttons[i], names[i]);
             }
             return row;
+        }
+
+        // 언어: 번역표의 언어마다 버튼 하나. 버튼 글자는 그 언어로 쓴 이름(한국어, English)이라 번역하지 않는다
+        OptionRow LanguageRow(RectTransform panel, float y)
+        {
+            RowLabel(panel, "settings.language", y);
+            var codes = Loc.Languages;
+            var row = new OptionRow { Buttons = new Button[codes.Count] };
+            float w = 160f, gap = 8f;
+            for (int i = 0; i < codes.Count; i++)
+            {
+                int index = i;
+                string code = codes[i];
+                row.Buttons[i] = UIFactory.Button(panel, $"Language_{code}", Loc.LanguageName(code), TopLeft, new Vector2(0f, 0.5f),
+                    new Vector2(ControlX + i * (w + gap), -y), new Vector2(w, 42f), () => { Loc.SetLanguage(code); row.Select(index); }, 20);
+            }
+            return row;
+        }
+
+        static int IndexOfLanguage()
+        {
+            var codes = Loc.Languages;
+            for (int i = 0; i < codes.Count; i++)
+                if (codes[i] == Loc.Language) return i;
+            return 0;
         }
 
         void RefreshFromSettings()
@@ -218,6 +248,7 @@ namespace KnightTower.UI
             aggroToggle.SetIsOnWithoutNotify(GameSettings.ShowAggro);
             telegraphRow.Select((int)GameSettings.MobTelegraph);
             healthBarRow.Select((int)GameSettings.HealthBars);
+            languageRow.Select(IndexOfLanguage());
         }
 
         static string Percent(float v) => Mathf.RoundToInt(v * 100f) + "%";

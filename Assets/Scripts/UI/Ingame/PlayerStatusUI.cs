@@ -23,9 +23,19 @@ namespace KnightTower.UI.InGame
         private BoonData _shownBoon;
         private int _shownBoonLevel = -1;
         private int _shownStatKey = -1;
+        private int _shownLocVersion = -1;
 
         public void Refresh(in PlayerHudInfo info)
         {
+            // 언어가 바뀌면 글자를 다시 만든다
+            if (_shownLocVersion != Loc.Version)
+            {
+                _shownLocVersion = Loc.Version;
+                _shownBoon = null;
+                _shownBoonLevel = -1;
+                _shownStatKey = -1;
+            }
+
             if (_levelText != null && info.Level != _shownLevel)
             {
                 _shownLevel = info.Level;
@@ -49,14 +59,14 @@ namespace KnightTower.UI.InGame
 
         private void RefreshBoon(in PlayerHudInfo info)
         {
-            if (_boonText == null || (info.Boon == _shownBoon && info.BoonLevel == _shownBoonLevel))
+            if (_boonText == null || (info.Boon == _shownBoon && info.BoonLevel == _shownBoonLevel && _shownBoonLevel >= 0))
             {
                 return;
             }
 
             _shownBoon = info.Boon;
             _shownBoonLevel = info.BoonLevel;
-            _boonText.text = info.Boon != null ? $"{info.Boon.DisplayName} Lv{info.BoonLevel}/{info.MaxBoonLevel}" : "특수능력 없음";
+            _boonText.text = info.Boon != null ? Loc.Format("hud.ability_level", info.Boon.DisplayName, info.BoonLevel, info.MaxBoonLevel) : Loc.Get("hud.no_ability");
         }
 
         // 능력치 레벨 넷을 하나의 키로 묶어 바뀐 경우에만 문자열을 만든다
@@ -70,7 +80,7 @@ namespace KnightTower.UI.InGame
             }
 
             _shownStatKey = key;
-            _statText.text = $"체력 Lv{info.MaxHealthLevel}  이동 Lv{info.MoveSpeedLevel}  어그로 Lv{info.AggroGainLevel}  공격력 Lv{info.AttackPowerLevel}";
+            _statText.text = Loc.Format("hud.player_stats", info.MaxHealthLevel, info.MoveSpeedLevel, info.AggroGainLevel, info.AttackPowerLevel);
         }
     }
 }

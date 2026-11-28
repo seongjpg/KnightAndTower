@@ -50,19 +50,19 @@ namespace KnightTower.UI
         {
             if (tower == null) return;
 
-            UpdateBar(tower, HealthOf(BattleTargets.Tower), "타워");
-            UpdateBar(knight, HealthOf(BattleTargets.Player), "기사");
+            UpdateBar(tower, HealthOf(BattleTargets.Tower), Loc.Get("hud.tower"));
+            UpdateBar(knight, HealthOf(BattleTargets.Player), Loc.Get("hud.knight"));
 
             if (currentBoss == null || !currentBoss.IsAlive) currentBoss = FindBoss();
             boss.Root.SetActive(currentBoss != null);
-            if (currentBoss != null) UpdateBar(boss, currentBoss.Health, currentBoss.Data.displayName);
+            if (currentBoss != null) UpdateBar(boss, currentBoss.Health, currentBoss.Data.DisplayName);
 
             if (waves != null)
                 waveText.text = waves.IsDebugWave
-                    ? $"WAVE 0 (디버그)    적 {EnemyRegistry.Count}    Shift+1~4 소환"
-                    : $"WAVE {Mathf.Max(1, waves.CurrentWave)} / {waves.WaveCount}    남은 적 {waves.RemainingEnemies}";
+                    ? Loc.Format("hud.debug_wave", EnemyRegistry.Count)
+                    : Loc.Format("hud.wave_remaining", Mathf.Max(1, waves.CurrentWave), waves.WaveCount, waves.RemainingEnemies);
             else
-                waveText.text = $"적 {EnemyRegistry.Count}";
+                waveText.text = Loc.Format("hud.enemies", EnemyRegistry.Count);
         }
 
         // ───────────── 갱신 ─────────────

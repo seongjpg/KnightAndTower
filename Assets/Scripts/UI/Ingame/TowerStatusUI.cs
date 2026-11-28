@@ -16,20 +16,30 @@ namespace KnightTower.UI.InGame
         private BoonData _shownSkill;
         private int _shownSkillLevel = -1;
         private int _shownStatKey = -1;
+        private int _shownLocVersion = -1;
 
         public void Refresh(in TowerHudInfo info)
         {
+            // 언어가 바뀌면 글자를 다시 만든다
+            if (_shownLocVersion != Loc.Version)
+            {
+                _shownLocVersion = Loc.Version;
+                _shownSkill = null;
+                _shownSkillLevel = -1;
+                _shownStatKey = -1;
+            }
+
             _healthGauge.Set(info.CurrentHealth, info.MaxHealth);
             if (_skillSlot != null)
             {
                 _skillSlot.Set(info.SkillCooldown);
             }
 
-            if (_skillText != null && (info.Skill != _shownSkill || info.SkillLevel != _shownSkillLevel))
+            if (_skillText != null && (info.Skill != _shownSkill || info.SkillLevel != _shownSkillLevel || _shownSkillLevel < 0))
             {
                 _shownSkill = info.Skill;
                 _shownSkillLevel = info.SkillLevel;
-                _skillText.text = info.Skill != null ? $"{info.Skill.DisplayName} Lv{info.SkillLevel}/{info.MaxSkillLevel}" : "특수능력 없음";
+                _skillText.text = info.Skill != null ? Loc.Format("hud.ability_level", info.Skill.DisplayName, info.SkillLevel, info.MaxSkillLevel) : Loc.Get("hud.no_ability");
             }
 
             int key = info.MaxHealthLevel | info.AttackPowerLevel << 10 | info.AttackSpeedLevel << 20;
@@ -40,7 +50,7 @@ namespace KnightTower.UI.InGame
             }
 
             _shownStatKey = key;
-            _statText.text = $"체력 Lv{info.MaxHealthLevel}  공격력 Lv{info.AttackPowerLevel}  공격 속도 Lv{info.AttackSpeedLevel}";
+            _statText.text = Loc.Format("hud.tower_stats", info.MaxHealthLevel, info.AttackPowerLevel, info.AttackSpeedLevel);
         }
     }
 }

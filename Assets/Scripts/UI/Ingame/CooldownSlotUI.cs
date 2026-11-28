@@ -13,9 +13,16 @@ namespace KnightTower.UI.InGame
 
         private int _shownRemaining = -1;
         private float _shownMax = -1f;
+        private int _shownLocVersion = -1;
 
         public void Set(CooldownInfo info)
         {
+            if (_shownLocVersion != Loc.Version)
+            {
+                _shownLocVersion = Loc.Version;
+                _shownMax = -1f;
+            }
+
             _cooldownFill.fillAmount = Mathf.Clamp01(info.RemainingRatio);
             int remaining = info.Remaining > 0f ? Mathf.CeilToInt(info.Remaining) : 0;
 
@@ -28,7 +35,7 @@ namespace KnightTower.UI.InGame
             if (!Mathf.Approximately(info.Max, _shownMax))
             {
                 _shownMax = info.Max;
-                _maxText.text = $"{info.Max:0.##}초";
+                _maxText.text = Loc.Format("hud.seconds", info.Max.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
             }
         }
     }
