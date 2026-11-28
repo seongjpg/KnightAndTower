@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Knight_Slam
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 8f3c1ed05d00a064395cb1d61c57f4fb, type: 3}
+  - {fileID: 8300000, guid: 020d011119a227f499b51c9d4ea9c1c5, type: 3}
   group: 1
   volume: 0.4
   volumeVariance: 0.1

@@ -378,8 +378,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8048fedef89007f429c7a96a3083d091, type: 2}
   - {fileID: 11400000, guid: cc9e99909de719240847c40ce3ef18f0, type: 2}
   startOnPlay: 1
-  startFromWave: 0
-  autoAdvance: 0
+  startFromWave: 10
+  autoAdvance: 1
   delayBetweenWaves: 3
 --- !u!114 &189453002
 MonoBehaviour:
@@ -1993,6 +1993,7 @@ GameObject:
   - component: {fileID: 1280818347}
   - component: {fileID: 1280818346}
   - component: {fileID: 1280818348}
+  - component: {fileID: 1280818350}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -2084,6 +2085,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1280818350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280818345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a88fac5fad9b3774dabd998912e74a9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  battleBgm: {fileID: 11400000, guid: 4d3925b00b7f218459a300b9488f07b8, type: 2}
+  bossBgm: {fileID: 11400000, guid: f85e2b7eed5529143a300426f408cf7b, type: 2}
+  bgmFade: 1.2
+  levelUp: {fileID: 11400000, guid: a3e079e86825fd5438017f97b3ce4c69, type: 2}
+  cardOffer: {fileID: 11400000, guid: 6445e2b0526308d4ea251ed0062150ac, type: 2}
+  cardChoose: {fileID: 11400000, guid: f07dce233d32b234783b2d559f5deaf0, type: 2}
+  victory: {fileID: 11400000, guid: 5afd6af6fd1bc274e9e548d15a3d0e72, type: 2}
+  defeat: {fileID: 11400000, guid: b18db7ab178682d43b54093dae4f633e, type: 2}
 --- !u!1 &1390387100
 GameObject:
   m_ObjectHideFlags: 0

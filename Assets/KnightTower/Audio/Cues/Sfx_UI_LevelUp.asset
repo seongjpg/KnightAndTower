@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_UI_LevelUp
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 6326efccf4db28343b16bae5d351139e, type: 3}
+  - {fileID: 8300000, guid: c7d65502b338ab84c9fc6d50b9aa779a, type: 3}
   group: 3
   volume: 0.7
   volumeVariance: 0
