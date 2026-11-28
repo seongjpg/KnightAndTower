@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c2e1dcb45de894f8decbb7df0c418d, type: 3}
+  m_Name: Sfx_UI_Victory
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: a9c6eff8146bda34eaacec8c48d5eba9, type: 3}
+  group: 3
+  volume: 0.8
+  volumeVariance: 0
+  pitchMin: 1
+  pitchMax: 1
+  minInterval: 0
+  maxVoices: 1
+  panByPosition: 0

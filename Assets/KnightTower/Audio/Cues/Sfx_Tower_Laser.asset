@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_Tower_Laser
   m_EditorClassIdentifier: 
   clips:
-  - {fileID: 8300000, guid: 86919c8d51dcc364e9a8f7975339a942, type: 3}
+  - {fileID: 8300000, guid: 6687c67f0a17d424c8a8c6c7245d8fec, type: 3}
   group: 2
   volume: 0.7
   volumeVariance: 0
