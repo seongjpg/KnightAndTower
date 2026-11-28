@@ -13,7 +13,7 @@ namespace KnightTower.Testing
     /// <summary>
     /// [테스트용] 사운드 리모컨. 프로젝트의 모든 SoundCue를 인게임에서 바로 재생해 본다.
     /// - 씬에 놓을 필요 없음: 에디터(또는 Development Build)에서 Play하면 스스로 생긴다
-    /// - ` (숫자 1 왼쪽 키): 열기/닫기. F1~F12는 UpgradeTestDriver가 플레이어 카드로 씀 (좌하단 버튼으로도 가능)
+    /// - ` (숫자 1 왼쪽 키): 열기/닫기. F1~F12는 UpgradeTestDriver가 플레이어 카드로 씀
     /// - SoundPlayer를 그대로 거쳐 재생하므로 믹서 그룹·연타 제한·좌우 패닝이 실제 게임과 같다
     /// - 볼륨·피치 슬라이더는 에셋 값을 직접 바꾼다(에디터에서는 Play를 멈춰도 남는다)
     /// </summary>
@@ -197,6 +197,8 @@ namespace KnightTower.Testing
 
         void OnGUI()
         {
+            if (!isOpen) return; // 닫혀 있을 때는 화면에 아무것도 그리지 않는다(` 키로만 연다)
+
             float scale = Mathf.Max(0.5f, Screen.height / RefHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float screenW = Screen.width / scale;
@@ -206,12 +208,6 @@ namespace KnightTower.Testing
             {
                 smallLabel = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = false };
                 smallLabel.normal.textColor = new Color(0.75f, 0.9f, 1f);
-            }
-
-            if (!isOpen)
-            {
-                if (GUI.Button(new Rect(8f, screenH - 34f, 130f, 26f), "사운드 리모컨 (`)")) SetOpen(true);
-                return;
             }
 
             var area = new Rect(8f, 8f, Mathf.Min(PanelWidth, screenW - 16f), screenH - 16f);

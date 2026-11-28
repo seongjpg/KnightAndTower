@@ -888,6 +888,7 @@ GameObject:
   - component: {fileID: 1145742491}
   - component: {fileID: 1145742488}
   - component: {fileID: 1145742490}
+  - component: {fileID: 1145742493}
   m_Layer: 0
   m_Name: Tower
   m_TagString: Untagged
@@ -1009,6 +1010,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHp: 100
   damageTakenMultiplier: 1
+--- !u!114 &1145742493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1145742487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4109fb278c13bd242b9643cb6ee6681e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sounds: {fileID: 11400000, guid: fafab5dac3ce93746be13f74caec144c, type: 2}
 --- !u!1 &1148464141
 GameObject:
   m_ObjectHideFlags: 0
@@ -1245,6 +1259,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1387293846}
   - component: {fileID: 1387293845}
+  - component: {fileID: 1387293847}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1318,6 +1333,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &1387293847
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1387293844}
+  m_Enabled: 1
 --- !u!1 &1532816521
 GameObject:
   m_ObjectHideFlags: 0
@@ -2569,6 +2592,7 @@ GameObject:
   - component: {fileID: 2086623735}
   - component: {fileID: 2086623734}
   - component: {fileID: 2086623736}
+  - component: {fileID: 2086623738}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -2660,6 +2684,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2086623738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086623733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a88fac5fad9b3774dabd998912e74a9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  battleBgm: {fileID: 11400000, guid: 4d3925b00b7f218459a300b9488f07b8, type: 2}
+  bossBgm: {fileID: 11400000, guid: f85e2b7eed5529143a300426f408cf7b, type: 2}
+  bgmFade: 1.2
+  levelUp: {fileID: 11400000, guid: a3e079e86825fd5438017f97b3ce4c69, type: 2}
+  cardOffer: {fileID: 11400000, guid: 6445e2b0526308d4ea251ed0062150ac, type: 2}
+  cardChoose: {fileID: 11400000, guid: f07dce233d32b234783b2d559f5deaf0, type: 2}
+  victory: {fileID: 11400000, guid: 5afd6af6fd1bc274e9e548d15a3d0e72, type: 2}
+  defeat: {fileID: 11400000, guid: b18db7ab178682d43b54093dae4f633e, type: 2}
 --- !u!1 &2118159061
 GameObject:
   m_ObjectHideFlags: 0
