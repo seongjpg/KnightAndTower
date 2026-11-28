@@ -1,4 +1,5 @@
-﻿using KnightTower.Towers.Skills;
+﻿using System;
+using KnightTower.Towers.Skills;
 using UnityEngine;
 
 namespace KnightTower.Towers
@@ -18,6 +19,9 @@ namespace KnightTower.Towers
         public float CooldownRemaining { get; private set; }
         public bool IsReady => CooldownRemaining <= 0f;
         public bool IsAiming { get; private set; }
+
+        // 특수능력이 실제로 발동했을 때(불발 제외). 인자는 능력, 조준 위치. 사운드 등 표현 계층용
+        public event Action<TowerSkill, Vector2> Fired;
 
         public void Tick(float deltaTime)
         {
@@ -61,6 +65,7 @@ namespace KnightTower.Towers
             if (_model.Skill.Fire(_context, aimPoint, _model.SkillDamageMultiplier))
             {
                 CooldownRemaining = _model.Skill.Cooldown;
+                Fired?.Invoke(_model.Skill, aimPoint);
             }
         }
 

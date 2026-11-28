@@ -13,7 +13,7 @@ namespace KnightTower.Testing
     /// <summary>
     /// [테스트용] 사운드 리모컨. 프로젝트의 모든 SoundCue를 인게임에서 바로 재생해 본다.
     /// - 씬에 놓을 필요 없음: 에디터(또는 Development Build)에서 Play하면 스스로 생긴다
-    /// - F1: 열기/닫기 (좌하단 버튼으로도 가능)
+    /// - ` (숫자 1 왼쪽 키): 열기/닫기. F1~F12는 UpgradeTestDriver가 플레이어 카드로 씀 (좌하단 버튼으로도 가능)
     /// - SoundPlayer를 그대로 거쳐 재생하므로 믹서 그룹·연타 제한·좌우 패닝이 실제 게임과 같다
     /// - 볼륨·피치 슬라이더는 에셋 값을 직접 바꾼다(에디터에서는 Play를 멈춰도 남는다)
     /// </summary>
@@ -151,6 +151,14 @@ namespace KnightTower.Testing
             if (SoundPlayer.Muted) { results[cue] = "음소거 상태(SoundPlayer.Muted)"; return; }
             if (!cue.HasClip) { results[cue] = "클립 없음"; return; }
 
+            // 배경음은 BgmPlayer로(루프·크로스페이드). 다시 누르면 정지
+            if (cue.group == SoundGroup.Bgm)
+            {
+                if (BgmPlayer.Current == cue) { BgmPlayer.Stop(0.5f); results[cue] = "정지"; }
+                else { BgmPlayer.Play(cue, 0.5f); results[cue] = "재생 중 (다시 누르면 정지)"; }
+                return;
+            }
+
             AudioSource src = SoundPlayer.Play(cue, PanPosition());
             if (src == null)
             {
@@ -179,9 +187,9 @@ namespace KnightTower.Testing
         static bool TogglePressed()
         {
 #if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame;
+            return Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame;
 #else
-            return Input.GetKeyDown(KeyCode.F1);
+            return Input.GetKeyDown(KeyCode.BackQuote);
 #endif
         }
 
@@ -202,7 +210,7 @@ namespace KnightTower.Testing
 
             if (!isOpen)
             {
-                if (GUI.Button(new Rect(8f, screenH - 34f, 130f, 26f), "사운드 리모컨 (F1)")) SetOpen(true);
+                if (GUI.Button(new Rect(8f, screenH - 34f, 130f, 26f), "사운드 리모컨 (`)")) SetOpen(true);
                 return;
             }
 
@@ -245,6 +253,7 @@ namespace KnightTower.Testing
                 repeatCue = null;
                 burstCue = null;
                 SoundPlayer.StopAll();
+                BgmPlayer.Stop(0.3f);
             }
             if (GUILayout.Button("닫기", GUILayout.Width(50f))) SetOpen(false);
             GUILayout.EndHorizontal();

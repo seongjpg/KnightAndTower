@@ -2,9 +2,12 @@
 using System;
 using System.IO;
 using KnightTower.Audio;
+using KnightTower.Core;
 using KnightTower.Enemies;
 using KnightTower.Players;
 using KnightTower.Testing;
+using KnightTower.Towers;
+using KnightTower.UI.Title;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -72,6 +75,16 @@ namespace KnightTower.EditorTools
             new SfxDef("Tower_Laser",            "Sfx_Tower_Laser.wav",              SoundGroup.Tower,   0.7f,  0f,    0.7f,  0.7f,  0f,    1, SfxTowerLaser),
             new SfxDef("Tower_PiercingShot",     "Sfx_Tower_A_ttack.wav",            SoundGroup.Tower,   0.7f,  0.1f,  0.5f,  0.6f,  0f,    2, SfxTowerPiercing),
             new SfxDef("Tower_Nova",             "Sfx_Tower_N_ova.wav",              SoundGroup.Tower,   0.85f, 0.1f,  1.3f,  1.4f,  0f,    2, SfxTowerNova),
+            // UI·진행 (2026-11-28 추가) — 카드 선택 중(일시정지)에도 들리도록 그룹 UI
+            new SfxDef("UI_LevelUp",             "Sfx_UI_LevelUp.wav",               SoundGroup.UI,      0.7f,  0f,    1f,    1f,    0.1f,  1, SfxLevelUp),
+            new SfxDef("UI_CardOffer",           "Sfx_UI_CardOffer.wav",             SoundGroup.UI,      0.55f, 0f,    1f,    1f,    0.1f,  1, SfxCardOffer),
+            new SfxDef("UI_CardChoose",          "Sfx_UI_CardChoose.wav",            SoundGroup.UI,      0.6f,  0.05f, 0.98f, 1.02f, 0.05f, 2, SfxCardChoose),
+            new SfxDef("UI_Victory",             "Sfx_UI_Victory.wav",               SoundGroup.UI,      0.8f,  0f,    1f,    1f,    0f,    1, SfxVictory),
+            new SfxDef("UI_Defeat",              "Sfx_UI_Defeat.wav",                SoundGroup.UI,      0.8f,  0f,    1f,    1f,    0f,    1, SfxDefeat),
+            // 배경음 (그룹 Bgm, BgmPlayer가 루프 재생. 볼륨만 쓰고 피치·연타 값은 무시)
+            new SfxDef("Bgm_Title",              "Bgm_Title.wav",                    SoundGroup.Bgm,     0.5f,  0f,    1f,    1f,    0f,    1, BgmTitle),
+            new SfxDef("Bgm_Battle",             "Bgm_Battle.wav",                   SoundGroup.Bgm,     0.45f, 0f,    1f,    1f,    0f,    1, BgmBattle),
+            new SfxDef("Bgm_Boss",               "Bgm_Boss.wav",                     SoundGroup.Bgm,     0.5f,  0f,    1f,    1f,    0f,    1, BgmBoss),
         };
 
         [MenuItem("Tools/Knight and Tower/6. 사운드 설정 (임시 효과음 + 믹서 연결)")]
@@ -95,6 +108,7 @@ namespace KnightTower.EditorTools
                 cue.pitchMax = s.pitchMax;
                 cue.minInterval = s.interval;
                 cue.maxVoices = s.voices;
+                cue.panByPosition = s.group != SoundGroup.UI && s.group != SoundGroup.Bgm; // 화면 위치와 상관없는 소리
                 AssetDatabase.CreateAsset(cue, cuePath);
                 newCues++;
             }
@@ -135,6 +149,40 @@ namespace KnightTower.EditorTools
                 Undo.RecordObject(t, "Assign Tower Sounds");
                 t.sounds = towerSounds;
                 n++;
+            }
+            // 실제 타워(TowerController)에는 TowerAudio를 붙여 자동 공격·특수능력 소리를 낸다
+            foreach (var t in FindAll<TowerController>())
+            {
+                if (towerSounds == null) break;
+                var audio = t.GetComponent<TowerAudio>();
+                if (audio == null) { audio = Undo.AddComponent<TowerAudio>(t.gameObject); n++; }
+                var so = new SerializedObject(audio);
+                SetIfEmpty(so, "sounds", towerSounds);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            // 인게임 진행 사운드(BGM·레벨업·카드·승패): GameManager에 GameAudio
+            foreach (var gm in FindAll<GameManager>())
+            {
+                var audio = gm.GetComponent<GameAudio>();
+                if (audio == null) { audio = Undo.AddComponent<GameAudio>(gm.gameObject); n++; }
+                var so = new SerializedObject(audio);
+                SetIfEmpty(so, "battleBgm", Cue("Bgm_Battle"));
+                SetIfEmpty(so, "bossBgm", Cue("Bgm_Boss"));
+                SetIfEmpty(so, "levelUp", Cue("UI_LevelUp"));
+                SetIfEmpty(so, "cardOffer", Cue("UI_CardOffer"));
+                SetIfEmpty(so, "cardChoose", Cue("UI_CardChoose"));
+                SetIfEmpty(so, "victory", Cue("UI_Victory"));
+                SetIfEmpty(so, "defeat", Cue("UI_Defeat"));
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            // 타이틀 씬: TitleMenu에 SceneBgm
+            foreach (var title in FindAll<TitleMenu>())
+            {
+                var bgm = title.GetComponent<SceneBgm>();
+                if (bgm == null) { bgm = Undo.AddComponent<SceneBgm>(title.gameObject); n++; }
+                var so = new SerializedObject(bgm);
+                SetIfEmpty(so, "bgm", Cue("Bgm_Title"));
+                so.ApplyModifiedPropertiesWithoutUndo();
             }
             if (n > 0) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             return n;
@@ -428,6 +476,212 @@ namespace KnightTower.EditorTools
         }
         static float[] SfxTowerPiercing() { var b = Buf(0.32f); Tone(b, 0, 0.3f, 500, 90, 0.8f, Wave.Square, 0.001f, 0.08f); Noise(b, 0, 0.25f, 0.6f, 0.3f, 0.3f, 0.001f, 0.06f); return b; }
         static float[] SfxTowerNova() { var b = Buf(0.62f); Noise(b, 0, 0.6f, 0.7f, 0.05f, 0.5f, 0.05f, 0.3f); Tone(b, 0, 0.6f, 300, 900, 0.3f, Wave.Sine, 0.05f, 0.3f); return b; }
+
+        // UI (카드 선택 중에도 들리도록 그룹 UI)
+        static float[] SfxLevelUp()
+        {
+            var b = Buf(0.75f);
+            int[] notes = { 72, 76, 79, 84 };
+            for (int i = 0; i < notes.Length; i++)
+            {
+                float f = Midi(notes[i]);
+                Tone(b, i * 0.08f, 0.45f, f, f, 0.45f, Wave.Square, 0.003f, 0.18f);
+                Tone(b, i * 0.08f, 0.45f, f * 2f, f * 2f, 0.15f, Wave.Sine, 0.003f, 0.12f);
+            }
+            Tone(b, 0.32f, 0.42f, Midi(84), Midi(84), 0.3f, Wave.Triangle, 0.01f, 0.3f, vibHz: 6f, vibDepth: 0.01f);
+            return b;
+        }
+        static float[] SfxCardOffer()
+        {
+            var b = Buf(0.6f);
+            Tone(b, 0, 0.55f, Midi(79), Midi(79), 0.35f, Wave.Triangle, 0.01f, 0.25f);
+            Tone(b, 0.07f, 0.5f, Midi(86), Midi(86), 0.3f, Wave.Sine, 0.01f, 0.25f);
+            Noise(b, 0, 0.4f, 0.12f, 0.9f, 0.6f, 0.05f, 0.2f);
+            return b;
+        }
+        static float[] SfxCardChoose()
+        {
+            var b = Buf(0.3f);
+            Tone(b, 0, 0.12f, Midi(81), Midi(81), 0.45f, Wave.Square, 0.002f, 0.05f);
+            Tone(b, 0.06f, 0.22f, Midi(88), Midi(88), 0.4f, Wave.Square, 0.002f, 0.09f);
+            Noise(b, 0, 0.03f, 0.25f, 0.8f, 0.8f, 0.001f, 0.01f);
+            return b;
+        }
+        // 승리·패배 징글 — 타이틀 BGM(D단조 행진곡)과 같은 금관·팀파니 톤
+        static void Brass(float[] b, float t, float dur, int n, float amp, float attack = 0.03f, float decay = 1f)
+        {
+            // 톱니 두 개를 살짝 어긋나게 겹쳐 금관처럼 두껍게
+            Tone(b, t, dur, Midi(n), Midi(n), amp, Wave.Saw, attack, decay, vibHz: 5f, vibDepth: 0.003f);
+            Tone(b, t, dur, Midi(n) * 1.004f, Midi(n) * 1.004f, amp * 0.7f, Wave.Saw, attack, decay);
+            Tone(b, t, dur, Midi(n), Midi(n), amp * 0.5f, Wave.Square, attack, decay);
+        }
+        static void Timpani(float[] b, float t, int n, float amp, float decay = 0.35f)
+        {
+            Tone(b, t, decay * 3f, Midi(n) * 1.12f, Midi(n), amp, Wave.Sine, 0.002f, decay);
+            Noise(b, t, 0.05f, amp * 0.25f, 0.3f, 0.2f, 0.001f, 0.02f);
+        }
+
+        // D장조 팡파르: 셋잇단 "따따따-따안!" → 상행 → 으뜸화음 크게. 약 3.4초
+        static float[] SfxVictory()
+        {
+            var b = Buf(3.4f);
+            const float trip = 0.12f;
+            for (int i = 0; i < 3; i++) Brass(b, i * trip, trip * 0.85f, 69, 0.32f, 0.005f, 0.08f); // A A A
+            Brass(b, 3 * trip, 0.42f, 74, 0.26f, 0.01f, 0.35f);                                       // D
+            Timpani(b, 3 * trip, 38, 0.5f);
+            float t = 3 * trip + 0.45f;
+            int[] run = { 78, 76, 78 };                                                                 // F# E F#
+            for (int i = 0; i < run.Length; i++) Brass(b, t + i * 0.13f, 0.12f, run[i], 0.28f, 0.005f, 0.1f);
+            t += 3 * 0.13f;
+            for (int i = 0; i < 6; i++) Timpani(b, t - 0.3f + i * 0.05f, 38, 0.15f + i * 0.05f, 0.12f);  // 롤
+            foreach (int n in new[] { 62, 66, 69, 74, 81 }) Brass(b, t, 2.3f, n, 0.13f, 0.02f, 1.1f);    // D 화음
+            Tone(b, t, 2.3f, Midi(38), Midi(38), 0.45f, Wave.Sine, 0.01f, 1.2f);
+            Timpani(b, t, 38, 0.8f, 0.6f);
+            Noise(b, t, 2.3f, 0.3f, 0.95f, 0.7f, 0.002f, 2.3f * 0.35f);                                  // 심벌
+            int[] sparkle = { 86, 90, 93, 98 };
+            for (int i = 0; i < sparkle.Length; i++)
+                Tone(b, t + 0.05f + i * 0.05f, 0.6f, Midi(sparkle[i]), Midi(sparkle[i]), 0.06f, Wave.Triangle, 0.003f, 0.25f);
+            return b;
+        }
+
+        // D단조 장송풍: 팀파니 → 금관이 D-C-B♭-A로 내려앉음 → 낮은 Dm이 처지며 사라짐. 약 3.6초
+        static float[] SfxDefeat()
+        {
+            var b = Buf(3.6f);
+            Timpani(b, 0f, 26, 0.45f, 0.7f);
+            const float step = 0.42f;
+            // 2026-11-28: 한 옥타브 낮춤(더 무겁게)
+            int[] mel = { 62, 60, 58, 57 };
+            int[][] chords = { new[] { 46, 50, 53 }, new[] { 45, 48, 52 }, new[] { 43, 46, 50 }, new[] { 45, 49, 52 } };
+            for (int i = 0; i < mel.Length; i++)
+            {
+                float ti = 0.15f + i * step;
+                Brass(b, ti, step * 1.1f, mel[i], 0.26f, 0.03f, 0.5f);
+                foreach (int n in chords[i]) Tone(b, ti, step * 1.1f, Midi(n), Midi(n), 0.07f, Wave.Saw, 0.04f, 0.6f);
+            }
+            float t = 0.15f + 4 * step;
+            foreach (int n in new[] { 38, 45, 50, 53 }) Tone(b, t, 1.7f, Midi(n), Midi(n) * 0.995f, 0.11f, Wave.Saw, 0.05f, 0.9f);
+            Tone(b, t, 1.7f, Midi(57), Midi(56), 0.12f, Wave.Square, 0.05f, 0.8f);
+            Tone(b, t, 1.7f, Midi(38), Midi(38) * 0.99f, 0.4f, Wave.Sine, 0.02f, 1f);
+            Timpani(b, t, 26, 0.4f, 0.8f);
+            Noise(b, t, 1.6f, 0.08f, 0.15f, 0.08f, 0.3f, 0.8f);                                          // 낮은 바람
+            return b;
+        }
+
+        // BGM 임시곡 — 마디 수에 딱 맞춰 만들어 루프가 이어진다
+        static float Midi(int note) => 440f * Mathf.Pow(2f, (note - 69) / 12f);
+
+        static void Kick(float[] b, float t, float amp) { Tone(b, t, 0.18f, 120, 45, amp, Wave.Sine, 0.001f, 0.07f); }
+        static void Snare(float[] b, float t, float amp) { Noise(b, t, 0.14f, amp, 0.7f, 0.4f, 0.001f, 0.05f); Tone(b, t, 0.08f, 220, 180, amp * 0.4f, Wave.Triangle, 0.001f, 0.03f); }
+        static void Hat(float[] b, float t, float amp) { Noise(b, t, 0.04f, amp, 0.95f, 0.95f, 0.001f, 0.012f); }
+
+        /// <summary>코드 진행(근음 MIDI, 단/장조)을 마디마다 하나씩. 베이스 8분, 아르페지오 16분, 드럼, 멜로디(선택).</summary>
+        static float[] Song(float bpm, int[] roots, bool[] minor, int repeat, Wave bassWave, float drive, int[] melody)
+        {
+            float beat = 60f / bpm, bar = beat * 4f;
+            int bars = roots.Length * repeat;
+            var b = Buf(bar * bars);
+            for (int m = 0; m < bars; m++)
+            {
+                int c = m % roots.Length;
+                int root = roots[c];
+                int third = root + (minor[c] ? 3 : 4), fifth = root + 7;
+                float t0 = m * bar;
+                // 베이스 8분음
+                for (int i = 0; i < 8; i++)
+                {
+                    int n = (i == 7 && drive > 0.5f) ? fifth - 12 : root - 12;
+                    Tone(b, t0 + i * beat * 0.5f, beat * 0.45f, Midi(n), Midi(n), 0.32f, bassWave, 0.003f, beat * 0.4f);
+                }
+                // 아르페지오 16분음
+                int[] arp = { root + 12, third + 12, fifth + 12, third + 12 };
+                for (int i = 0; i < 16; i++)
+                {
+                    float f = Midi(arp[i % 4]);
+                    Tone(b, t0 + i * beat * 0.25f, beat * 0.22f, f, f, 0.1f, Wave.Triangle, 0.002f, beat * 0.15f);
+                }
+                // 드럼
+                for (int i = 0; i < 4; i++)
+                {
+                    float t = t0 + i * beat;
+                    if (i % 2 == 0 || drive > 0.5f) Kick(b, t, 0.7f);
+                    if (i % 2 == 1) Snare(b, t, 0.35f + drive * 0.15f);
+                    Hat(b, t + beat * 0.5f, 0.12f);
+                    if (drive > 0.5f) Hat(b, t, 0.08f);
+                }
+                // 멜로디: 마디당 4음(4분음), -1은 쉼표
+                if (melody != null)
+                {
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int n = melody[(m * 4 + i) % melody.Length];
+                        if (n < 0) continue;
+                        Tone(b, t0 + i * beat, beat * 0.9f, Midi(n), Midi(n), 0.16f, Wave.Square, 0.01f, beat * 0.7f, vibHz: 5.5f, vibDepth: 0.004f);
+                    }
+                }
+            }
+            return b;
+        }
+
+        static float[] BgmBattle() => Song(132f, new[] { 57, 53, 48, 55 }, new[] { true, false, false, false }, 2, Wave.Square, 0f,
+            new[] { 69, 72, 76, 74, 72, -1, 69, 72, 67, 72, 76, 79, 74, -1, 71, 74,
+                    69, 72, 76, 81, 79, 77, 76, -1, 72, 76, 79, 76, 74, 71, 67, -1 });
+        static float[] BgmBoss() => Song(150f, new[] { 50, 46, 43, 45 }, new[] { true, false, true, false }, 2, Wave.Saw, 1f,
+            new[] { 62, -1, 65, 69, 70, 69, 65, -1, 67, 70, 74, 70, 69, -1, 73, 76,
+                    74, -1, 72, 70, 69, 65, 62, -1, 67, 65, 63, 62, 61, 64, 69, -1 });
+        // 타이틀: 기사가 말 타고 돌격하는 장면 — D단조 138BPM 행진곡. 말발굽 갤럽 베이스, 팀파니, 행진 스네어, 금관 파워코드, 영웅 멜로디
+        static float[] BgmTitle()
+        {
+            float bpm = 138f, beat = 60f / bpm, bar = beat * 4f;
+            int[] roots = { 50, 46, 48, 50, 50, 46, 48, 45 }; // Dm Bb C Dm | Dm Bb C A
+            bool[] minor = { true, false, false, true, true, false, false, false };
+            int[] melody = { 62, 65, 69, 74,  74, 72, 70, 69,  67, 69, 72, 76,  74, -1, 74, -1,
+                             74, 76, 77, 74,  77, 76, 74, 70,  72, 74, 76, 79,  76, 73, 69, -1 };
+            int bars = roots.Length;
+            var b = Buf(bar * bars);
+            for (int m = 0; m < bars; m++)
+            {
+                int root = roots[m], fifth = root + 7;
+                float t0 = m * bar;
+                // 금관 파워코드: 1·3박 스탭
+                for (int bi = 0; bi <= 2; bi += 2)
+                    foreach (int n in new[] { root, fifth, root + 12 })
+                        Tone(b, t0 + bi * beat, beat * 1.7f, Midi(n), Midi(n), 0.09f, Wave.Saw, 0.02f, beat * 1.2f);
+                // 말발굽 갤럽 베이스: 박마다 8분+16분+16분
+                for (int i = 0; i < 4; i++)
+                {
+                    Tone(b, t0 + i * beat, beat * 0.22f, Midi(root - 12), Midi(root - 12), 0.34f, Wave.Saw, 0.002f, beat * 0.15f);
+                    Tone(b, t0 + (i + 0.5f) * beat, beat * 0.22f, Midi(root - 12), Midi(root - 12), 0.24f, Wave.Saw, 0.002f, beat * 0.15f);
+                    Tone(b, t0 + (i + 0.75f) * beat, beat * 0.22f, Midi(root), Midi(root), 0.24f, Wave.Saw, 0.002f, beat * 0.15f);
+                }
+                // 팀파니(1·3박) + 킥
+                for (int i = 0; i <= 2; i += 2)
+                {
+                    Tone(b, t0 + i * beat, 0.5f, Midi(root - 24) * 1.15f, Midi(root - 24), 0.6f, Wave.Sine, 0.002f, 0.22f);
+                    Tone(b, t0 + i * beat, 0.16f, 120, 45, 0.5f, Wave.Sine, 0.001f, 0.06f);
+                }
+                // 행진 스네어 2·4박, 4·8마디 끝엔 16분 롤
+                Noise(b, t0 + beat, 0.14f, 0.33f, 0.7f, 0.4f, 0.001f, 0.05f);
+                Noise(b, t0 + 3f * beat, 0.14f, 0.33f, 0.7f, 0.4f, 0.001f, 0.05f);
+                if (m % 4 == 3)
+                    for (int r = 0; r < 4; r++)
+                        Noise(b, t0 + (3f + r * 0.25f) * beat, 0.1f, 0.16f + r * 0.05f, 0.7f, 0.4f, 0.001f, 0.04f);
+                // 하이햇 8분
+                for (int i = 0; i < 8; i++) Hat(b, t0 + i * beat * 0.5f, 0.07f);
+                // 심벌: 1·5마디 첫 박
+                if (m % 4 == 0) Noise(b, t0, 1.4f, 0.16f, 0.9f, 0.6f, 0.002f, 0.5f);
+                // 멜로디: 스퀘어 + 한 옥타브 아래 톱니로 두껍게. 다음 칸이 쉼표면 길게 끈다
+                for (int i = 0; i < 4; i++)
+                {
+                    int n = melody[m * 4 + i];
+                    if (n < 0) continue;
+                    float hold = beat * (i + 1 < 4 && melody[m * 4 + i + 1] < 0 ? 1.9f : 0.95f);
+                    Tone(b, t0 + i * beat, hold, Midi(n), Midi(n), 0.15f, Wave.Square, 0.01f, beat * 1.4f, vibHz: 5.5f, vibDepth: 0.004f);
+                    Tone(b, t0 + i * beat, hold, Midi(n - 12), Midi(n - 12), 0.08f, Wave.Saw, 0.01f, beat * 1.4f);
+                }
+            }
+            return b;
+        }
     }
 }
 #endif

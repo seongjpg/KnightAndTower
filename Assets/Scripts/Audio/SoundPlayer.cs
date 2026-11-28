@@ -47,6 +47,8 @@ namespace KnightTower.Audio
             src.volume = cue.volume * (1f - Random.Range(0f, cue.volumeVariance)) * VolumeScale;
             src.pitch = Random.Range(Mathf.Min(cue.pitchMin, cue.pitchMax), Mathf.Max(cue.pitchMin, cue.pitchMax));
             src.panStereo = cue.panByPosition ? PanOf(position, settings != null ? settings.panAmount : 0.5f) : 0f;
+            // UI 소리(레벨업·카드 선택 등)는 게임이 멈춘 동안(AudioListener.pause)에도 들려야 한다. 풀을 재사용하므로 매번 정한다
+            src.ignoreListenerPause = cue.group == SoundGroup.UI;
             src.Play();
 
             voice.Cue = cue;

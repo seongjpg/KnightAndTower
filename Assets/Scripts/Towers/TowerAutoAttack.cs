@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using KnightTower.Data;
 using KnightTower.Enemies;
 using UnityEngine;
@@ -25,6 +26,9 @@ namespace KnightTower.Towers
 
         public EnemyController CurrentTarget { get; private set; }
 
+        // 화살을 쏠 때마다(사운드 등 표현 계층용)
+        public event Action Fired;
+
         public void Tick(float deltaTime)
         {
             CurrentTarget = EnemyRegistry.GetClosest(_model.Position);
@@ -43,6 +47,7 @@ namespace KnightTower.Towers
             TowerArrow arrow = GetArrow();
             arrow.transform.SetPositionAndRotation(_model.Position, Quaternion.identity);
             arrow.Launch(CurrentTarget, _model.AttackPower * _data.ArrowDamageRate, _data.ArrowSpeed, _data.ArrowKnockback, _owner);
+            Fired?.Invoke();
         }
 
         private TowerArrow GetArrow()
@@ -52,7 +57,7 @@ namespace KnightTower.Towers
                 return _idleArrows.Pop();
             }
 
-            TowerArrow arrow = Object.Instantiate(_arrowPrefab);
+            TowerArrow arrow = UnityEngine.Object.Instantiate(_arrowPrefab);
             arrow.Finished += ReturnArrow;
             return arrow;
         }
