@@ -571,7 +571,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.019607844}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -647,7 +647,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.019607844}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -925,6 +925,8 @@ MonoBehaviour:
   _nameText: {fileID: 5744161567522894325}
   _descriptionText: {fileID: 3148604478447870470}
   _background: {fileID: 1130055030711451922}
+  _playerBackgroundSprite: {fileID: 21300000, guid: 2e1501b1c327f4c44ae49b15f7a845f7, type: 3}
+  _towerBackgroundSprite: {fileID: 21300000, guid: 23b233c2072b47140b43773b28721c9b, type: 3}
   _artwork: {fileID: 721064885417839972}
   _playerArtwork: {fileID: 0}
   _towerArtwork: {fileID: 0}
@@ -1241,6 +1243,8 @@ MonoBehaviour:
   _nameText: {fileID: 489175635213920541}
   _descriptionText: {fileID: 228155348218140295}
   _background: {fileID: 1265664908758594467}
+  _playerBackgroundSprite: {fileID: 21300000, guid: 2e1501b1c327f4c44ae49b15f7a845f7, type: 3}
+  _towerBackgroundSprite: {fileID: 21300000, guid: 23b233c2072b47140b43773b28721c9b, type: 3}
   _artwork: {fileID: 1590841249090239662}
   _playerArtwork: {fileID: 0}
   _towerArtwork: {fileID: 0}
@@ -1387,6 +1391,8 @@ MonoBehaviour:
   _nameText: {fileID: 6665220685048344406}
   _descriptionText: {fileID: 6827706587369429502}
   _background: {fileID: 5464127739268620493}
+  _playerBackgroundSprite: {fileID: 21300000, guid: 2e1501b1c327f4c44ae49b15f7a845f7, type: 3}
+  _towerBackgroundSprite: {fileID: 21300000, guid: 23b233c2072b47140b43773b28721c9b, type: 3}
   _artwork: {fileID: 3717483432766747812}
   _playerArtwork: {fileID: 0}
   _towerArtwork: {fileID: 0}
@@ -1531,7 +1537,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.35}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.019607844}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1607,7 +1613,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.35}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.019607844}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1854,7 +1860,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.35}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.019607844}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1930,7 +1936,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.019607844}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
