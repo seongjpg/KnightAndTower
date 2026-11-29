@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
 using KnightTower.UI;
 using UnityEditor;
@@ -9,7 +9,8 @@ namespace KnightTower.EditorTools
 {
     /// <summary>
     /// 메뉴: Tools > Knight and Tower
-    ///  7. 설정창 추가 (현재 씬) — 설정·일시정지 창(SettingsMenu). 테스트 씬 배치(2·3번)에는 자동으로 들어간다
+    ///  7. 설정창 추가 (현재 씬) — 설정·일시정지 창(SettingsMenu 프리팹). 테스트 씬 배치(2·3번)에는 자동으로 들어간다
+    ///  7-1. 설정창 프리팹 기본 배치로 다시 만들기 — Prefabs/UI/SettingsMenu.prefab (배치는 이 프리팹에서 고친다)
     ///  8. 한글 폰트(TextMeshPro) 설정 — TMP 기본 리소스를 가져오고 한글 폰트가 있는지 확인
     /// </summary>
     public static class KnightTowerUiSetup
@@ -20,6 +21,41 @@ namespace KnightTower.EditorTools
             bool added = AddSettingsMenu();
             Debug.Log(added ? "[KnightTower] 설정창을 추가했습니다. 플레이 중 우측 상단 '설정' 버튼 또는 ESC로 엽니다."
                             : "[KnightTower] 이 씬에는 이미 설정창이 있습니다.");
+        }
+
+        [MenuItem("Tools/Knight and Tower/7-1. 설정창 프리팹 기본 배치로 다시 만들기")]
+        static void RebuildSettingsPrefab()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(SettingsPrefabPath) != null
+                && !EditorUtility.DisplayDialog("설정창 프리팹 다시 만들기", $"{SettingsPrefabPath}을 기본 배치로 덮어씁니다. 프리팹에서 직접 바꾼 배치는 사라집니다.", "덮어쓰기", "취소"))
+                return;
+            LoadOrCreateSettingsPrefab(true);
+            Debug.Log($"[KnightTower] 설정창 프리팹을 기본 배치로 만들었습니다: {SettingsPrefabPath}. 씬의 설정창이 이 프리팹 인스턴스면 바로 반영됩니다.");
+        }
+
+        public const string SettingsPrefabPath = "Assets/KnightTower/Prefabs/UI/SettingsMenu.prefab";
+
+        /// <summary>설정창 프리팹을 불러온다. 없거나 rebuild면 기본 배치로 새로 만든다.</summary>
+        public static GameObject LoadOrCreateSettingsPrefab(bool rebuild)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SettingsPrefabPath);
+            if (prefab != null && !rebuild) return prefab;
+
+            var root = new GameObject("SettingsMenu");
+            root.AddComponent<SettingsMenu>().BuildDefaultLayout();
+            EnsureFolder(Path.GetDirectoryName(SettingsPrefabPath).Replace('\\', '/'));
+            prefab = PrefabUtility.SaveAsPrefabAsset(root, SettingsPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            int slash = path.LastIndexOf('/');
+            string parent = path.Substring(0, slash);
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, path.Substring(slash + 1));
         }
 
         const string FontPath = "Assets/KnightTower/Resources/Fonts/NanumGothic.ttf";
@@ -62,9 +98,8 @@ namespace KnightTower.EditorTools
 #else
             if (Object.FindObjectOfType<SettingsMenu>() != null) return false;
 #endif
-            var go = new GameObject("SettingsMenu");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(LoadOrCreateSettingsPrefab(false));
             Undo.RegisterCreatedObjectUndo(go, "Create Settings Menu");
-            go.AddComponent<SettingsMenu>();
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             return true;
         }

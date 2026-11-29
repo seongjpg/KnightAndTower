@@ -16,7 +16,7 @@ MonoBehaviour:
   _attackPower: 25
   _attackSpeed: 1
   _bodyRadius: 1
-  _wallSize: {x: 2, y: 2}
+  _wallSize: {x: 4.5, y: 7}
   _arrowSpeed: 22
   _arrowDamageRate: 1
   _arrowKnockback: 3
@@ -27,6 +27,6 @@ MonoBehaviour:
   _contactDamageRate: 0.2
   _bodySprite: {fileID: -568512871, guid: 4c1ac6dbace79814097905fe5ff97e53, type: 3}
   _bodyWidth: 4
-  _dustSprite: {fileID: 0}
+  _dustSprite: {fileID: -1990014683716829259, guid: 59d30bb756e9b024a93af35adb34bbee, type: 3}
   _dustSize: 0.7
   _waveClearHealRatio: 0.3
