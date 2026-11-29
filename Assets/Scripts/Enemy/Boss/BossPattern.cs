@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using KnightTower.Audio;
 using System.Collections.Generic;
 using UnityEngine;
@@ -40,7 +40,7 @@ namespace KnightTower.Enemies
         }
 
         protected static float EdgeDistance(EnemyController boss, ITargetable target) =>
-            Vector2.Distance(boss.Position, target.Position) - boss.Radius - target.Radius;
+            BattleTargets.EdgeDistance(target, boss.Position) - boss.Radius;
     }
 
     /// <summary>패턴 실행 1회분의 문맥. 텔레그래프를 여기로 띄우면 중단 시 자동 정리된다.</summary>

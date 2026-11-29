@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace KnightTower.Enemies
 {
@@ -34,7 +34,7 @@ namespace KnightTower.Enemies
                 if (!BattleTargets.IsValid(target)) return;
                 if (canMiss)
                 {
-                    float edge = Vector2.Distance(self.Position, target.Position) - self.Radius - target.Radius;
+                    float edge = BattleTargets.EdgeDistance(target, self.Position) - self.Radius;
                     if (edge > self.Data.attackRange + reachLeeway) return; // 빠져나감 → 빗나감
                 }
                 target.Damageable?.TakeDamage(DamageInfo.FromEnemy(source, dmg));

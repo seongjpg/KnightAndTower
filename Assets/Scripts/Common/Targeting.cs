@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace KnightTower
@@ -45,14 +45,14 @@ namespace KnightTower
 
         public static DamageInfo FromPlayer(GameObject source, float amount, float aggro,
             float stun = 0f, Vector2 knockback = default) => new DamageInfo
-        {
-            Amount = amount,
-            Source = source,
-            SourceKind = TargetKind.Player,
-            AggroAmount = aggro,
-            StunDuration = stun,
-            Knockback = knockback,
-        };
+            {
+                Amount = amount,
+                Source = source,
+                SourceKind = TargetKind.Player,
+                AggroAmount = aggro,
+                StunDuration = stun,
+                Knockback = knockback,
+            };
 
         public static DamageInfo FromTower(GameObject source, float amount) => new DamageInfo
         {
@@ -81,6 +81,22 @@ namespace KnightTower
 
         public static bool IsValid(ITargetable t) => t != null && !(t is UnityEngine.Object o && o == null) && t.IsAlive;
 
+        // point에서 대상 표면까지의 거리. 원형은 중심 거리 - Radius, ISurfaceTarget(타워 벽)은 가장 가까운 표면 점까지
+        public static float EdgeDistance(ITargetable t, Vector2 point)
+        {
+            if (t is ISurfaceTarget surface) return Vector2.Distance(point, surface.ClosestPoint(point));
+            return Vector2.Distance(point, t.Position) - t.Radius;
+        }
+
+        // 대상 몸에서 point에 가장 가까운 점. point가 몸 안이면 point 그대로
+        public static Vector2 ClosestPoint(ITargetable t, Vector2 point)
+        {
+            if (t is ISurfaceTarget surface) return surface.ClosestPoint(point);
+            Vector2 d = point - t.Position;
+            float dist = d.magnitude;
+            return dist <= t.Radius ? point : t.Position + d / dist * t.Radius;
+        }
+
         /// <summary>원 안에 들어온 타워/플레이어에게 콜백(보스 범위기 등).</summary>
         public static void ForEachInCircle(Vector2 center, float radius, Action<ITargetable> action)
         {
@@ -91,7 +107,7 @@ namespace KnightTower
         static void TryHit(ITargetable t, Vector2 center, float radius, Action<ITargetable> action)
         {
             if (!IsValid(t)) return;
-            if (Vector2.Distance(center, t.Position) <= radius + t.Radius) action(t);
+            if (EdgeDistance(t, center) <= radius) action(t);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

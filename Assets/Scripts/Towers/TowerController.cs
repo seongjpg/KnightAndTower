@@ -5,9 +5,9 @@ using UnityEngine;
 
 namespace KnightTower.Towers
 {
-    // 타워 본체. 적의 타겟으로 등록되고, 자동 공격·접촉 피해·특수능력·벽 판정을 돌리며, 피격·파괴를 뷰에 전달한다
+    // 타워 본체. 적의 타겟으로 등록되고(피격 판정은 사각 벽 기준), 자동 공격·접촉 피해·특수능력·벽 판정을 돌리며, 피격·파괴를 뷰에 전달한다
     [RequireComponent(typeof(Health), typeof(BoxCollider2D))]
-    public class TowerController : MonoBehaviour, ITargetable
+    public class TowerController : MonoBehaviour, ITargetable, ISurfaceTarget
     {
         [SerializeField] private TowerData _data;
         [SerializeField] private TowerView _view;
@@ -88,6 +88,12 @@ namespace KnightTower.Towers
         private void LateUpdate()
         {
             _wall.PushOutEnemies();
+        }
+
+        // 적의 사거리·명중 판정은 몸 반경 원이 아니라 사각 벽(TowerData.WallSize) 표면까지의 거리로 잰다
+        public Vector2 ClosestPoint(Vector2 point)
+        {
+            return _wall != null ? _wall.ClosestPoint(point) : Position;
         }
 
         public bool ApplyUpgrade(UpgradeData upgrade)

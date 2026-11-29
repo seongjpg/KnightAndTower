@@ -32,6 +32,13 @@ namespace KnightTower.Towers
             }
         }
 
+        // 벽 위(안쪽 포함)에서 주어진 점에 가장 가까운 점. 점이 벽 안이면 그 점 그대로
+        public Vector2 ClosestPoint(Vector2 point)
+        {
+            Vector2 local = point - _center;
+            return _center + new Vector2(Mathf.Clamp(local.x, -_halfSize.x, _halfSize.x), Mathf.Clamp(local.y, -_halfSize.y, _halfSize.y));
+        }
+
         // 원(중심·반경)이 벽과 겹치면 벽 밖으로 밀어낸 위치를 돌려준다. 중심이 벽 안이면 가장 얕은 축으로 뺀다
         public bool TryPushOut(Vector2 position, float radius, out Vector2 resolved)
         {
