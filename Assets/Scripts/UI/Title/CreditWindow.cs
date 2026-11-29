@@ -96,8 +96,7 @@ namespace KnightTower.UI.Title
             FillEntries();
 
             Button close = UIFactory.Button(panel, "Close", "닫기", new Vector2(0.5f, 0f), Center, new Vector2(0f, 50f), new Vector2(200f, 52f), Close);
-            close.targetGraphic.color = UIFactory.SelectedColor;
-            close.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
+            UIFactory.MarkPrimary(close);
         }
 
         // 마우스 휠·드래그로 세로 스크롤되는 목록. 항목 높이는 글자 양에 맞춰 자동으로 정해진다

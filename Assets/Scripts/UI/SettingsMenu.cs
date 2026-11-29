@@ -30,9 +30,7 @@ namespace KnightTower.UI
             {
                 for (int i = 0; i < Buttons.Length; i++)
                 {
-                    bool on = i == index;
-                    Buttons[i].targetGraphic.color = on ? UIFactory.SelectedColor : UIFactory.ButtonColor;
-                    Buttons[i].GetComponentInChildren<TMP_Text>().color = on ? UIFactory.DarkTextColor : UIFactory.TextColor;
+                    UIFactory.SetOptionSelected(Buttons[i], i == index);
                 }
             }
         }
@@ -160,8 +158,7 @@ namespace KnightTower.UI
                 UIFactory.Button(panel, "Quit", "게임 종료", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot++, -by), new Vector2(bw, 52f), Quit);
             }
             var resume = UIFactory.Button(panel, "Resume", inGameButtons ? "계속하기" : "닫기", TopLeft, new Vector2(0f, 0.5f), new Vector2(bx + (bw + gap) * slot, -by), new Vector2(bw, 52f), Close);
-            resume.targetGraphic.color = UIFactory.SelectedColor;
-            resume.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
+            UIFactory.MarkPrimary(resume);
         }
 
         static readonly Vector2 TopLeft = new Vector2(0f, 1f);

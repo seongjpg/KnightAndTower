@@ -92,8 +92,7 @@ namespace KnightTower.UI.InGame
                 new Vector2(buttonWidth, 52f), HandleTitleClicked);
             Button restart = UIFactory.Button(panel, "Restart", "재시작", TopLeft, MiddleLeft, new Vector2(buttonX + (buttonWidth + gap) * 2f, -buttonY),
                 new Vector2(buttonWidth, 52f), HandleRestartClicked);
-            restart.targetGraphic.color = UIFactory.SelectedColor;
-            restart.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
+            UIFactory.MarkPrimary(restart);
         }
 
         // 설정창의 소제목과 같은 모양: 금색 글자 + 아래 얇은 선

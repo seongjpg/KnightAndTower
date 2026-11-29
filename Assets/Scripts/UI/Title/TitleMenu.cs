@@ -44,8 +44,7 @@ namespace KnightTower.UI.Title
             float y = 10f;
             float step = 84f;
             Button start = UIFactory.Button(canvas, "Start", "게임 시작", Center, Center, new Vector2(0f, y), buttonSize, SceneLoader.LoadInGame, 26f);
-            start.targetGraphic.color = UIFactory.SelectedColor;
-            start.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
+            UIFactory.MarkPrimary(start);
             y -= step;
             UIFactory.Button(canvas, "Settings", "설정", Center, Center, new Vector2(0f, y), buttonSize, OpenSettings, 26f);
             y -= step;

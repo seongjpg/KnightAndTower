@@ -112,24 +112,51 @@ namespace KnightTower.UI
             text.outlineColor = new Color32(0, 0, 0, 220);
         }
 
-        /// <summary>라벨이 가운데 있는 버튼.</summary>
+        /// <summary>
+        /// 배경 없이 글자만 있는 버튼. 마우스를 올리면 글자가 금색이 된다.
+        /// 클릭 영역은 투명 이미지가 맡고, 색 변화는 글자(targetGraphic)에 준다.
+        /// </summary>
         public static Button Button(Transform parent, string name, string label, Vector2 anchor, Vector2 pivot, Vector2 pos,
             Vector2 size, Action onClick, float fontSize = 22f)
         {
             var rt = Rect(parent, name, anchor, pivot, pos, size);
             var img = rt.gameObject.AddComponent<Image>();
-            img.color = ButtonColor;
+            img.color = Color.clear; // 보이지 않지만 클릭은 받는다
             var btn = rt.gameObject.AddComponent<Button>();
-            btn.targetGraphic = img;
-            var colors = btn.colors;
-            colors.highlightedColor = new Color(1.25f, 1.25f, 1.25f, 1f);
-            colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
-            btn.colors = colors;
             if (onClick != null) btn.onClick.AddListener(() => onClick());
             var t = Label(rt, "Label", label, fontSize, TextAlignmentOptions.Center, TextColor,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
             t.name = "Label";
+            btn.targetGraphic = t;
+            SetTint(btn, SelectedColor);
             return btn;
+        }
+
+        /// <summary>주 버튼(게임 시작·계속하기 등). 평소에도 금색 글자, 올리면 더 밝아진다.</summary>
+        public static void MarkPrimary(Button btn)
+        {
+            btn.GetComponentInChildren<TMP_Text>().color = SelectedColor;
+            SetTint(btn, new Color(1.25f, 1.25f, 1.25f, 1f));
+        }
+
+        /// <summary>여러 개 중 하나를 고르는 버튼의 선택 표시. 선택은 금색 글자 + 밑줄, 나머지는 흐린 글자.</summary>
+        public static void SetOptionSelected(Button btn, bool selected)
+        {
+            var t = btn.GetComponentInChildren<TMP_Text>();
+            t.color = selected ? SelectedColor : DimTextColor;
+            t.fontStyle = selected ? FontStyles.Underline : FontStyles.Normal;
+        }
+
+        // 글자 색에 곱해지는 상태별 색. 클릭 뒤 선택 상태로 남아 색이 고정되지 않게 selected는 평소와 같게 둔다
+        static void SetTint(Button btn, Color highlighted)
+        {
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.selectedColor = Color.white;
+            colors.highlightedColor = highlighted;
+            colors.pressedColor = highlighted * 0.8f;
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
+            btn.colors = colors;
         }
 
         public static Slider Slider(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size,
