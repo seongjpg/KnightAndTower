@@ -14,7 +14,7 @@ namespace KnightTower.UI
     /// 글자는 TextMeshPro(선명한 SDF 글꼴), 폰트는 UiFont가 정한다.
     /// 나중에 디자인된 UI 프리팹으로 바꿔도 화면 로직(SettingsMenu 등)은 그대로 쓸 수 있다.
     /// </summary>
-    public static class UIFactory
+    public static class UiFactory
     {
         public static readonly Color PanelColor = new Color(0.10f, 0.11f, 0.13f, 0.96f);
         public static readonly Color ButtonColor = new Color(0.22f, 0.24f, 0.28f, 1f);
@@ -103,6 +103,16 @@ namespace KnightTower.UI
             t.enableWordWrapping = false;
             t.overflowMode = TextOverflowModes.Overflow;
             return t;
+        }
+
+        /// <summary>
+        /// 하위 글자 전부에 한글 폰트(UiFont)를 입힌다. 프리팹으로 저장된 UI는 실행 중 만든 동적 폰트를 기억하지 못하므로 시작할 때 부른다.
+        /// </summary>
+        public static void ApplyFont(Transform root)
+        {
+            var font = UIFont.Font;
+            if (font == null) return;
+            foreach (var t in root.GetComponentsInChildren<TMP_Text>(true)) t.font = font;
         }
 
         /// <summary>글자 외곽선(밝은 배경 위 HUD 글씨용). 글자마다 머티리얼 사본이 생기니 많이 쓰지 말 것.</summary>

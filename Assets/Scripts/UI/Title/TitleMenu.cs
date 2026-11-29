@@ -26,7 +26,7 @@ namespace KnightTower.UI.Title
 
         private void Awake()
         {
-            UIFactory.EnsureEventSystem();
+            UiFactory.EnsureEventSystem();
             Bind(_startButton, SceneLoader.LoadInGame);
             Bind(_settingsButton, OpenSettings);
             Bind(_creditsButton, OpenCredits);

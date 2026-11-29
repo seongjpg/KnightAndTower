@@ -22,6 +22,7 @@ namespace KnightTower.EditorTools
         private const string CreditDataPath = CreditDataFolder + "/CreditData.asset";
         private const string TitlePrefabFolder = "Assets/KnightTower/Prefabs/UI";
         private const string TitlePrefabPath = TitlePrefabFolder + "/TitleUI.prefab";
+        private const string CreditsPrefabPath = TitlePrefabFolder + "/CreditsWindow.prefab";
         private static readonly Color BackgroundColor = new Color(0.06f, 0.07f, 0.09f, 1f);
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
@@ -43,13 +44,21 @@ namespace KnightTower.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateCamera();
 
-            SettingsMenu settings = new GameObject("SettingsMenu").AddComponent<SettingsMenu>();
+            GameObject settingsPrefab = KnightTowerUiSetup.LoadOrCreateSettingsPrefab(false);
+            SettingsMenu settings = ((GameObject)PrefabUtility.InstantiatePrefab(settingsPrefab)).GetComponent<SettingsMenu>();
             SerializedObject settingsObject = new SerializedObject(settings);
             settingsObject.FindProperty("inGameButtons").boolValue = false;
             settingsObject.FindProperty("cornerButton").boolValue = false;
             settingsObject.ApplyModifiedPropertiesWithoutUndo();
 
-            CreditsWindow creditsWindow = new GameObject("CreditsWindow").AddComponent<CreditsWindow>();
+            GameObject creditsPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CreditsPrefabPath);
+
+            if (creditsPrefab == null)
+            {
+                creditsPrefab = BuildCreditsPrefab(credits);
+            }
+
+            CreditsWindow creditsWindow = ((GameObject)PrefabUtility.InstantiatePrefab(creditsPrefab)).GetComponent<CreditsWindow>();
             SetReference(creditsWindow, "_data", credits);
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(TitlePrefabPath);
@@ -82,27 +91,27 @@ namespace KnightTower.EditorTools
             Debug.Log($"[KnightTower] 타이틀 UI 프리팹을 기본 배치로 만들었습니다: {TitlePrefabPath}. 씬의 TitleUI가 이 프리팹 인스턴스면 바로 반영됩니다.");
         }
 
-        // 기본 배치(1920×1080 기준): 가운데 제목·부제, 그 아래 세로 버튼 4개. 글자만 있는 버튼(UIFactory.Button)
+        // 기본 배치(1920×1080 기준): 가운데 제목·부제, 그 아래 세로 버튼 4개. 글자만 있는 버튼(UiFactory.Button)
         private static GameObject BuildTitlePrefab()
         {
             GameObject root = new GameObject("TitleUI");
             TitleMenu menu = root.AddComponent<TitleMenu>();
-            RectTransform canvas = UIFactory.Canvas(root.transform, "TitleCanvas", 100);
-            Image background = UIFactory.Fill(canvas, "Background", BackgroundColor, 0f, true);
+            RectTransform canvas = UiFactory.Canvas(root.transform, "TitleCanvas", 100);
+            Image background = UiFactory.Fill(canvas, "Background", BackgroundColor, 0f, true);
 
-            TextMeshProUGUI title = UIFactory.Label(canvas, "Title", "나이트 앤 타워", 96, TextAlignmentOptions.Center, UIFactory.TextColor,
+            TextMeshProUGUI title = UiFactory.Label(canvas, "Title", "나이트 앤 타워", 96, TextAlignmentOptions.Center, UiFactory.TextColor,
                 Center, Center, new Vector2(0f, 230f), new Vector2(1400f, 130f));
             title.fontStyle = FontStyles.Bold;
-            UIFactory.Label(canvas, "Subtitle", "Knight & Tower", 30, TextAlignmentOptions.Center, UIFactory.SelectedColor,
+            UiFactory.Label(canvas, "Subtitle", "Knight & Tower", 30, TextAlignmentOptions.Center, UiFactory.SelectedColor,
                 Center, Center, new Vector2(0f, 140f), new Vector2(1000f, 44f));
 
             Vector2 buttonSize = new Vector2(340f, 64f);
             float step = 84f;
-            Button start = UIFactory.Button(canvas, "Start", "게임 시작", Center, Center, new Vector2(0f, 10f), buttonSize, null, 26f);
-            UIFactory.MarkPrimary(start);
-            Button settings = UIFactory.Button(canvas, "Settings", "설정", Center, Center, new Vector2(0f, 10f - step), buttonSize, null, 26f);
-            Button credits = UIFactory.Button(canvas, "Credits", "크레딧", Center, Center, new Vector2(0f, 10f - step * 2f), buttonSize, null, 26f);
-            Button quit = UIFactory.Button(canvas, "Quit", "게임 종료", Center, Center, new Vector2(0f, 10f - step * 3f), buttonSize, null, 26f);
+            Button start = UiFactory.Button(canvas, "Start", "게임 시작", Center, Center, new Vector2(0f, 10f), buttonSize, null, 26f);
+            UiFactory.MarkPrimary(start);
+            Button settings = UiFactory.Button(canvas, "Settings", "설정", Center, Center, new Vector2(0f, 10f - step), buttonSize, null, 26f);
+            Button credits = UiFactory.Button(canvas, "Credits", "크레딧", Center, Center, new Vector2(0f, 10f - step * 2f), buttonSize, null, 26f);
+            Button quit = UiFactory.Button(canvas, "Quit", "게임 종료", Center, Center, new Vector2(0f, 10f - step * 3f), buttonSize, null, 26f);
 
             SerializedObject menuObject = new SerializedObject(menu);
             menuObject.FindProperty("_startButton").objectReferenceValue = start;
@@ -114,6 +123,32 @@ namespace KnightTower.EditorTools
 
             EnsureFolder(TitlePrefabFolder);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, TitlePrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        [MenuItem("Tools/Knight and Tower/9-3. 크레딧 창 프리팹 기본 배치로 다시 만들기")]
+        private static void RebuildCreditsPrefab()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(CreditsPrefabPath) != null
+                && !EditorUtility.DisplayDialog("크레딧 창 다시 만들기", $"{CreditsPrefabPath}을 기본 배치로 덮어씁니다. 프리팹에서 직접 바꾼 배치는 사라집니다.", "덮어쓰기", "취소"))
+            {
+                return;
+            }
+
+            BuildCreditsPrefab(LoadOrCreateCreditData());
+            Debug.Log($"[KnightTower] 크레딧 창 프리팹을 기본 배치로 만들었습니다: {CreditsPrefabPath}. 씬의 크레딧 창이 이 프리팹 인스턴스면 바로 반영됩니다.");
+        }
+
+        // 창·제목·스크롤 목록(Content)·닫기 버튼. 목록 항목은 실행 때 CreditData로 채운다
+        private static GameObject BuildCreditsPrefab(CreditData credits)
+        {
+            GameObject root = new GameObject("CreditsWindow");
+            CreditsWindow window = root.AddComponent<CreditsWindow>();
+            window.BuildDefaultLayout();
+            SetReference(window, "_data", credits);
+            EnsureFolder(TitlePrefabFolder);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, CreditsPrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
         }

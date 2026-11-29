@@ -490,6 +490,25 @@ MonoBehaviour:
   sortingOrder: 200
   inGameButtons: 1
   cornerButton: 1
+  applyUiFont: 1
+  window: {fileID: 0}
+  titleText: {fileID: 0}
+  settingsButton: {fileID: 0}
+  masterSlider: {fileID: 0}
+  sfxSlider: {fileID: 0}
+  bgmSlider: {fileID: 0}
+  masterValue: {fileID: 0}
+  sfxValue: {fileID: 0}
+  bgmValue: {fileID: 0}
+  muteToggle: {fileID: 0}
+  telegraphButtons: []
+  healthBarButtons: []
+  aggroToggle: {fileID: 0}
+  defaultsButton: {fileID: 0}
+  restartButton: {fileID: 0}
+  toTitleButton: {fileID: 0}
+  quitButton: {fileID: 0}
+  resumeButton: {fileID: 0}
 --- !u!4 &197346107
 Transform:
   m_ObjectHideFlags: 0
@@ -1090,9 +1109,9 @@ TilemapRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -50
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0.020661175, y: 0.020661175, z: 0}
+  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
