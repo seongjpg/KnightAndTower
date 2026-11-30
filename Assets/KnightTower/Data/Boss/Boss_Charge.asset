@@ -17,6 +17,7 @@ MonoBehaviour:
   initialDelay: 5
   startSound: {fileID: 0}
   impactSound: {fileID: 11400000, guid: 5d4838ab3a817244b906680773035627, type: 2}
+  animatorTrigger: Charge
   minDistance: 4
   windup: 0.8
   speed: 10

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 480887c7d985c9d4a8e536fd06017b25, type: 3}
-  m_Name: IronOgre
+  m_Name: Dragon
   m_EditorClassIdentifier: 
   id: ironogre
   displayName: "\uCCA0\uAC11 \uC624\uC6B0\uAC70"
@@ -20,6 +20,12 @@ MonoBehaviour:
   attack: 40
   moveSpeed: 1.2
   bodyRadius: 0.8
+  bodySprite: {fileID: 0}
+  bodyHeight: 2.5
+  animatorController: {fileID: 9100000, guid: c70674b4034d2ac439d460668ac6859e, type: 2}
+  modelPrefab: {fileID: 5650423630096164307, guid: ed7afb02a2246614da8d0e93b155ef48, type: 3}
+  modelFacesLeft: 1
+  modelOffset: {x: 0, y: 0}
   attackBehaviour: {fileID: 11400000, guid: acc459fb822a65e408fed9bedeb8c9da, type: 2}
   attackRange: 1.5
   attackInterval: 1.5

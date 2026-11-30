@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace KnightTower.Enemies
 {
@@ -46,7 +46,7 @@ namespace KnightTower.Enemies
         bool TryHit(ITargetable t)
         {
             if (!BattleTargets.IsValid(t)) return false;
-            if (Vector2.Distance(transform.position, t.Position) > t.Radius + hitRadius) return false;
+            if (BattleTargets.EdgeDistance(t, transform.position) > hitRadius) return false;
             t.Damageable?.TakeDamage(DamageInfo.FromEnemy(source, damage));
             return true;
         }

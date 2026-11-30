@@ -10,37 +10,40 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 480887c7d985c9d4a8e536fd06017b25, type: 3}
-  m_Name: OrcShield
+  m_Name: Spider
   m_EditorClassIdentifier: 
-  id: orcshield
-  displayName: "\uC624\uD06C \uBC29\uD328\uBCD1"
-  prefab: {fileID: 647774817971610392, guid: 94193ca883176604493350c333f9b519, type: 3}
+  id: wolf
+  displayName: "\uB291\uB300"
+  prefab: {fileID: 5021560832423330034, guid: a82ab1d3b8565b2439c3fde0260c25d8, type: 3}
   isBoss: 0
-  maxHp: 200
-  attack: 18
-  moveSpeed: 1.5
-  bodyRadius: 0.45
-  bodySprite: {fileID: 21300000, guid: 997827db13dd7934ea931509d13aeacf, type: 3}
-  bodyHeight: 0.8
-  animatorController: {fileID: 0}
+  maxHp: 35
+  attack: 6
+  moveSpeed: 4
+  bodyRadius: 0.3
+  bodySprite: {fileID: 0}
+  bodyHeight: 1.2
+  animatorController: {fileID: 22100000, guid: 9cd96bfb3d9dbe24181cb31155a4d3fb, type: 2}
+  modelPrefab: {fileID: 7641684595017193777, guid: 1cf0c6b0174163042a1a2c98be28bf1a, type: 3}
+  modelFacesLeft: 1
+  modelOffset: {x: 0, y: 0}
   attackBehaviour: {fileID: 11400000, guid: acc459fb822a65e408fed9bedeb8c9da, type: 2}
   attackRange: 1
   attackInterval: 1
   attackShape:
     type: 1
-    radius: 1.45
+    radius: 1.3
     angle: 90
     length: 0
     width: 0
     forwardOffset: 0
-  attackWindup: 0.75
-  attackRecover: 0.25
-  telegraphStyle: 0
-  attackSound: {fileID: 11400000, guid: 626cc18c935c4d34fb53d2f82aac7f81, type: 2}
+  attackWindup: 0.45
+  attackRecover: 0.15
+  telegraphStyle: 1
+  attackSound: {fileID: 11400000, guid: ab492e4bdfb63b343876409f55d76a04, type: 2}
   windupSound: {fileID: 0}
   aggroMax: 100
   aggroMultiplier: 1
   immuneStun: 0
   immuneKnockback: 0
-  exp: 25
-  gold: 12
+  exp: 8
+  gold: 4

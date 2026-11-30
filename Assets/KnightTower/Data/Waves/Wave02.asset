@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - enemy: {fileID: 11400000, guid: 95a1a8090f343b7458751f61e8328986, type: 2}
-    count: 24
+    count: 20
   spawnInterval: 0.7
   spawnPerTick: 2
   shuffle: 1

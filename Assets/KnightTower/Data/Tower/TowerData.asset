@@ -15,8 +15,8 @@ MonoBehaviour:
   _maxHealth: 1500
   _attackPower: 25
   _attackSpeed: 1
-  _bodyRadius: 1
-  _wallSize: {x: 4.5, y: 7}
+  _bodyRadius: 0
+  _wallSize: {x: 3, y: 6}
   _arrowSpeed: 22
   _arrowDamageRate: 1
   _arrowKnockback: 3

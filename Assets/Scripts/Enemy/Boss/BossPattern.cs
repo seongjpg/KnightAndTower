@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using KnightTower.Audio;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,6 +18,9 @@ namespace KnightTower.Enemies
         [Header("사운드")]
         [Tooltip("패턴 시작(예고) 때 재생")] public SoundCue startSound;
         [Tooltip("타격·돌진 등 실제로 터지는 순간 재생")] public SoundCue impactSound;
+
+        [Header("애니메이션")]
+        [Tooltip("패턴 시작 때 보낼 애니메이터 트리거 이름(예: Slam). 비우면 보내지 않는다. 패턴 중에는 Pattern(bool)이 켜진다")] public string animatorTrigger;
 
         /// <summary>지금 시작할 수 있는가(거리 조건 등). HP 트리거 전용 패턴은 false.</summary>
         public virtual bool CanStart(EnemyController boss, ITargetable target) => true;
@@ -40,7 +43,7 @@ namespace KnightTower.Enemies
         }
 
         protected static float EdgeDistance(EnemyController boss, ITargetable target) =>
-            Vector2.Distance(boss.Position, target.Position) - boss.Radius - target.Radius;
+            BattleTargets.EdgeDistance(target, boss.Position) - boss.Radius;
     }
 
     /// <summary>패턴 실행 1회분의 문맥. 텔레그래프를 여기로 띄우면 중단 시 자동 정리된다.</summary>

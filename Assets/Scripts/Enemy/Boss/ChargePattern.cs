@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -68,6 +68,6 @@ namespace KnightTower.Enemies
         }
 
         static bool Touching(EnemyController boss, ITargetable t) =>
-            BattleTargets.IsValid(t) && Vector2.Distance(boss.Position, t.Position) <= boss.Radius + t.Radius;
+            BattleTargets.IsValid(t) && BattleTargets.EdgeDistance(t, boss.Position) <= boss.Radius;
     }
 }

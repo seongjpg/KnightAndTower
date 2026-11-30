@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   data: {fileID: 11400000, guid: 241862820398fcc449b6dee6155cd1af, type: 2}
-  despawnDelay: 0.4
+  despawnDelay: 1
   rangeHysteresis: 0.2
 --- !u!114 &6814953051063669043
 MonoBehaviour:
