@@ -104,6 +104,7 @@ namespace KnightTower.Enemies
             if (pattern == null || string.IsNullOrEmpty(pattern.animatorTrigger)) return;
             int hash = Animator.StringToHash(pattern.animatorTrigger);
             if (HasTrigger(hash)) Anim.SetTrigger(hash);
+            else Debug.LogWarning($"[EnemyView] {pattern.name}의 트리거 '{pattern.animatorTrigger}'가 {Anim.runtimeAnimatorController.name}에 Trigger로 없습니다", this);
         }
 
         // 패턴이 끝나거나 기절·사망으로 끊기면 Pattern을 끄고, 패턴 중 쓰이지 않고 남은 Attack·Hit 트리거를 지운다

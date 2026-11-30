@@ -17,6 +17,7 @@ MonoBehaviour:
   initialDelay: 0
   startSound: {fileID: 0}
   impactSound: {fileID: 11400000, guid: 04e7cbd6ab48fd949aa3ee6bee2950b0, type: 2}
+  animatorTrigger: Roar
   summon: {fileID: 11400000, guid: 95a1a8090f343b7458751f61e8328986, type: 2}
   summonCount: 8
   summonRadius: 2.5
