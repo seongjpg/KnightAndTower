@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Butcher
+  m_Controller: {fileID: 9100000, guid: 210179dc1f8807a429cf0968e62cbdde, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 79bafc00661cfe249b572691e2817e6d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 027157f0607029d4481d4ced05655bd3, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 67eeb263f64bcd440be334f6192156fc, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b293c958d0110874a82aa135a5e61d7f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 32b08f481b18b854696111981981354f, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c563521a4c084b7498826369776ce246, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: d055c12a24479534b9d2e53c184a85ab, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9217a0ead76379b409a40160d9aeefa1, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: b068df2133951224b9e2dea882d6aae1, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e36b5cc2de722854bbcf0ef6269f666a, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a1c8caf24d592bb4db0e29846c504fa5, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c854365e1927e304b8a944b12f705606, type: 2}

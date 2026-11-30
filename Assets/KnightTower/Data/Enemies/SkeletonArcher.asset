@@ -20,9 +20,12 @@ MonoBehaviour:
   attack: 6
   moveSpeed: 1
   bodyRadius: 0.3
-  bodySprite: {fileID: 21300000, guid: a179cdf641bab964c91213a0668ce150, type: 3}
+  bodySprite: {fileID: 0}
   bodyHeight: 0.8
-  animatorController: {fileID: 0}
+  animatorController: {fileID: 22100000, guid: fb2649b507dbe4a4fba0225e45c57d70, type: 2}
+  modelPrefab: {fileID: 7773741634138198696, guid: e3f10a49adf9da94196f359c3bc3cece, type: 3}
+  modelFacesLeft: 1
+  modelOffset: {x: 0, y: 0}
   attackBehaviour: {fileID: 11400000, guid: 3f0a8ef6a90961b4e8c0ad4477ef773a, type: 2}
   attackRange: 6
   attackInterval: 1.5

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 480887c7d985c9d4a8e536fd06017b25, type: 3}
-  m_Name: Goblin
+  m_Name: Imp
   m_EditorClassIdentifier: 
   id: goblin
   displayName: "\uACE0\uBE14\uB9B0"
@@ -20,9 +20,12 @@ MonoBehaviour:
   attack: 10
   moveSpeed: 2
   bodyRadius: 0.35
-  bodySprite: {fileID: 21300000, guid: e86dbc5906914ac47a9cc8e4ba850eb7, type: 3}
+  bodySprite: {fileID: 0}
   bodyHeight: 0.8
-  animatorController: {fileID: 0}
+  animatorController: {fileID: 22100000, guid: 7a1d42d60f200a94e85661a5fe927c56, type: 2}
+  modelPrefab: {fileID: 3969665838359622139, guid: c68d316493781284bb1e2f62f16d006c, type: 3}
+  modelFacesLeft: 1
+  modelOffset: {x: 0, y: 0}
   attackBehaviour: {fileID: 11400000, guid: acc459fb822a65e408fed9bedeb8c9da, type: 2}
   attackRange: 1
   attackInterval: 1
