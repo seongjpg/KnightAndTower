@@ -21,8 +21,8 @@ MonoBehaviour:
   moveSpeed: 1.2
   bodyRadius: 0.8
   bodySprite: {fileID: 0}
-  bodyHeight: 0.8
-  animatorController: {fileID: 22100000, guid: d5178f11efb458d4bb5ead0cb0d5e6d1, type: 2}
+  bodyHeight: 2.5
+  animatorController: {fileID: 9100000, guid: c70674b4034d2ac439d460668ac6859e, type: 2}
   modelPrefab: {fileID: 5650423630096164307, guid: ed7afb02a2246614da8d0e93b155ef48, type: 3}
   modelFacesLeft: 1
   modelOffset: {x: 0, y: 0}
