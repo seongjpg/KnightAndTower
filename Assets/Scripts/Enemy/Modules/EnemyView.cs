@@ -9,6 +9,7 @@ namespace KnightTower.Enemies
     /// EnemyData.bodySprite가 있으면 그 그림을 bodyHeight 크기로 입히고, animatorController가 있으면 애니메이터로 움직인다.
     /// EnemyData.modelPrefab(파츠가 나뉜 리깅 모델)이 있으면 몸 그림 대신 모델을 만들고 모델의 Animator를 쓴다.
     /// 애니메이터 파라미터(있는 것만 보냄): Speed(float 0~1), Stunned(bool), Attack / Hit / Dead(trigger).
+    /// 보스는 패턴 중 Pattern(bool)을 켜고, 시작 때 BossPattern.animatorTrigger에 적힌 트리거를 보낸다.
     /// </summary>
     public class EnemyView : MonoBehaviour, IEnemyModule
     {
@@ -47,7 +48,8 @@ namespace KnightTower.Enemies
         static readonly int AttackHash = Animator.StringToHash("Attack");
         static readonly int HitHash = Animator.StringToHash("Hit");
         static readonly int DeadHash = Animator.StringToHash("Dead");
-        bool hasSpeed, hasStunned, hasAttack, hasHit, hasDead;
+        static readonly int PatternHash = Animator.StringToHash("Pattern");
+        bool hasSpeed, hasStunned, hasAttack, hasHit, hasDead, hasPattern;
         bool paramsDirty;
 
         Animator Anim => modelAnimator != null ? modelAnimator : animator;
@@ -85,6 +87,40 @@ namespace KnightTower.Enemies
             };
             health.Damaged += (_, applied) => { if (applied > 0f) Flash(); };
             health.Died += () => { if (Animated && hasDead) Anim.SetTrigger(DeadHash); HideOverlays(); };
+
+            var bossPatterns = GetComponent<BossPatternModule>();
+            if (bossPatterns != null)
+            {
+                bossPatterns.PatternStarted += OnPatternStarted;
+                bossPatterns.PatternEnded += OnPatternEnded;
+            }
+        }
+
+        // 보스 패턴 시작: Pattern을 켜고 패턴에 적힌 트리거를 보낸다
+        void OnPatternStarted(BossPattern pattern)
+        {
+            if (!Animated) return;
+            if (hasPattern) Anim.SetBool(PatternHash, true);
+            if (pattern == null || string.IsNullOrEmpty(pattern.animatorTrigger)) return;
+            int hash = Animator.StringToHash(pattern.animatorTrigger);
+            if (HasTrigger(hash)) Anim.SetTrigger(hash);
+        }
+
+        // 패턴이 끝나거나 기절·사망으로 끊기면 Pattern을 끄고, 패턴 중 쓰이지 않고 남은 Attack·Hit 트리거를 지운다
+        void OnPatternEnded(BossPattern pattern)
+        {
+            if (!Animated || !hasPattern) return;
+            Anim.SetBool(PatternHash, false);
+            if (hasAttack) Anim.ResetTrigger(AttackHash);
+            if (hasHit) Anim.ResetTrigger(HitHash);
+        }
+
+        // 패턴 트리거는 이름이 데이터에 있으므로 시작할 때 컨트롤러에 있는지 확인한다
+        bool HasTrigger(int hash)
+        {
+            foreach (var p in Anim.parameters)
+                if (p.nameHash == hash) return p.type == AnimatorControllerParameterType.Trigger;
+            return false;
         }
 
         public void Setup(EnemyController o, EnemyData data)
@@ -181,7 +217,7 @@ namespace KnightTower.Enemies
         {
             if (target == null) return;
             if (controller != null || target == animator) target.runtimeAnimatorController = controller;
-            hasSpeed = hasStunned = hasAttack = hasHit = hasDead = false;
+            hasSpeed = hasStunned = hasAttack = hasHit = hasDead = hasPattern = false;
             paramsDirty = target.runtimeAnimatorController != null;
         }
 
@@ -196,6 +232,7 @@ namespace KnightTower.Enemies
                 else if (p.nameHash == AttackHash) hasAttack = p.type == AnimatorControllerParameterType.Trigger;
                 else if (p.nameHash == HitHash) hasHit = p.type == AnimatorControllerParameterType.Trigger;
                 else if (p.nameHash == DeadHash) hasDead = p.type == AnimatorControllerParameterType.Trigger;
+                else if (p.nameHash == PatternHash) hasPattern = p.type == AnimatorControllerParameterType.Bool;
             }
         }
 

@@ -13226,6 +13226,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawner: {fileID: 1501879927}
   waves:
+  - {fileID: 11400000, guid: cc9e99909de719240847c40ce3ef18f0, type: 2}
   - {fileID: 11400000, guid: 2b973531d7049134c946b0a0ac18a4bb, type: 2}
   - {fileID: 11400000, guid: 3f73f9deed2edca4f94b41da06076909, type: 2}
   - {fileID: 11400000, guid: 92c999bfdcb15694db51826d01ac38bb, type: 2}
@@ -13235,7 +13236,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3e1b59e08c6caf34c8f416ac1e504b14, type: 2}
   - {fileID: 11400000, guid: 424a7170f38f4de40b9089c19068bb42, type: 2}
   - {fileID: 11400000, guid: 8048fedef89007f429c7a96a3083d091, type: 2}
-  - {fileID: 11400000, guid: cc9e99909de719240847c40ce3ef18f0, type: 2}
   startOnPlay: 0
   startFromWave: 1
   autoAdvance: 0

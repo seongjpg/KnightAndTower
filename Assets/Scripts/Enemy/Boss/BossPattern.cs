@@ -19,6 +19,9 @@ namespace KnightTower.Enemies
         [Tooltip("패턴 시작(예고) 때 재생")] public SoundCue startSound;
         [Tooltip("타격·돌진 등 실제로 터지는 순간 재생")] public SoundCue impactSound;
 
+        [Header("애니메이션")]
+        [Tooltip("패턴 시작 때 보낼 애니메이터 트리거 이름(예: Slam). 비우면 보내지 않는다. 패턴 중에는 Pattern(bool)이 켜진다")] public string animatorTrigger;
+
         /// <summary>지금 시작할 수 있는가(거리 조건 등). HP 트리거 전용 패턴은 false.</summary>
         public virtual bool CanStart(EnemyController boss, ITargetable target) => true;
 
