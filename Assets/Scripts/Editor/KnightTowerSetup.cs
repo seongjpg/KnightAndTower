@@ -230,6 +230,14 @@ namespace KnightTower.EditorTools
                 roar.resetAllEnemies = true; roar.duration = 1.5f;
                 Dirty(roar);
             }
+            var shakeOff = LoadOrCreate<ShakeOffPattern>(BossDir + "/Boss_ShakeOff.asset", overwrite, out bool newShakeOff);
+            if (newShakeOff)
+            {
+                shakeOff.displayName = "어그로 떨치기"; shakeOff.cooldown = 8f; shakeOff.initialDelay = 0f;
+                shakeOff.requiredTauntTime = 5f; shakeOff.telegraphTime = 1f; shakeOff.telegraphRadius = 2.5f;
+                shakeOff.recoverTime = 0.5f;
+                Dirty(shakeOff);
+            }
 
             // 프리팹
             EnemyPrefab(goblin, new Color(0.40f, 0.75f, 0.30f), overwrite);
@@ -241,9 +249,10 @@ namespace KnightTower.EditorTools
                 var module = boss.AddComponent<BossPatternModule>();
                 var so = new SerializedObject(module);
                 var list = so.FindProperty("patterns");
-                list.arraySize = 2;
-                list.GetArrayElementAtIndex(0).objectReferenceValue = slam;
-                list.GetArrayElementAtIndex(1).objectReferenceValue = charge;
+                list.arraySize = 3;
+                list.GetArrayElementAtIndex(0).objectReferenceValue = shakeOff;
+                list.GetArrayElementAtIndex(1).objectReferenceValue = slam;
+                list.GetArrayElementAtIndex(2).objectReferenceValue = charge;
                 var triggers = so.FindProperty("hpTriggers");
                 triggers.arraySize = 2;
                 SetTrigger(triggers.GetArrayElementAtIndex(0), 0.5f, roar);
@@ -500,6 +509,19 @@ namespace KnightTower.EditorTools
             var impactArea = AddSprite(towerViewRoot.transform, "ImpactArea", circle, new Color(1f, 0.85f, 0.4f, 0.45f), Vector3.one, 7);
             var shotLine = AddSprite(towerViewRoot.transform, "ShotLine", square, new Color(1f, 1f, 1f, 0.9f), Vector3.one, 16);
             var beam = AddSprite(towerViewRoot.transform, "Beam", square, new Color(1f, 0.95f, 0.6f, 0.6f), Vector3.one, 16);
+            // 석궁 2개(좌·우): 회전 중심(Crossbow) 아래에 그림(Sprite). 위치·그림·애니메이터는 TowerData에서 실행 때 입힌다
+            var crossbows = new TowerCrossbowView[2];
+            for (int i = 0; i < crossbows.Length; i++)
+            {
+                var crossbowRoot = new GameObject(i == 0 ? "Crossbow_L" : "Crossbow_R");
+                crossbowRoot.transform.SetParent(towerViewRoot.transform, false);
+                crossbowRoot.transform.localPosition = new Vector3(i == 0 ? -0.45f : 0.45f, 0.6f, 0f);
+                var crossbowSprite = AddSprite(crossbowRoot.transform, "Sprite", square, new Color(0.45f, 0.3f, 0.18f), new Vector3(0.9f, 0.25f, 1f), 1);
+                crossbows[i] = crossbowRoot.AddComponent<TowerCrossbowView>();
+                var cbso = new SerializedObject(crossbows[i]);
+                cbso.FindProperty("_renderer").objectReferenceValue = crossbowSprite;
+                cbso.ApplyModifiedPropertiesWithoutUndo();
+            }
             var towerView = towerViewRoot.AddComponent<TowerView>();
             var tvso = new SerializedObject(towerView);
             tvso.FindProperty("_renderer").objectReferenceValue = towerBody;
@@ -509,6 +531,10 @@ namespace KnightTower.EditorTools
             tvso.FindProperty("_impactArea").objectReferenceValue = impactArea;
             tvso.FindProperty("_shotLine").objectReferenceValue = shotLine;
             tvso.FindProperty("_beam").objectReferenceValue = beam;
+            var crossbowList = tvso.FindProperty("_crossbows");
+            crossbowList.arraySize = crossbows.Length;
+            for (int i = 0; i < crossbows.Length; i++)
+                crossbowList.GetArrayElementAtIndex(i).objectReferenceValue = crossbows[i];
             tvso.ApplyModifiedPropertiesWithoutUndo();
             var towerskills = CreateTowerskills();
             var towerUpgrades = CreateTowerUpgrades(towerskills);
@@ -539,7 +565,7 @@ namespace KnightTower.EditorTools
             viewRoot.transform.SetParent(knight.transform, false);
             var knightBody = AddSprite(viewRoot.transform, "Body", circle, new Color(0.25f, 0.45f, 0.95f), new Vector3(0.8f, 0.8f, 1f), 3);
             var shieldVisual = AddSprite(viewRoot.transform, "Shield", circle, new Color(0.95f, 0.75f, 0.3f, 0.45f), new Vector3(1.3f, 1.3f, 1f), 2);
-            var passiveVisual = AddSprite(viewRoot.transform, "PassiveAura", circle, new Color(1f, 0.9f, 0.5f, 0.18f), Vector3.one, 1);
+            var chargeVisual = AddSprite(viewRoot.transform, "ChargeAura", circle, new Color(1f, 0.9f, 0.5f, 0.18f), Vector3.one, 1);
             var attackArea = AddSprite(viewRoot.transform, "AttackArea", square, new Color(1f, 1f, 1f, 0.5f), Vector3.one, 4);
             var slamArea = AddSprite(viewRoot.transform, "SlamArea", circle, new Color(0.95f, 0.75f, 0.3f, 0.3f), Vector3.one, 1);
             var slamStunArea = AddSprite(viewRoot.transform, "SlamStunArea", circle, new Color(1f, 1f, 1f, 0.45f), Vector3.one, 4);
@@ -566,7 +592,7 @@ namespace KnightTower.EditorTools
             vso.FindProperty("_renderer").objectReferenceValue = knightBody;
             vso.FindProperty("_motion").objectReferenceValue = AddMotion(knightBody.transform, true);
             vso.FindProperty("_shieldVisual").objectReferenceValue = shieldVisual;
-            vso.FindProperty("_passiveVisual").objectReferenceValue = passiveVisual;
+            vso.FindProperty("_chargeVisual").objectReferenceValue = chargeVisual;
             vso.FindProperty("_attackArea").objectReferenceValue = attackArea;
             vso.FindProperty("_slamArea").objectReferenceValue = slamArea;
             vso.FindProperty("_slamStunArea").objectReferenceValue = slamStunArea;

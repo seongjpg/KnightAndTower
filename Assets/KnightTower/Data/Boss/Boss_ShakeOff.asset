@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6365e2ac3a2cdb64a8320ee181713a75, type: 3}
+  m_Name: Boss_ShakeOff
+  m_EditorClassIdentifier: 
+  displayName: "\uC800\uD56D"
+  cooldown: 8
+  initialDelay: 2
+  startSound: {fileID: 0}
+  impactSound: {fileID: 11400000, guid: 04e7cbd6ab48fd949aa3ee6bee2950b0, type: 2}
+  animatorTrigger: ShakeOff
+  requiredTauntTime: 5
+  telegraphTime: 1
+  telegraphRadius: 2.5
+  recoverTime: 0.5

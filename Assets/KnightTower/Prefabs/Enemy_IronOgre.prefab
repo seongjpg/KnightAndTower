@@ -631,6 +631,7 @@ MonoBehaviour:
   patterns:
   - {fileID: 11400000, guid: 9be56611a0ac5d6469c126cba337aae1, type: 2}
   - {fileID: 11400000, guid: 0d23ec33d2b72644385c600b8e1f2761, type: 2}
+  - {fileID: 11400000, guid: 1515f9032a7762046917c09d6675189a, type: 2}
   hpTriggers:
   - hpRatio: 0.5
     pattern: {fileID: 11400000, guid: 3bb5dbe2465054c45896630f90a010a4, type: 2}

@@ -1,8 +1,9 @@
-﻿using UnityEngine;
+﻿using KnightTower.Data;
+using UnityEngine;
 
 namespace KnightTower.Towers
 {
-    // 타워의 표시 담당. 외형(데이터의 그림) 적용, 피격 점멸·찌그러짐·먼지, 파괴(땅속으로 꺼짐 + 먼지), 특수능력 조준·발동 임시 표시를 처리한다
+    // 타워의 표시 담당. 외형(데이터의 그림) 적용, 석궁 조준·발사, 피격 점멸·찌그러짐·먼지, 파괴(땅속으로 꺼짐 + 먼지), 특수능력 조준·발동 임시 표시를 처리한다
     public class TowerView : MonoBehaviour
     {
         [Header("몸")]
@@ -11,6 +12,11 @@ namespace KnightTower.Towers
         [SerializeField] private Color _destroyedColor = new Color(0.3f, 0.3f, 0.3f);
         [SerializeField] private float _hitFlashDuration = 0.1f;
         [SerializeField] private SpriteMotion _motion;
+
+        [Header("석궁 (TowerData의 개수보다 모자라면 실행 때 임시 막대로 채운다)")]
+        [SerializeField] private TowerCrossbowView[] _crossbows = new TowerCrossbowView[0];
+        [SerializeField] private Color _crossbowPlaceholderColor = new Color(0.45f, 0.3f, 0.18f);
+        [SerializeField] private int _crossbowSortingOffset = 1;
 
         [Header("먼지")]
         [SerializeField] private Color _dustColor = new Color(0.85f, 0.8f, 0.7f, 0.9f);
@@ -57,6 +63,8 @@ namespace KnightTower.Towers
 
         private SpriteMask _sinkMask;
         private Vector3 _sinkStartPosition;
+        private TowerCrossbowView[] _activeCrossbows = new TowerCrossbowView[0];
+        private Vector3[] _crossbowSinkStartPositions = new Vector3[0];
         private Bounds _sinkBounds;
         private float _sinkDepth;
         private float _sinkTimer = -1f;
@@ -114,6 +122,51 @@ namespace KnightTower.Towers
             }
         }
 
+        public int CrossbowCount => _activeCrossbows.Length;
+
+        // 데이터의 개수만큼 석궁을 준비해 타워 중심 기준 위치에 두고 그림·애니메이터를 입힌다. 몸보다 한 칸 위에 그린다
+        public void ApplyCrossbowSkin(TowerData data)
+        {
+            PrepareCrossbows(data.CrossbowCount);
+
+            for (int i = 0; i < _activeCrossbows.Length; i++)
+            {
+                TowerCrossbowView crossbow = _activeCrossbows[i];
+                crossbow.transform.localPosition = data.GetCrossbowOffset(i);
+                crossbow.ApplySkin(data.CrossbowSprite, data.CrossbowLength, data.CrossbowAnimator, data.CrossbowMuzzleDistance);
+                SpriteRenderer crossbowRenderer = crossbow.Renderer;
+                crossbowRenderer.sortingLayerID = _renderer.sortingLayerID;
+                crossbowRenderer.sortingOrder = _renderer.sortingOrder + _crossbowSortingOffset;
+            }
+        }
+
+        public void AimCrossbow(int index, Vector2 point)
+        {
+            if (!_isDestroyed && index < _activeCrossbows.Length)
+            {
+                _activeCrossbows[index].AimAt(point);
+            }
+        }
+
+        // 석궁은 동시에 쏘므로 전부 재생한다
+        public void PlayCrossbowFire()
+        {
+            if (_isDestroyed)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _activeCrossbows.Length; i++)
+            {
+                _activeCrossbows[i].PlayFire();
+            }
+        }
+
+        public Vector2 GetCrossbowMuzzle(int index)
+        {
+            return index < _activeCrossbows.Length ? _activeCrossbows[index].MuzzlePosition : (Vector2)transform.position;
+        }
+
         public void PlayHit()
         {
             if (_isDestroyed)
@@ -140,6 +193,11 @@ namespace KnightTower.Towers
         {
             _isDestroyed = true;
             _renderer.color = _destroyedColor;
+            for (int i = 0; i < _activeCrossbows.Length; i++)
+            {
+                _activeCrossbows[i].Stop();
+                _activeCrossbows[i].Renderer.color = _destroyedColor;
+            }
 
             if (_motion != null)
             {
@@ -202,6 +260,28 @@ namespace KnightTower.Towers
         public void HideBeam()
         {
             _beam.gameObject.SetActive(false);
+        }
+
+        // 씬에 둔 석궁을 앞에서부터 쓰고, 모자라면 임시 막대로 채우며, 남는 것은 끈다
+        private void PrepareCrossbows(int count)
+        {
+            _activeCrossbows = new TowerCrossbowView[count];
+            _crossbowSinkStartPositions = new Vector3[count];
+            int placedCount = _crossbows != null ? _crossbows.Length : 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                TowerCrossbowView placed = i < placedCount ? _crossbows[i] : null;
+                _activeCrossbows[i] = placed != null ? placed : TowerCrossbowView.CreateDefault(transform, _crossbowPlaceholderColor, _renderer.sortingLayerID);
+            }
+
+            for (int i = count; i < placedCount; i++)
+            {
+                if (_crossbows[i] != null)
+                {
+                    _crossbows[i].gameObject.SetActive(false);
+                }
+            }
         }
 
         private void CreateDustPool()
@@ -292,12 +372,19 @@ namespace KnightTower.Towers
             dust.color = color;
         }
 
-        // 지금 그림의 바닥선을 땅으로 보고, 그 위만 보이게 가린 뒤 그림 높이만큼 내려간다
+        // 지금 그림(석궁 포함)의 바닥선을 땅으로 보고, 그 위만 보이게 가린 뒤 그림 높이만큼 내려간다
         private void BeginSink()
         {
             Transform body = _renderer.transform;
             _sinkBounds = _renderer.bounds;
             _sinkStartPosition = body.localPosition;
+
+            for (int i = 0; i < _activeCrossbows.Length; i++)
+            {
+                _sinkBounds.Encapsulate(_activeCrossbows[i].Renderer.bounds);
+                _crossbowSinkStartPositions[i] = _activeCrossbows[i].transform.localPosition;
+            }
+
             _sinkDepth = _sinkBounds.size.y;
             _sinkTimer = 0f;
             _sinkDustTimer = 0f;
@@ -311,6 +398,11 @@ namespace KnightTower.Towers
             maskTransform.position = new Vector3(_sinkBounds.center.x, _sinkBounds.min.y + _sinkBounds.size.y * 0.5f + margin * 0.5f, 0f);
             maskTransform.localScale = new Vector3((_sinkBounds.size.x + margin * 2f) / spriteSize.x, (_sinkBounds.size.y + margin) / spriteSize.y, 1f);
             _renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+
+            for (int i = 0; i < _activeCrossbows.Length; i++)
+            {
+                _activeCrossbows[i].Renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            }
         }
 
         private void TickSink(float deltaTime)
@@ -325,6 +417,11 @@ namespace KnightTower.Towers
             if (_sinkTimer >= _sinkDuration)
             {
                 _renderer.gameObject.SetActive(false);
+                for (int i = 0; i < _activeCrossbows.Length; i++)
+                {
+                    _activeCrossbows[i].gameObject.SetActive(false);
+                }
+
                 _sinkTimer = -1f;
                 return;
             }
@@ -332,7 +429,13 @@ namespace KnightTower.Towers
             _sinkTimer += deltaTime;
             float t = _sinkDuration > 0f ? Mathf.Clamp01(_sinkTimer / _sinkDuration) : 1f;
             float shake = Mathf.Sin(_sinkTimer * _sinkShakeFrequency * Mathf.PI * 2f) * _sinkShake * (1f - t);
-            body.localPosition = _sinkStartPosition + new Vector3(shake, -_sinkDepth * t * t, 0f);
+            Vector3 sinkOffset = new Vector3(shake, -_sinkDepth * t * t, 0f);
+            body.localPosition = _sinkStartPosition + sinkOffset;
+
+            for (int i = 0; i < _activeCrossbows.Length; i++)
+            {
+                _activeCrossbows[i].transform.localPosition = _crossbowSinkStartPositions[i] + sinkOffset;
+            }
 
             _sinkDustTimer -= deltaTime;
 

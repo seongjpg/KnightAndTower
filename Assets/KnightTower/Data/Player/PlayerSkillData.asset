@@ -25,11 +25,10 @@ MonoBehaviour:
   _slamRadius: 2
   _slamDamageRate: 1.5
   _slamStunDuration: 1
-  _slamTipDistance: 1.1
-  _slamTipRadius: 0.9
+  _slamStunRadius: 0.9
   _slamCooldown: 6
   _slamAggro: 50
-  _enhancedSlamDamageRate: 3
+  _enhancedSlamDamageRate: 5
   _enhancedSlamStunDuration: 1.5
   _lanceLength: 4
   _lanceWidth: 1
@@ -38,13 +37,12 @@ MonoBehaviour:
   _lanceAggro: 50
   _enhancedLanceLength: 6
   _enhancedLanceWidth: 1.25
-  _enhancedLanceDamageRate: 2.5
-  _passiveChargeTime: 2
-  _passiveIdleReleaseTime: 2
-  _passiveSpeedRate: 1.5
-  _passiveTurnRate: 2.2
-  _passivePushRadius: 1.5
-  _passivePushDamageRate: 0.5
-  _passivePushAggro: 30
-  _passivePushKnockback: 7.5
-  _passivePushInterval: 1
+  _enhancedLanceDamageRate: 3
+  _chargeCooldown: 3
+  _chargeIdleReleaseTime: 2
+  _chargeSpeedRate: 1.5
+  _chargePushRadius: 1.25
+  _chargePushDamageRate: 0.25
+  _chargePushAggro: 20
+  _chargePushKnockback: 6
+  _chargePushInterval: 1

@@ -26,7 +26,12 @@ MonoBehaviour:
   _contactInterval: 0.5
   _contactDamageRate: 0.2
   _bodySprite: {fileID: -568512871, guid: 4c1ac6dbace79814097905fe5ff97e53, type: 3}
-  _bodyWidth: 4
+  _bodyWidth: 2.5
   _dustSprite: {fileID: -1990014683716829259, guid: 59d30bb756e9b024a93af35adb34bbee, type: 3}
   _dustSize: 0.7
+  _crossbowSprite: {fileID: 0}
+  _crossbowLength: 1
+  _crossbowAnimator: {fileID: 0}
+  _crossbowOffset: {x: 0, y: 0.6}
+  _crossbowMuzzleDistance: 0.5
   _waveClearHealRatio: 0.3

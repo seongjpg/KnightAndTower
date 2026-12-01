@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _displayName: "\uB300\uD3EC"
   _description: "\uB9C8\uC6B0\uC2A4 \uC704\uCE58 \uC8FC\uBCC0 \uAD11\uC5ED \uD53C\uD574"
-  _cooldown: 8
+  _cooldown: 7
   _damageRate: 2.5
   _icon: {fileID: 21300000, guid: de2f830b98517134a8bb2b2ef1371a3d, type: 3}
-  _radius: 2
+  _radius: 2.5

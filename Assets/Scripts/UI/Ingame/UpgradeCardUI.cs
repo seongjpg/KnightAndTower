@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KnightTower.Core;
 using KnightTower.Data;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace KnightTower.UI.InGame
@@ -62,6 +63,7 @@ namespace KnightTower.UI.InGame
             }
 
             _root.SetActive(true);
+            ClearSelection();
         }
 
         public void Hide()
@@ -79,7 +81,17 @@ namespace KnightTower.UI.InGame
 
         private void HandleSlotClicked(int index)
         {
+            ClearSelection();
             CardChosen?.Invoke(index);
+        }
+
+        // 클릭한 카드 버튼이 선택된 채로 남으면 Space(돌진 키)가 UI 제출로 읽혀 다음 카드가 저절로 골라지므로 선택을 비운다
+        private static void ClearSelection()
+        {
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
         }
     }
 }

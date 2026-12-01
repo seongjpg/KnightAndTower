@@ -14,4 +14,51 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _note: "\uC544\uB798 \uC800\uC791\uBB3C\uC740 \uAC01 \uB77C\uC774\uC120\uC2A4\uC758
     \uC800\uC791\uC790 \uD45C\uC2DC \uC870\uAC74\uC5D0 \uB530\uB77C \uD45C\uAE30\uD569\uB2C8\uB2E4."
-  _entries: []
+  _entries:
+  - _workName: Game-icons.net Icons
+    _author: Lorc, Delapouite & contributors
+    _license: CC BY 3.0
+    _sourceUrl: https://game-icons.net/
+    _usage: Card / Skill Icon / UI Icon
+  - _workName: Spire - Tower Pack 3
+    _author: Foozle (David)
+    _license: CC0 1.0 Universal
+    _sourceUrl: https://foozlecc.itch.io/spire-tower-pack-3
+    _usage: Tower Asset
+  - _workName: Dungeon Characters 2D
+    _author: PONETI
+    _license: Standard Unity Asset Store EULA
+    _sourceUrl: https://assetstore.unity.com/packages/2d/characters/dungeon-characters-2d-260797
+    _usage: Enemy Assets
+  - _workName: Rocky Background
+    _author: Blackwolfdave
+    _license: CC0
+    _sourceUrl: https://opengameart.org/content/rocky-background
+    _usage: Card Background
+  - _workName: Space background
+    _author: Cuzco
+    _license: CC0
+    _sourceUrl: https://opengameart.org/content/space-background
+    _usage: Card Background
+  - _workName: 2d Lost Garden Zelda style tiles resized to 32x32 with additions
+    _author: Daniel Cook, Jetrel, Saphy (TMW), Zabin
+    _license: CC BY 3.0
+    _sourceUrl: https://opengameart.org/content/2d-lost-garden-zelda-style-tiles-resized-to-32x32-with-additions
+    _usage: Map Tile
+  - _workName: Card Game Sounds
+    _author: Epic Sounds and FX
+    _license: Standard Unity Asset Store EULA
+    _sourceUrl: https://assetstore.unity.com/packages/audio/sound-fx/card-game-sounds-112743
+    _usage: VFX
+  - _workName: " \uBB34\uB8CC \uD6A8\uACFC\uC74C,\uADC0\uC5EC\uC6B4 \uBFC5\uBFC5
+      \uD6A8\uACFC\uC74C,\uB3D9\uC791 \uBAA8\uC158 \uC6C0\uC9C1\uC774\uB294 \uCE74\uD230
+      \uC560\uB2C8 \uD6A8\uACFC\uC74C | \uBD09\uBD09\uBBA4\uC9C1"
+    _author: "\uBD09\uBD09\uBBA4\uC9C1bongbongmusic"
+    _license: Free to use per creator's terms (No redistribution)
+    _sourceUrl: https://www.youtube.com/watch?v=BlmezHTpyfA
+    _usage: VFX
+  - _workName: https://ateliermagicae.itch.io/atelier-magicae-music-library-the-forest-of-sleeping-gods
+    _author: Atelier Magicae
+    _license: Atelier Magicae Royalty-Free Music/SFX License
+    _sourceUrl: https://ateliermagicae.itch.io/
+    _usage: VFX

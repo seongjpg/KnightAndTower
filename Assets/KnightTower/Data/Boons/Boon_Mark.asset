@@ -14,6 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _displayName: "\uD45C\uC2DD \uAC15\uD654"
   _description: "\uB79C\uC2A4 \uC5B4\uD0DD \uCFE8\uD0C0\uC784 \uAC10\uC18C"
-  _baseCooldownReduction: 2
+  _baseCooldownReduction: 2.5
   _reductionPerLevel: 0.5
-  _minCooldown: 3

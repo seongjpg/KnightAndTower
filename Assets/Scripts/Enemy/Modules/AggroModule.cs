@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace KnightTower.Enemies
@@ -23,12 +23,15 @@ namespace KnightTower.Enemies
         float multiplier = 1f;
         float lastGainTime = float.NegativeInfinity;
         float rollTimer;
+        float tauntedSince;
 
         public float Gauge { get; private set; }
         public float Max => max;
         public float Ratio => max > 0f ? Gauge / max : 0f;
         /// <summary>현재 판정 결과가 플레이어인가(= 도발 상태)</summary>
         public bool IsTaunted { get; private set; }
+        /// <summary>도발 상태가 끊기지 않고 이어진 시간(초). 도발 상태가 아니면 0 (보스 어그로 떨치기)</summary>
+        public float TauntedDuration => IsTaunted ? Time.time - tauntedSince : 0f;
 
         /// <summary>추격·공격 대상. 도발 상태여도 플레이어가 없으면 타워.</summary>
         public ITargetable CurrentTarget =>
@@ -64,7 +67,7 @@ namespace KnightTower.Enemies
             rollTimer = rollInterval;
         }
 
-        /// <summary>게이지 0 + 타워로 복귀(보스 분노의 포효).</summary>
+        /// <summary>게이지 0 + 타워로 복귀(보스 분노의 포효·어그로 떨치기).</summary>
         public void ClearAggro()
         {
             Gauge = 0f;
@@ -102,6 +105,7 @@ namespace KnightTower.Enemies
         {
             if (!force && IsTaunted == value) return;
             IsTaunted = value;
+            if (value) tauntedSince = Time.time;
             TauntChanged?.Invoke(value);
         }
     }

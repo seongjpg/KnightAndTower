@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace KnightTower.Players
 {
-    // Input System 액션을 코드로 만들고 이동·조준·스킬·타워 특수능력 입력을 읽는다
+    // Input System 액션을 코드로 만들고 이동·조준·스킬·돌진·타워 특수능력 입력을 읽는다
     public class PlayerInputReader
     {
         private readonly InputAction _move;
@@ -12,6 +12,7 @@ namespace KnightTower.Players
         private readonly InputAction _shield;
         private readonly InputAction _slam;
         private readonly InputAction _lance;
+        private readonly InputAction _charge;
         private readonly InputAction _towerSkill;
 
         public PlayerInputReader()
@@ -28,6 +29,7 @@ namespace KnightTower.Players
             _shield = new InputAction("Shield", InputActionType.Button, "<Mouse>/rightButton");
             _slam = new InputAction("Slam", InputActionType.Button, "<Keyboard>/e");
             _lance = new InputAction("Lance", InputActionType.Button, "<Keyboard>/shift");
+            _charge = new InputAction("Charge", InputActionType.Button, "<Keyboard>/space");
             _towerSkill = new InputAction("TowerSkill", InputActionType.Button, "<Keyboard>/q");
         }
 
@@ -37,6 +39,7 @@ namespace KnightTower.Players
         public bool IsShieldHeld => _shield.IsPressed();
         public bool WasSlamPressed => _slam.WasPressedThisFrame();
         public bool WasLancePressed => _lance.WasPressedThisFrame();
+        public bool WasChargePressed => _charge.WasPressedThisFrame();
         public bool WasTowerSkillPressed => _towerSkill.WasPressedThisFrame();
         public bool IsTowerSkillHeld => _towerSkill.IsPressed();
         public bool WasTowerSkillReleased => _towerSkill.WasReleasedThisFrame();
@@ -49,6 +52,7 @@ namespace KnightTower.Players
             _shield.Enable();
             _slam.Enable();
             _lance.Enable();
+            _charge.Enable();
             _towerSkill.Enable();
         }
 
@@ -60,6 +64,7 @@ namespace KnightTower.Players
             _shield.Disable();
             _slam.Disable();
             _lance.Disable();
+            _charge.Disable();
             _towerSkill.Disable();
         }
 
@@ -71,6 +76,7 @@ namespace KnightTower.Players
             _shield.Dispose();
             _slam.Dispose();
             _lance.Dispose();
+            _charge.Dispose();
             _towerSkill.Dispose();
         }
     }

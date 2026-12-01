@@ -15,8 +15,6 @@ MonoBehaviour:
   _displayName: "\uB098\uBE44\uCC98\uB7FC \uB0A0\uC544\uC11C"
   _description: "\uCC0D\uAE30 \uAE30\uC808 \uC2DC\uAC04\xB7\uD53C\uD574 \uC99D\uAC00"
   _baseStunBonus: 0.5
-  _stunBonusPerLevel: 0.25
-  _maxStunBonus: 2
+  _stunBonusPerLevel: 0.5
   _baseDamageBonus: 0.25
   _damageBonusPerLevel: 0.15
-  _maxDamageBonus: 1

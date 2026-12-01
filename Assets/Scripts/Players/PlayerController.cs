@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace KnightTower.Players
 {
-    // 입력을 모델·스킬·타워 특수능력에 넘기고 Rigidbody2D 이동(타워 벽과 물리 충돌), 뷰 갱신, 적 시스템과의 연결을 맡는다
+    // 입력을 모델·스킬·돌진·타워 특수능력에 넘기고 Rigidbody2D 이동(타워 벽과 물리 충돌), 뷰 갱신, 적 시스템과의 연결을 맡는다
     [RequireComponent(typeof(Rigidbody2D), typeof(Health), typeof(CircleCollider2D))]
     public class PlayerController : MonoBehaviour, ITargetable
     {
@@ -28,7 +28,7 @@ namespace KnightTower.Players
         private ShieldSkill _shield;
         private SlamSkill _slam;
         private LanceSkill _lance;
-        private PassiveSkill _passive;
+        private ChargeSkill _charge;
         private PlayerDamageReceiver _damageReceiver;
 
         public event Action Died;
@@ -42,7 +42,8 @@ namespace KnightTower.Players
         public ShieldSkill Shield => _shield;
         public SlamSkill Slam => _slam;
         public LanceSkill Lance => _lance;
-        public PassiveSkill Passive => _passive;
+        public ChargeSkill Charge => _charge;
+        public bool IsChargeEnabled => _data.IsChargeEnabled;
         public PlayerDamageReceiver DamageReceiver => _damageReceiver;
         public PlayerSkillData SkillData => _skillData;
         public float LanceCooldown => _model.GetLanceCooldown(_skillData.LanceCooldown);
@@ -71,7 +72,7 @@ namespace KnightTower.Players
             _shield = new ShieldSkill(context);
             _slam = new SlamSkill(context);
             _lance = new LanceSkill(context);
-            _passive = new PassiveSkill(context);
+            _charge = new ChargeSkill(context);
             _damageReceiver = new PlayerDamageReceiver(_model, _health, _shield, _skillData, gameObject);
         }
 
@@ -82,8 +83,8 @@ namespace KnightTower.Players
             EnemyEvents.Died += HandleEnemyDied;
             _shield.Raised += HandleShieldRaised;
             _shield.Lowered += HandleShieldLowered;
-            _passive.Activated += HandlePassiveActivated;
-            _passive.Deactivated += HandlePassiveDeactivated;
+            _charge.Activated += HandleChargeActivated;
+            _charge.Deactivated += HandleChargeDeactivated;
             BattleTargets.RegisterPlayer(this);
 
             if (!_model.IsDead)
@@ -99,8 +100,8 @@ namespace KnightTower.Players
             EnemyEvents.Died -= HandleEnemyDied;
             _shield.Raised -= HandleShieldRaised;
             _shield.Lowered -= HandleShieldLowered;
-            _passive.Activated -= HandlePassiveActivated;
-            _passive.Deactivated -= HandlePassiveDeactivated;
+            _charge.Activated -= HandleChargeActivated;
+            _charge.Deactivated -= HandleChargeDeactivated;
             BattleTargets.Unregister(this);
             _input.Disable();
         }
@@ -126,7 +127,7 @@ namespace KnightTower.Players
 
             float deltaTime = Time.deltaTime;
             _model.Position = _rigidbody.position;
-            _model.MoveInput = _passive.FilterMoveInput(_input.Move);
+            _model.MoveInput = _input.Move;
             UpdateAim();
             _view.SetAim(_model.AimDirection);
             _view.SetMoving(_model.MoveInput.sqrMagnitude > 0.01f ? 1f : 0f);
@@ -135,6 +136,11 @@ namespace KnightTower.Players
             _slam.Tick(deltaTime);
             _lance.Tick(deltaTime);
             _shield.Tick(_input.IsShieldHeld, deltaTime);
+
+            if (_input.WasChargePressed)
+            {
+                ToggleCharge();
+            }
 
             if (_input.WasSlamPressed)
             {
@@ -153,7 +159,7 @@ namespace KnightTower.Players
                 BasicAttacked?.Invoke();
             }
 
-            _passive.Tick(_model.MoveInput, _shield.IsActive, deltaTime);
+            _charge.Tick(_model.MoveInput, deltaTime);
             UpdateTowerSkillInput();
         }
 
@@ -164,16 +170,8 @@ namespace KnightTower.Players
                 return;
             }
 
-            Vector2 target = _model.MoveInput * _model.MoveSpeed;
-
-            if (!_passive.IsActive)
-            {
-                _rigidbody.velocity = target;
-                return;
-            }
-
-            float turn = Mathf.Min(1f, _skillData.PassiveTurnRate * Time.fixedDeltaTime);
-            _rigidbody.velocity = Vector2.Lerp(_rigidbody.velocity, target * _skillData.PassiveSpeedRate, turn);
+            float speedRate = _charge.IsActive ? _skillData.ChargeSpeedRate : 1f;
+            _rigidbody.velocity = _model.MoveInput * _model.MoveSpeed * speedRate;
         }
 
         public void AddExperience(float amount)
@@ -214,7 +212,7 @@ namespace KnightTower.Players
             }
         }
 
-        // 찍기는 방패를 내리고 패시브를 초기화한다. 패시브 중이면 강화 찍기
+        // 찍기는 방패를 내리고 돌진을 끈다. 돌진 중이면 강화 찍기
         private void UseSlam()
         {
             if (!_slam.IsReady)
@@ -222,15 +220,15 @@ namespace KnightTower.Players
                 return;
             }
 
-            bool isEnhanced = _passive.IsActive;
+            bool isEnhanced = _charge.IsActive;
             _shield.Cancel();
-            _passive.Reset();
+            _charge.Cancel();
             _slam.TryUse(isEnhanced);
             _view.ShowSlam(_model.Position, _skillData.SlamRadius, _skillData.SlamStunRadius, isEnhanced);
             Slammed?.Invoke(isEnhanced);
         }
 
-        // 랜스 어택은 방패를 내리지만 패시브는 유지한다. 패시브 중이면 강화 랜스 어택
+        // 랜스 어택은 방패를 내리지만 돌진은 유지한다. 돌진 중이면 강화 랜스 어택
         private void UseLance()
         {
             if (!_lance.IsReady)
@@ -238,11 +236,31 @@ namespace KnightTower.Players
                 return;
             }
 
-            bool isEnhanced = _passive.IsActive;
+            bool isEnhanced = _charge.IsActive;
             _shield.Cancel();
             _lance.TryUse(isEnhanced);
             _view.ShowLance(_lance.LastOrigin, _lance.LastDirection, _lance.LastLength, _lance.LastWidth, isEnhanced);
             Lanced?.Invoke(isEnhanced);
+        }
+
+        // Space로 돌진을 켜고 끈다. PlayerData에서 꺼 두면 무시하고, 방패를 든 동안에는 켜지지 않는다
+        private void ToggleCharge()
+        {
+            if (!_data.IsChargeEnabled)
+            {
+                return;
+            }
+
+            if (_charge.IsActive)
+            {
+                _charge.Cancel();
+                return;
+            }
+
+            if (!_shield.IsActive)
+            {
+                _charge.TryActivate();
+            }
         }
 
         // Q를 누르면 조준 시작, 누르는 동안 조준 갱신, 떼면 타워 특수능력 발동
@@ -285,7 +303,7 @@ namespace KnightTower.Players
 
         private void HandleShieldRaised()
         {
-            _passive.Reset();
+            _charge.Cancel();
             _view.SetShield(true);
         }
 
@@ -294,15 +312,14 @@ namespace KnightTower.Players
             _view.SetShield(false);
         }
 
-        private void HandlePassiveActivated(Vector2 direction)
+        private void HandleChargeActivated()
         {
-            _rigidbody.velocity = direction * _model.MoveSpeed * _skillData.PassiveSpeedRate;
-            _view.SetPassive(true, _skillData.PassivePushRadius);
+            _view.SetCharge(true, _skillData.ChargePushRadius);
         }
 
-        private void HandlePassiveDeactivated()
+        private void HandleChargeDeactivated()
         {
-            _view.SetPassive(false, 0f);
+            _view.SetCharge(false, 0f);
         }
 
         private void HandleDamaged(DamageInfo info, float applied)
@@ -316,7 +333,7 @@ namespace KnightTower.Players
         private void HandleDied()
         {
             _shield.Cancel();
-            _passive.Reset();
+            _charge.Cancel();
 
             if (_tower != null)
             {

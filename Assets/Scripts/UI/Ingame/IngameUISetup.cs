@@ -474,7 +474,7 @@ namespace KnightTower.EditorTools
             return view;
         }
 
-        // 원형 타워 체력 오른쪽: 기사 체력(초록)·경험치(파랑) 막대와 레벨, 그 아래 스킬 슬롯 5칸(기본 공격·찍기 | 방패·랜스·패시브)과 특수능력 글자. 타워 특수능력(Q)은 원형 타워 체력 가운데
+        // 원형 타워 체력 오른쪽: 기사 체력(초록)·경험치(파랑) 막대와 레벨, 그 아래 스킬 슬롯 5칸(기본 공격·찍기 | 방패·랜스·돌진)과 특수능력 글자. 타워 특수능력(Q)은 원형 타워 체력 가운데
         private static PlayerStatusUI BuildPlayerPanel(Transform root)
         {
             RectTransform panel = CreateRect(root, "PlayerPanel", Vector2.zero, Vector2.zero);
@@ -488,14 +488,14 @@ namespace KnightTower.EditorTools
             CooldownSlotUI slam = CreateSlot(panel, "SlamSlot", "E", "찍기", new Vector2(SkillSlotX + SkillSlotStep, SkillSlotY), SkillSlotSize);
             CooldownSlotUI shield = CreateSlot(panel, "ShieldSlot", "우클릭", "방패", new Vector2(SkillSlotX + SkillSlotStep * 2f + 12f, SkillSlotY), SkillSlotSize);
             CooldownSlotUI lance = CreateSlot(panel, "LanceSlot", "Shift", "랜스", new Vector2(SkillSlotX + SkillSlotStep * 3f + 12f, SkillSlotY), SkillSlotSize);
-            CooldownSlotUI passive = CreateSlot(panel, "PassiveSlot", "A·D", "패시브", new Vector2(SkillSlotX + SkillSlotStep * 4f + 12f, SkillSlotY), SkillSlotSize);
+            CooldownSlotUI charge = CreateSlot(panel, "ChargeSlot", "Space", "돌진", new Vector2(SkillSlotX + SkillSlotStep * 4f + 12f, SkillSlotY), SkillSlotSize);
 
             Text boon = CreateText(panel, "BoonText", "특수능력 없음", 20, new Vector2(SkillSlotX, SkillSlotY - SkillSlotSize - 8f), new Vector2(520f, 28f), TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.35f));
             AddOutline(boon);
 
             PlayerStatusUI view = panel.gameObject.AddComponent<PlayerStatusUI>();
             SetReferences(view, ("_levelText", level), ("_experienceGauge", experience), ("_healthGauge", health),
-                ("_basicAttackSlot", basicAttack), ("_shieldSlot", shield), ("_slamSlot", slam), ("_lanceSlot", lance), ("_passiveSlot", passive),
+                ("_basicAttackSlot", basicAttack), ("_shieldSlot", shield), ("_slamSlot", slam), ("_lanceSlot", lance), ("_chargeSlot", charge),
                 ("_boonText", boon));
             return view;
         }
