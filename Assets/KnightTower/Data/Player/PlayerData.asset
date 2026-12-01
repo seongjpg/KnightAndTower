@@ -15,8 +15,9 @@ MonoBehaviour:
   _maxHealth: 400
   _moveSpeed: 4
   _aggroGain: 1
-  _attackPower: 8
+  _attackPower: 12
   _bodyRadius: 0.4
+  _isChargeEnabled: 1
   _maxBoonUpgradeCount: 5
   _baseRequiredExperience: 100
   _requiredExperienceGrowth: 1.2

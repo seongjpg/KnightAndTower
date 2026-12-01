@@ -156,6 +156,9 @@ MonoBehaviour:
   _destroyedColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   _hitFlashDuration: 0.1
   _motion: {fileID: 125014767}
+  _crossbow: {fileID: 0}
+  _crossbowPlaceholderColor: {r: 1, g: 1, b: 1, a: 0}
+  _crossbowSortingOffset: 1
   _dustColor: {r: 0.85, g: 0.8, b: 0.7, a: 0.9}
   _dustPoolSize: 24
   _dustLifetime: 0.5
@@ -12028,7 +12031,7 @@ MonoBehaviour:
   _motion: {fileID: 1942783131}
   _weapon: {fileID: 1725147874}
   _shieldVisual: {fileID: 1775776318}
-  _passiveVisual: {fileID: 974960375}
+  _chargeVisual: {fileID: 974960375}
   _attackArea: {fileID: 1097040021}
   _slamArea: {fileID: 90439101}
   _slamStunArea: {fileID: 1748460576}
@@ -13130,12 +13133,12 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 1.78, y: 2.9}
-      - {x: 2, y: -1}
-      - {x: -2, y: -1}
-      - {x: -1.78, y: 2.9}
-      - {x: -1, y: 5.5}
-      - {x: 1, y: 5.5}
+    - - {x: 1.1987708, y: 2.9}
+      - {x: 1.3695142, y: -0.26114917}
+      - {x: -1.3892167, y: -0.26114988}
+      - {x: -1.2677302, y: 2.8211894}
+      - {x: -0.7734191, y: 4.672487}
+      - {x: 0.83252716, y: 4.6724873}
   m_UseDelaunayMesh: 0
 --- !u!114 &1428817217 stripped
 MonoBehaviour:

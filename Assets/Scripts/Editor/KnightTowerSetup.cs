@@ -230,6 +230,14 @@ namespace KnightTower.EditorTools
                 roar.resetAllEnemies = true; roar.duration = 1.5f;
                 Dirty(roar);
             }
+            var shakeOff = LoadOrCreate<ShakeOffPattern>(BossDir + "/Boss_ShakeOff.asset", overwrite, out bool newShakeOff);
+            if (newShakeOff)
+            {
+                shakeOff.displayName = "어그로 떨치기"; shakeOff.cooldown = 8f; shakeOff.initialDelay = 0f;
+                shakeOff.requiredTauntTime = 5f; shakeOff.telegraphTime = 1f; shakeOff.telegraphRadius = 2.5f;
+                shakeOff.recoverTime = 0.5f;
+                Dirty(shakeOff);
+            }
 
             // 프리팹
             EnemyPrefab(goblin, new Color(0.40f, 0.75f, 0.30f), overwrite);
@@ -241,9 +249,10 @@ namespace KnightTower.EditorTools
                 var module = boss.AddComponent<BossPatternModule>();
                 var so = new SerializedObject(module);
                 var list = so.FindProperty("patterns");
-                list.arraySize = 2;
-                list.GetArrayElementAtIndex(0).objectReferenceValue = slam;
-                list.GetArrayElementAtIndex(1).objectReferenceValue = charge;
+                list.arraySize = 3;
+                list.GetArrayElementAtIndex(0).objectReferenceValue = shakeOff;
+                list.GetArrayElementAtIndex(1).objectReferenceValue = slam;
+                list.GetArrayElementAtIndex(2).objectReferenceValue = charge;
                 var triggers = so.FindProperty("hpTriggers");
                 triggers.arraySize = 2;
                 SetTrigger(triggers.GetArrayElementAtIndex(0), 0.5f, roar);

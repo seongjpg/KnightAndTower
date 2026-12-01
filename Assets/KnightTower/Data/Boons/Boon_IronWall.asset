@@ -15,6 +15,5 @@ MonoBehaviour:
   _displayName: "\uCCA0\uBCBD"
   _description: "\uB3C4\uBC1C \uC0C1\uD0DC \uC801\uC5D0\uAC8C \uBC1B\uB294 \uD53C\uD574
     \uAC10\uC18C"
-  _baseReduction: 0.3
-  _reductionPerLevel: 0.05
-  _maxReduction: 0.6
+  _baseReduction: 0.4
+  _reductionPerLevel: 0.07

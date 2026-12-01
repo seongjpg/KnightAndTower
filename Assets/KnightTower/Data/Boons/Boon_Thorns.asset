@@ -15,6 +15,5 @@ MonoBehaviour:
   _displayName: "\uAC00\uC2DC \uAC11\uC637"
   _description: "\uBC1B\uC740 \uADFC\uC811 \uD53C\uD574\uC758 \uC77C\uBD80\uB97C
     \uBC18\uC0AC"
-  _baseReflectRate: 0.2
+  _baseReflectRate: 0.5
   _reflectRatePerLevel: 0.1
-  _maxReflectRate: 1
