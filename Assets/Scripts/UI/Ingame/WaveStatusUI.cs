@@ -1,4 +1,5 @@
 ﻿using KnightTower.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,9 +8,9 @@ namespace KnightTower.UI.InGame
     // 웨이브 HUD. 현재/총 웨이브, 남은 적, 다음 웨이브까지 남은 준비 시간을 표시한다
     public class WaveStatusUI : MonoBehaviour
     {
-        [SerializeField] private Text _waveText;
-        [SerializeField] private Text _remainingText;
-        [SerializeField] private Text _readyText;
+        [SerializeField] private TMP_Text _waveText; // 웹 빌드에서 큰 한글이 안 보이는 문제로 TMP 사용
+        [SerializeField] private TMP_Text _remainingText;
+        [SerializeField] private TMP_Text _readyText;
 
         private int _shownWave = -1;
         private int _shownTotal = -1;

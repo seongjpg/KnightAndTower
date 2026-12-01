@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using KnightTower.Core;
 using KnightTower.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,7 +13,7 @@ namespace KnightTower.UI.InGame
     public class UpgradeCardUI : MonoBehaviour
     {
         [SerializeField] private GameObject _root;
-        [SerializeField] private Text _titleText;
+        [SerializeField] private TMP_Text _titleText; // 웹 빌드에서 큰 한글이 안 보이는 문제로 TMP 사용
         [SerializeField] private UpgradeCardSlotUI[] _slots;
 
         public event Action<int> CardChosen;

@@ -8,6 +8,7 @@ using KnightTower.Players;
 using KnightTower.Towers;
 using KnightTower.UI;
 using KnightTower.UI.InGame;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -292,13 +293,13 @@ namespace KnightTower.EditorTools
             overlay.raycastTarget = true;
 
             Vector2 topCenter = new Vector2(0.5f, 1f);
-            Text title = CreateText(overlay.transform, "Title", "레벨 업! 강화를 하나 고르세요", 44, Vector2.zero, new Vector2(1200f, 60f), TextAnchor.MiddleCenter, Color.white);
+            TextMeshProUGUI title = CreateTmpText(overlay.transform, "Title", "레벨 업! 강화를 하나 고르세요", 44, Vector2.zero, new Vector2(1200f, 60f), Color.white);
             RectTransform titleRect = title.rectTransform;
             titleRect.anchorMin = topCenter;
             titleRect.anchorMax = topCenter;
             titleRect.pivot = topCenter;
             titleRect.anchoredPosition = new Vector2(0f, -110f);
-            title.fontStyle = FontStyle.Bold;
+            title.fontStyle = FontStyles.Bold;
             AddOutline(title);
 
             UpgradeCardSlotUI[] slots = new UpgradeCardSlotUI[3];
@@ -368,15 +369,15 @@ namespace KnightTower.EditorTools
             descriptionRect.offsetMin = new Vector2(18f, 18f);
             descriptionRect.offsetMax = new Vector2(-18f, 190f);
 
-            Text title = CreateText(namePanel.transform, "NameText", "Card Name", 46, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Color.white);
+            TextMeshProUGUI title = CreateTmpText(namePanel.transform, "NameText", "Card Name", 46, Vector2.zero, Vector2.zero, Color.white);
             Stretch(title.rectTransform);
-            title.fontStyle = FontStyle.Bold;
+            title.fontStyle = FontStyles.Bold;
             AddOutline(title);
 
-            Text description = CreateText(descriptionPanel.transform, "DescriptionText", "Subscribe card ability", 30, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Color.white);
+            TextMeshProUGUI description = CreateTmpText(descriptionPanel.transform, "DescriptionText", "Subscribe card ability", 30, Vector2.zero, Vector2.zero, Color.white);
             Inset(description.rectTransform, 20f, 20f, 16f, 16f);
-            description.horizontalOverflow = HorizontalWrapMode.Wrap;
-            description.verticalOverflow = VerticalWrapMode.Truncate;
+            description.enableWordWrapping = true;
+            description.overflowMode = TextOverflowModes.Truncate;
             AddOutline(description);
 
             UpgradeCardSlotUI slot = frame.gameObject.AddComponent<UpgradeCardSlotUI>();
@@ -443,9 +444,9 @@ namespace KnightTower.EditorTools
             panel.pivot = topCenter;
             panel.anchoredPosition = new Vector2(0f, -14f);
 
-            Text wave = CreateText(panel, "WaveText", "WAVE 1 / 10", 34, new Vector2(0f, 0f), new Vector2(600f, 44f), TextAnchor.MiddleCenter, Color.white);
-            Text remaining = CreateText(panel, "RemainingText", "남은 적 0", 22, new Vector2(0f, -46f), new Vector2(600f, 30f), TextAnchor.MiddleCenter, Color.white);
-            Text ready = CreateText(panel, "ReadyText", "다음 웨이브까지 5", 24, new Vector2(0f, -80f), new Vector2(600f, 32f), TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.35f));
+            TextMeshProUGUI wave = CreateTmpText(panel, "WaveText", "WAVE 1 / 10", 34, new Vector2(0f, 0f), new Vector2(600f, 44f), Color.white);
+            TextMeshProUGUI remaining = CreateTmpText(panel, "RemainingText", "남은 적 0", 22, new Vector2(0f, -46f), new Vector2(600f, 30f), Color.white);
+            TextMeshProUGUI ready = CreateTmpText(panel, "ReadyText", "다음 웨이브까지 5", 24, new Vector2(0f, -80f), new Vector2(600f, 32f), new Color(1f, 0.85f, 0.35f));
             AddOutline(wave);
             AddOutline(remaining);
             AddOutline(ready);
@@ -575,7 +576,30 @@ namespace KnightTower.EditorTools
             return gauge;
         }
 
-        private static void AddOutline(Text text)
+        // 크게 쓰는 글자(카드, 웨이브)는 TMP로 만든다. 레거시 Text는 웹 빌드에서 큰 크기의 한글이 그려지지 않는다
+        private static TextMeshProUGUI CreateTmpText(Transform parent, string name, string content, int fontSize, Vector2 position, Vector2 size, Color color)
+        {
+            GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = TopLeft;
+            rect.anchorMax = TopLeft;
+            rect.pivot = TopLeft;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+            text.font = UIFont.Font;
+            text.fontSize = fontSize;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = color;
+            text.text = content;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static void AddOutline(Graphic text)
         {
             text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.85f);
         }

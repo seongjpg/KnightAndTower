@@ -156,7 +156,7 @@ MonoBehaviour:
   _destroyedColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   _hitFlashDuration: 0.1
   _motion: {fileID: 125014767}
-  _crossbow: {fileID: 0}
+  _crossbows: []
   _crossbowPlaceholderColor: {r: 1, g: 1, b: 1, a: 0}
   _crossbowSortingOffset: 1
   _dustColor: {r: 0.85, g: 0.8, b: 0.7, a: 0.9}
@@ -11777,6 +11777,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UpgradeCardPopup
       objectReference: {fileID: 0}
+    - target: {fileID: 6998976770990703290, guid: 79452299072d19245a5b0a7390ba2edd, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12742,9 +12746,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1487418745123517215, guid: 90d74bf6d41302f4ca38bef10f07e150, type: 3}
+      propertyPath: m_fontStyle
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2129050696146641999, guid: 90d74bf6d41302f4ca38bef10f07e150, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 3527378553368904670, guid: 90d74bf6d41302f4ca38bef10f07e150, type: 3}
       propertyPath: m_Name
       value: InGameUI
+      objectReference: {fileID: 0}
+    - target: {fileID: 4263673914860835732, guid: 90d74bf6d41302f4ca38bef10f07e150, type: 3}
+      propertyPath: m_fontStyle
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5506855584298051891, guid: 90d74bf6d41302f4ca38bef10f07e150, type: 3}
       propertyPath: m_Pivot.x
@@ -12842,6 +12858,10 @@ PrefabInstance:
       propertyPath: _upgradeCards
       value: 
       objectReference: {fileID: 1827413466}
+    - target: {fileID: 7066587391721960800, guid: 90d74bf6d41302f4ca38bef10f07e150, type: 3}
+      propertyPath: m_fontStyle
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

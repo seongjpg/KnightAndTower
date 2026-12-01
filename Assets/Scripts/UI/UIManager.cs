@@ -1,5 +1,6 @@
 ﻿using KnightTower.Core;
 using KnightTower.UI.InGame;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,7 @@ namespace KnightTower.UI
         private void Awake()
         {
             ApplyFont(GetComponentsInChildren<Text>(true));
+            ApplyTmpFont(GetComponentsInChildren<TMP_Text>(true));
             LocalizedText.BindChildren(transform, HudLabelKeys); // 다국어: 슬롯 이름·조작 키 같은 고정 글자
 
             ApplyFontOutside(_upgradeCards);
@@ -133,7 +135,31 @@ namespace KnightTower.UI
             if (view != null && !view.transform.IsChildOf(transform))
             {
                 ApplyFont(view.GetComponentsInChildren<Text>(true));
+                ApplyTmpFont(view.GetComponentsInChildren<TMP_Text>(true));
                 LocalizedText.BindChildren(view.transform, HudLabelKeys);
+            }
+        }
+
+        // TMP 글자(카드, 웨이브)에 한글 TMP 폰트를 입히고, 붙어 있는 Outline 효과(TMP에는 먹지 않음)를 TMP 외곽선으로 바꾼다
+        private static void ApplyTmpFont(TMP_Text[] texts)
+        {
+            TMP_FontAsset font = UIFont.Font;
+
+            for (int i = 0; i < texts.Length; i++)
+            {
+                if (font != null)
+                {
+                    texts[i].font = font;
+                }
+
+                Outline outline = texts[i].GetComponent<Outline>();
+
+                if (outline != null)
+                {
+                    outline.enabled = false;
+                    texts[i].outlineColor = outline.effectColor;
+                    texts[i].outlineWidth = 0.2f;
+                }
             }
         }
 

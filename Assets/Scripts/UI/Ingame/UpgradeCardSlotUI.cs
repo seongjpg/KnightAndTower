@@ -1,5 +1,6 @@
 ﻿using System;
 using KnightTower.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,9 +10,9 @@ namespace KnightTower.UI.InGame
     [RequireComponent(typeof(Button))]
     public class UpgradeCardSlotUI : MonoBehaviour
     {
-        [SerializeField] private Text _categoryText;
-        [SerializeField] private Text _nameText;
-        [SerializeField] private Text _descriptionText;
+        [SerializeField] private TMP_Text _categoryText; // 웹 빌드에서 큰 한글이 안 보이는 문제로 TMP 사용
+        [SerializeField] private TMP_Text _nameText;
+        [SerializeField] private TMP_Text _descriptionText;
         [SerializeField] private Image _background;
         [SerializeField] private Sprite _playerBackgroundSprite;
         [SerializeField] private Sprite _towerBackgroundSprite;
