@@ -1,11 +1,12 @@
 ﻿using KnightTower.Core;
 using KnightTower.Data;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace KnightTower.UI.InGame
 {
-    // 플레이어 HUD. 레벨·경험치, 체력, 스킬 쿨타임 4칸과 패시브 충전 칸, 특수능력과 레벨, 능력치 레벨을 표시한다. 레벨·특수능력·능력치 글자와 패시브 칸은 비워 두면 건너뛴다
+    // 플레이어 HUD. 레벨·경험치, 체력, 스킬 쿨타임 4칸과 돌진 칸, 특수능력과 레벨, 능력치 레벨을 표시한다. 레벨·특수능력·능력치 글자와 돌진 칸은 비워 두면 건너뛰고, 돌진을 꺼 두면 돌진 칸을 숨긴다
     public class PlayerStatusUI : MonoBehaviour
     {
         [SerializeField] private Text _levelText;
@@ -15,7 +16,8 @@ namespace KnightTower.UI.InGame
         [SerializeField] private CooldownSlotUI _shieldSlot;
         [SerializeField] private CooldownSlotUI _slamSlot;
         [SerializeField] private CooldownSlotUI _lanceSlot;
-        [SerializeField] private CooldownSlotUI _passiveSlot;
+        [FormerlySerializedAs("_passiveSlot")]
+        [SerializeField] private CooldownSlotUI _chargeSlot;
         [SerializeField] private Text _boonText;
         [SerializeField] private Text _statText;
 
@@ -24,6 +26,7 @@ namespace KnightTower.UI.InGame
         private int _shownBoonLevel = -1;
         private int _shownStatKey = -1;
         private int _shownLocVersion = -1;
+        private int _shownChargeEnabled = -1;
 
         public void Refresh(in PlayerHudInfo info)
         {
@@ -49,12 +52,31 @@ namespace KnightTower.UI.InGame
             _slamSlot.Set(info.Slam);
             _lanceSlot.Set(info.Lance);
 
-            if (_passiveSlot != null)
-            {
-                _passiveSlot.Set(info.Passive);
-            }
+            RefreshCharge(info);
             RefreshBoon(info);
             RefreshStats(info);
+        }
+
+        // 사용 여부가 바뀔 때만 칸을 켜고 끈다
+        private void RefreshCharge(in PlayerHudInfo info)
+        {
+            if (_chargeSlot == null)
+            {
+                return;
+            }
+
+            int isEnabled = info.IsChargeEnabled ? 1 : 0;
+
+            if (isEnabled != _shownChargeEnabled)
+            {
+                _shownChargeEnabled = isEnabled;
+                _chargeSlot.gameObject.SetActive(info.IsChargeEnabled);
+            }
+
+            if (info.IsChargeEnabled)
+            {
+                _chargeSlot.Set(info.Charge);
+            }
         }
 
         private void RefreshBoon(in PlayerHudInfo info)

@@ -2,7 +2,7 @@
 
 namespace KnightTower.Data
 {
-    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선, 특수능력 업그레이드 상한, 레벨업 회복 비율, 외형(몸·랜스·방패 그림과 크기)
+    // 플레이어 기본 능력치, 몸 반경, 돌진 사용 여부, 경험치 곡선, 특수능력 업그레이드 상한, 레벨업 회복 비율, 외형(몸·랜스·방패 그림과 크기)
     [CreateAssetMenu(fileName = "PlayerData", menuName = "Knight and Tower/Player Data")]
     public class PlayerData : ScriptableObject
     {
@@ -14,6 +14,9 @@ namespace KnightTower.Data
 
         [Header("판정")]
         [SerializeField] private float _bodyRadius = 0.4f;
+
+        [Header("돌진 (끄면 Space 돌진이 동작하지 않는다)")]
+        [SerializeField] private bool _isChargeEnabled = true;
 
         [Header("특수능력")]
         [SerializeField] private int _maxBoonUpgradeCount = 5;
@@ -38,6 +41,7 @@ namespace KnightTower.Data
         public float AggroGain => _aggroGain;
         public float AttackPower => _attackPower;
         public float BodyRadius => _bodyRadius;
+        public bool IsChargeEnabled => _isChargeEnabled;
         public int MaxBoonUpgradeCount => _maxBoonUpgradeCount;
         public float BaseRequiredExperience => _baseRequiredExperience;
         public float RequiredExperienceGrowth => _requiredExperienceGrowth;

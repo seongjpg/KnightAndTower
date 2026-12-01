@@ -1,8 +1,9 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KnightTower.Data
 {
-    // 플레이어 스킬과 패시브 수치. 피해 비율은 공격력 대비, 거리는 유닛 단위
+    // 플레이어 스킬과 돌진 수치. 피해 비율은 공격력 대비, 거리는 유닛 단위
     [CreateAssetMenu(fileName = "PlayerSkillData", menuName = "Knight and Tower/Player Skill Data")]
     public class PlayerSkillData : ScriptableObject
     {
@@ -44,16 +45,24 @@ namespace KnightTower.Data
         [SerializeField] private float _enhancedLanceWidth = 1.25f;
         [SerializeField] private float _enhancedLanceDamageRate = 2.5f;
 
-        [Header("패시브")]
-        [SerializeField] private float _passiveChargeTime = 2f;
-        [SerializeField] private float _passiveIdleReleaseTime = 2f;
-        [SerializeField] private float _passiveSpeedRate = 1.5f;
-        [SerializeField] private float _passiveTurnRate = 2.2f;
-        [SerializeField] private float _passivePushRadius = 1.5f;
-        [SerializeField] private float _passivePushDamageRate = 0.5f;
-        [SerializeField] private float _passivePushAggro = 30f;
-        [SerializeField] private float _passivePushKnockback = 7.5f;
-        [SerializeField] private float _passivePushInterval = 1f;
+        [Header("돌진 (Space)")]
+        [SerializeField] private float _chargeCooldown = 3f;
+        [FormerlySerializedAs("_passiveIdleReleaseTime")]
+        [SerializeField] private float _chargeIdleReleaseTime = 2f;
+        [FormerlySerializedAs("_passiveSpeedRate")]
+        [SerializeField] private float _chargeSpeedRate = 1.5f;
+        [FormerlySerializedAs("_passivePushRadius")]
+        [SerializeField] private float _chargePushRadius = 1.5f;
+        [FormerlySerializedAs("_passivePushDamageRate")]
+        [SerializeField] private float _chargePushDamageRate = 0.5f;
+        [FormerlySerializedAs("_passivePushAggro")]
+        [SerializeField] private float _chargePushAggro = 30f;
+        [FormerlySerializedAs("_passivePushKnockback")]
+        [SerializeField] private float _chargePushKnockback = 7.5f;
+        [FormerlySerializedAs("_passivePushInterval")]
+        [SerializeField] private float _chargePushInterval = 1f;
+        //[SerializeField] private float _passiveChargeTime = 2f;
+        //[SerializeField] private float _passiveTurnRate = 2.2f;
 
         public float BasicDamageRate => _basicDamageRate;
         public float BasicRange => _basicRange;
@@ -85,14 +94,15 @@ namespace KnightTower.Data
         public float EnhancedLanceWidth => _enhancedLanceWidth;
         public float EnhancedLanceDamageRate => _enhancedLanceDamageRate;
 
-        public float PassiveChargeTime => _passiveChargeTime;
-        public float PassiveIdleReleaseTime => _passiveIdleReleaseTime;
-        public float PassiveSpeedRate => _passiveSpeedRate;
-        public float PassiveTurnRate => _passiveTurnRate;
-        public float PassivePushRadius => _passivePushRadius;
-        public float PassivePushDamageRate => _passivePushDamageRate;
-        public float PassivePushAggro => _passivePushAggro;
-        public float PassivePushKnockback => _passivePushKnockback;
-        public float PassivePushInterval => _passivePushInterval;
+        public float ChargeCooldown => _chargeCooldown;
+        public float ChargeIdleReleaseTime => _chargeIdleReleaseTime;
+        public float ChargeSpeedRate => _chargeSpeedRate;
+        public float ChargePushRadius => _chargePushRadius;
+        public float ChargePushDamageRate => _chargePushDamageRate;
+        public float ChargePushAggro => _chargePushAggro;
+        public float ChargePushKnockback => _chargePushKnockback;
+        public float ChargePushInterval => _chargePushInterval;
+        //public float PassiveChargeTime => _passiveChargeTime;
+        //public float PassiveTurnRate => _passiveTurnRate;
     }
-}   
+}

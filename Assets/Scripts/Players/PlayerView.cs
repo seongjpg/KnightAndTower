@@ -1,5 +1,6 @@
 ﻿using KnightTower.Data;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KnightTower.Players
 {
@@ -18,7 +19,8 @@ namespace KnightTower.Players
 
         [Header("스킬 임시 표시")]
         [SerializeField] private SpriteRenderer _shieldVisual;
-        [SerializeField] private SpriteRenderer _passiveVisual;
+        [FormerlySerializedAs("_passiveVisual")]
+        [SerializeField] private SpriteRenderer _chargeVisual;
         [SerializeField] private SpriteRenderer _attackArea;
         [SerializeField] private SpriteRenderer _slamArea;
         [SerializeField] private SpriteRenderer _slamStunArea;
@@ -141,14 +143,14 @@ namespace KnightTower.Players
             _weapon.SetShield(isActive);
         }
 
-        public void SetPassive(bool isActive, float pushRadius)
+        public void SetCharge(bool isActive, float pushRadius)
         {
             if (isActive)
             {
-                SetCircle(_passiveVisual, transform.position, pushRadius);
+                SetCircle(_chargeVisual, transform.position, pushRadius);
             }
 
-            _passiveVisual.gameObject.SetActive(isActive);
+            _chargeVisual.gameObject.SetActive(isActive);
         }
 
         public void ShowAttack(Vector2 origin, Vector2 direction, float range)
@@ -185,7 +187,7 @@ namespace KnightTower.Players
         private void HideAllEffects()
         {
             _shieldVisual.gameObject.SetActive(false);
-            _passiveVisual.gameObject.SetActive(false);
+            _chargeVisual.gameObject.SetActive(false);
             _attackArea.gameObject.SetActive(false);
             _slamArea.gameObject.SetActive(false);
             _slamStunArea.gameObject.SetActive(false);

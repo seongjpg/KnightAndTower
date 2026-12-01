@@ -26,6 +26,7 @@ namespace KnightTower.Towers
             _speed = speed;
             _knockback = knockback;
             _direction = GetDirection(transform.position, _destination, Vector2.right);
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
             _source = source;
             _isTargetLost = false;
             gameObject.SetActive(true);

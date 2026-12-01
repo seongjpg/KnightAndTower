@@ -22,9 +22,13 @@ namespace KnightTower.Towers
             _data = data;
             _arrowPrefab = arrowPrefab;
             _owner = owner;
+            LaunchOrigin = model.Position;
         }
 
         public EnemyController CurrentTarget { get; private set; }
+
+        // 화살이 나가는 위치. 석궁이 있으면 TowerController가 매 프레임 석궁 끝으로 바꾼다
+        public Vector2 LaunchOrigin { get; set; }
 
         // 화살을 쏠 때마다(사운드 등 표현 계층용)
         public event Action Fired;
@@ -45,7 +49,7 @@ namespace KnightTower.Towers
 
             _cooldown = 1f / Mathf.Max(Mathf.Epsilon, _model.AttackSpeed);
             TowerArrow arrow = GetArrow();
-            arrow.transform.SetPositionAndRotation(_model.Position, Quaternion.identity);
+            arrow.transform.SetPositionAndRotation(LaunchOrigin, Quaternion.identity);
             arrow.Launch(CurrentTarget, _model.AttackPower * _data.ArrowDamageRate, _data.ArrowSpeed, _data.ArrowKnockback, _owner);
             Fired?.Invoke();
         }

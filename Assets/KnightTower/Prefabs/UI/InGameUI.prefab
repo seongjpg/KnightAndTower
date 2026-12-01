@@ -1257,7 +1257,7 @@ MonoBehaviour:
   _shieldSlot: {fileID: 4051559457516808506}
   _slamSlot: {fileID: 782257239592259473}
   _lanceSlot: {fileID: 3004060585920490234}
-  _passiveSlot: {fileID: 2645792161869030907}
+  _chargeSlot: {fileID: 2645792161869030907}
   _boonText: {fileID: 8288390484875322323}
   _statText: {fileID: 0}
 --- !u!1 &3039175247261533640
@@ -3513,7 +3513,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "A\xB7D"
+  m_Text: Space
 --- !u!1 &6353051668284147343
 GameObject:
   m_ObjectHideFlags: 0

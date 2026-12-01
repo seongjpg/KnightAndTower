@@ -44,6 +44,7 @@ namespace KnightTower.Towers
             _contactAttack = new TowerContactAttack(_model, _data, gameObject);
             _model.SetSkill(_startingSkill);
             _view.ApplySkin(_data.BodySprite, _data.BodyWidth, _data.DustSprite, _data.DustSize);
+            _view.ApplyCrossbowSkin(_data.CrossbowSprite, _data.CrossbowLength, _data.CrossbowAnimator, _data.CrossbowOffset, _data.CrossbowMuzzleDistance);
             TowerSkillContext skillContext = new TowerSkillContext(_model, _view, _autoAttack, gameObject);
             _skillSlot = new TowerSkillSlot(_model, skillContext);
             _wall = new TowerWall(transform.position, _data.WallSize);
@@ -56,6 +57,7 @@ namespace KnightTower.Towers
         {
             _health.Damaged += HandleDamaged;
             _health.Died += HandleDied;
+            _autoAttack.Fired += HandleArrowFired;
             BattleTargets.RegisterTower(this);
         }
 
@@ -63,6 +65,7 @@ namespace KnightTower.Towers
         {
             _health.Damaged -= HandleDamaged;
             _health.Died -= HandleDied;
+            _autoAttack.Fired -= HandleArrowFired;
             BattleTargets.Unregister(this);
         }
 
@@ -79,7 +82,14 @@ namespace KnightTower.Towers
             }
 
             float deltaTime = Time.deltaTime;
+            _autoAttack.LaunchOrigin = _view.CrossbowMuzzle;
             _autoAttack.Tick(deltaTime);
+
+            if (_autoAttack.CurrentTarget != null)
+            {
+                _view.AimCrossbow(_autoAttack.CurrentTarget.Position);
+            }
+
             _contactAttack.Tick(deltaTime);
             _skillSlot.Tick(deltaTime);
         }
@@ -125,6 +135,12 @@ namespace KnightTower.Towers
         public void CancelSkillAim()
         {
             _skillSlot.CancelAim();
+        }
+
+        // 화살이 나가는 순간 석궁 발사 애니메이션을 재생한다
+        private void HandleArrowFired()
+        {
+            _view.PlayCrossbowFire();
         }
 
         private void HandleDamaged(DamageInfo info, float applied)
