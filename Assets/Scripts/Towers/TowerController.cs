@@ -1,5 +1,6 @@
 ﻿using System;
 using KnightTower.Data;
+using KnightTower.Enemies;
 using KnightTower.Towers.Skills;
 using UnityEngine;
 
@@ -44,7 +45,7 @@ namespace KnightTower.Towers
             _contactAttack = new TowerContactAttack(_model, _data, gameObject);
             _model.SetSkill(_startingSkill);
             _view.ApplySkin(_data.BodySprite, _data.BodyWidth, _data.DustSprite, _data.DustSize);
-            _view.ApplyCrossbowSkin(_data.CrossbowSprite, _data.CrossbowLength, _data.CrossbowAnimator, _data.CrossbowOffset, _data.CrossbowMuzzleDistance);
+            _view.ApplyCrossbowSkin(_data);
             TowerSkillContext skillContext = new TowerSkillContext(_model, _view, _autoAttack, gameObject);
             _skillSlot = new TowerSkillSlot(_model, skillContext);
             _wall = new TowerWall(transform.position, _data.WallSize);
@@ -82,13 +83,7 @@ namespace KnightTower.Towers
             }
 
             float deltaTime = Time.deltaTime;
-            _autoAttack.LaunchOrigin = _view.CrossbowMuzzle;
-            _autoAttack.Tick(deltaTime);
-
-            if (_autoAttack.CurrentTarget != null)
-            {
-                _view.AimCrossbow(_autoAttack.CurrentTarget.Position);
-            }
+            UpdateCrossbows(deltaTime);
 
             _contactAttack.Tick(deltaTime);
             _skillSlot.Tick(deltaTime);
@@ -135,6 +130,29 @@ namespace KnightTower.Towers
         public void CancelSkillAim()
         {
             _skillSlot.CancelAim();
+        }
+
+        // 석궁마다 화살이 나갈 위치를 넘기고 공격한 뒤, 각자 맡은 적을 조준한다
+        private void UpdateCrossbows(float deltaTime)
+        {
+            int count = _autoAttack.LauncherCount;
+
+            for (int i = 0; i < count; i++)
+            {
+                _autoAttack.SetLaunchOrigin(i, _view.GetCrossbowMuzzle(i));
+            }
+
+            _autoAttack.Tick(deltaTime);
+
+            for (int i = 0; i < count; i++)
+            {
+                EnemyController target = _autoAttack.GetTarget(i);
+
+                if (target != null)
+                {
+                    _view.AimCrossbow(i, target.Position);
+                }
+            }
         }
 
         // 화살이 나가는 순간 석궁 발사 애니메이션을 재생한다

@@ -16,7 +16,13 @@ MonoBehaviour:
   - enemy: {fileID: 11400000, guid: 878fc3557748e534fb9c00325fd95616, type: 2}
     count: 1
   - enemy: {fileID: 11400000, guid: 95a1a8090f343b7458751f61e8328986, type: 2}
-    count: 12
+    count: 2
+  - enemy: {fileID: 11400000, guid: 8e4f0234a35263645b38afada6657574, type: 2}
+    count: 4
+  - enemy: {fileID: 11400000, guid: 337defefe9e67ce4f939e2d80ca6d0f5, type: 2}
+    count: 4
+  - enemy: {fileID: 11400000, guid: 241862820398fcc449b6dee6155cd1af, type: 2}
+    count: 2
   spawnInterval: 0.7
   spawnPerTick: 2
   shuffle: 1

@@ -58,7 +58,7 @@ namespace KnightTower.UI
 
             _upgradeManager = _gameManager.UpgradeManager;
             _upgradeManager.OffersPresented += _upgradeCards.Show;
-            _upgradeManager.OfferResolved += _upgradeCards.Hide;
+            _upgradeManager.OfferResolved += HandleOfferResolved;
             _upgradeCards.CardChosen += HandleCardChosen;
 
             if (_upgradeManager.IsOffering)
@@ -83,7 +83,7 @@ namespace KnightTower.UI
             }
 
             _upgradeManager.OffersPresented -= _upgradeCards.Show;
-            _upgradeManager.OfferResolved -= _upgradeCards.Hide;
+            _upgradeManager.OfferResolved -= HandleOfferResolved;
             _upgradeCards.CardChosen -= HandleCardChosen;
         }
 
@@ -111,6 +111,15 @@ namespace KnightTower.UI
                 _upgradeCards.Hide();
             }
             _result.Show(_gameManager.GetResultInfo());
+        }
+
+        // GameManager가 같은 이벤트에서 다음 카드를 먼저 띄웠을 수 있으므로, 제시 중인 카드가 없을 때만 닫는다
+        private void HandleOfferResolved()
+        {
+            if (!_upgradeManager.IsOffering)
+            {
+                _upgradeCards.Hide();
+            }
         }
 
         private void HandleCardChosen(int index)

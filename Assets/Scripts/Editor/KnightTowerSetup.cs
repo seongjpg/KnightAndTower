@@ -509,15 +509,19 @@ namespace KnightTower.EditorTools
             var impactArea = AddSprite(towerViewRoot.transform, "ImpactArea", circle, new Color(1f, 0.85f, 0.4f, 0.45f), Vector3.one, 7);
             var shotLine = AddSprite(towerViewRoot.transform, "ShotLine", square, new Color(1f, 1f, 1f, 0.9f), Vector3.one, 16);
             var beam = AddSprite(towerViewRoot.transform, "Beam", square, new Color(1f, 0.95f, 0.6f, 0.6f), Vector3.one, 16);
-            // 석궁: 회전 중심(Crossbow) 아래에 그림(Sprite). 위치·그림·애니메이터는 TowerData에서 실행 때 입힌다
-            var crossbowRoot = new GameObject("Crossbow");
-            crossbowRoot.transform.SetParent(towerViewRoot.transform, false);
-            crossbowRoot.transform.localPosition = new Vector3(0f, 0.6f, 0f);
-            var crossbowSprite = AddSprite(crossbowRoot.transform, "Sprite", square, new Color(0.45f, 0.3f, 0.18f), new Vector3(0.9f, 0.25f, 1f), 1);
-            var crossbow = crossbowRoot.AddComponent<TowerCrossbowView>();
-            var cbso = new SerializedObject(crossbow);
-            cbso.FindProperty("_renderer").objectReferenceValue = crossbowSprite;
-            cbso.ApplyModifiedPropertiesWithoutUndo();
+            // 석궁 2개(좌·우): 회전 중심(Crossbow) 아래에 그림(Sprite). 위치·그림·애니메이터는 TowerData에서 실행 때 입힌다
+            var crossbows = new TowerCrossbowView[2];
+            for (int i = 0; i < crossbows.Length; i++)
+            {
+                var crossbowRoot = new GameObject(i == 0 ? "Crossbow_L" : "Crossbow_R");
+                crossbowRoot.transform.SetParent(towerViewRoot.transform, false);
+                crossbowRoot.transform.localPosition = new Vector3(i == 0 ? -0.45f : 0.45f, 0.6f, 0f);
+                var crossbowSprite = AddSprite(crossbowRoot.transform, "Sprite", square, new Color(0.45f, 0.3f, 0.18f), new Vector3(0.9f, 0.25f, 1f), 1);
+                crossbows[i] = crossbowRoot.AddComponent<TowerCrossbowView>();
+                var cbso = new SerializedObject(crossbows[i]);
+                cbso.FindProperty("_renderer").objectReferenceValue = crossbowSprite;
+                cbso.ApplyModifiedPropertiesWithoutUndo();
+            }
             var towerView = towerViewRoot.AddComponent<TowerView>();
             var tvso = new SerializedObject(towerView);
             tvso.FindProperty("_renderer").objectReferenceValue = towerBody;
@@ -527,7 +531,10 @@ namespace KnightTower.EditorTools
             tvso.FindProperty("_impactArea").objectReferenceValue = impactArea;
             tvso.FindProperty("_shotLine").objectReferenceValue = shotLine;
             tvso.FindProperty("_beam").objectReferenceValue = beam;
-            tvso.FindProperty("_crossbow").objectReferenceValue = crossbow;
+            var crossbowList = tvso.FindProperty("_crossbows");
+            crossbowList.arraySize = crossbows.Length;
+            for (int i = 0; i < crossbows.Length; i++)
+                crossbowList.GetArrayElementAtIndex(i).objectReferenceValue = crossbows[i];
             tvso.ApplyModifiedPropertiesWithoutUndo();
             var towerskills = CreateTowerskills();
             var towerUpgrades = CreateTowerUpgrades(towerskills);
