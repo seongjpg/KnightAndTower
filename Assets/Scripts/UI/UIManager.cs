@@ -137,17 +137,20 @@ namespace KnightTower.UI
             }
         }
 
-        // 웹 빌드에서는 OS 폰트가 없으므로 한글이 들어 있는 폰트를 지정해야 한다
+        // 웹 빌드에서는 OS 폰트가 없어 한글이 그려지지 않으므로 한글 폰트를 입힌다. 지정한 폰트가 없으면 Resources의 나눔고딕을 쓴다
         private void ApplyFont(Text[] texts)
         {
-            if (_font == null)
+            Font font = _font != null ? _font : UIFont.LegacyFont;
+
+            if (font == null)
             {
+                Debug.LogWarning("[UI] 한글 폰트가 없어 웹 빌드에서 한글이 보이지 않습니다. UIManager의 Font를 지정하거나 Resources/Fonts/NanumGothic.ttf를 넣으세요.");
                 return;
             }
 
             for (int i = 0; i < texts.Length; i++)
             {
-                texts[i].font = _font;
+                texts[i].font = font;
             }
         }
     }

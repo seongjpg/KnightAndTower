@@ -17,7 +17,18 @@ namespace KnightTower.UI
         const string TtfPath = "Fonts/NanumGothic";
 
         static TMP_FontAsset font;
+        static Font legacyFont;
         static bool warned;
+
+        /// <summary>UGUI Text(legacy)용 한글 TTF(Resources/Fonts/NanumGothic). 없으면 null</summary>
+        public static Font LegacyFont
+        {
+            get
+            {
+                if (legacyFont == null) legacyFont = Resources.Load<Font>(TtfPath);
+                return legacyFont;
+            }
+        }
 
         public static TMP_FontAsset Font
         {
@@ -52,6 +63,6 @@ namespace KnightTower.UI
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { font = null; warned = false; }
+        static void ResetStatics() { font = null; legacyFont = null; warned = false; }
     }
 }
