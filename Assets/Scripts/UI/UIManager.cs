@@ -22,10 +22,14 @@ namespace KnightTower.UI
         private void Awake()
         {
             ApplyFont(GetComponentsInChildren<Text>(true));
+            LocalizedText.BindChildren(transform, HudLabelKeys); // 다국어: 슬롯 이름·조작 키 같은 고정 글자
 
             ApplyFontOutside(_upgradeCards);
             ApplyFontOutside(_bossStatus);
         }
+
+        // 다국어: HUD 프리팹의 고정 글자로 취급하는 번역 키(실행 중에 바뀌는 글자는 넣지 않는다)
+        private static readonly string[] HudLabelKeys = { "hud.slot.", "hud.key.", "hud.label." };
 
         private void Start()
         {
@@ -120,6 +124,7 @@ namespace KnightTower.UI
             if (view != null && !view.transform.IsChildOf(transform))
             {
                 ApplyFont(view.GetComponentsInChildren<Text>(true));
+                LocalizedText.BindChildren(view.transform, HudLabelKeys);
             }
         }
 

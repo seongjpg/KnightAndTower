@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d606294977be514fbaebcf7d6cc5019, type: 3}
   m_Name: TowerSkill_SelectedSpot
   m_EditorClassIdentifier: 
-  _displayName: "\uC6D0\uAC70\uB9AC \uAD11\uC5ED"
+  _displayName: "\uB300\uD3EC"
   _description: "\uB9C8\uC6B0\uC2A4 \uC704\uCE58 \uC8FC\uBCC0 \uAD11\uC5ED \uD53C\uD574"
   _cooldown: 8
   _damageRate: 2.5
+  _icon: {fileID: 21300000, guid: de2f830b98517134a8bb2b2ef1371a3d, type: 3}
   _radius: 2

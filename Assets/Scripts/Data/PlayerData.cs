@@ -2,7 +2,7 @@
 
 namespace KnightTower.Data
 {
-    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선, 특수능력 업그레이드 상한, 레벨업 회복 비율
+    // 플레이어 기본 능력치, 몸 반경, 경험치 곡선, 특수능력 업그레이드 상한, 레벨업 회복 비율, 외형(몸·랜스·방패 그림과 크기)
     [CreateAssetMenu(fileName = "PlayerData", menuName = "Knight and Tower/Player Data")]
     public class PlayerData : ScriptableObject
     {
@@ -25,6 +25,14 @@ namespace KnightTower.Data
         [Header("회복")]
         [SerializeField] private float _levelUpHealRatio = 0.3f;
 
+        [Header("외형 (비워 두면 임시 도형, 크기는 타일 단위·비율 유지)")]
+        [SerializeField] private Sprite _bodySprite;
+        [SerializeField] private float _bodyHeight = 1f;
+        [SerializeField] private Sprite _lanceSprite;
+        [SerializeField] private float _lanceLength = 1.2f;
+        [SerializeField] private Sprite _shieldSprite;
+        [SerializeField] private float _shieldHeight = 0.6f;
+
         public float MaxHealth => _maxHealth;
         public float MoveSpeed => _moveSpeed;
         public float AggroGain => _aggroGain;
@@ -34,5 +42,11 @@ namespace KnightTower.Data
         public float BaseRequiredExperience => _baseRequiredExperience;
         public float RequiredExperienceGrowth => _requiredExperienceGrowth;
         public float LevelUpHealRatio => _levelUpHealRatio;
+        public Sprite BodySprite => _bodySprite;
+        public float BodyHeight => _bodyHeight;
+        public Sprite LanceSprite => _lanceSprite;
+        public float LanceLength => _lanceLength;
+        public Sprite ShieldSprite => _shieldSprite;
+        public float ShieldHeight => _shieldHeight;
     }
 }

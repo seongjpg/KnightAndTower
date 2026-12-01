@@ -2,14 +2,15 @@
 
 namespace KnightTower.Players
 {
-    // 몸과 분리된 무기 표시. 랜스는 평소 조준 방향을 가리키고, 공격 순간 찌르기·내려찍기 모션을 한다. 방패는 들고 있을 때만 보인다
+    // 몸과 분리된 무기 표시. 랜스는 기사 주위 원 위를 조준 방향(360도)으로 공전하며 바깥을 가리키고, 공격 순간 찌르기·내려찍기 모션을 한다. 방패는 들고 있을 때만 보인다
     public class PlayerWeaponView : MonoBehaviour
     {
         [Header("랜스")]
         [SerializeField] private Transform _lance;
         [SerializeField] private SpriteRenderer _lanceRenderer;
         [SerializeField] private float _lanceLength = 1.2f;
-        [SerializeField] private Vector2 _lanceHoldOffset = new Vector2(0.15f, -0.2f);
+        [SerializeField] private Vector2 _lanceOrbitCenter = new Vector2(0f, -0.1f);
+        [SerializeField] private float _lanceOrbitRadius = 0.35f;
         [SerializeField] private float _minThrustDistance = 0.3f;
 
         [Header("내려찍기")]
@@ -68,7 +69,7 @@ namespace KnightTower.Players
             }
         }
 
-        // 조준 방향으로 랜스를 돌린다. 손 위치와 방패는 좌우 중 조준 쪽을 따른다 (수직 조준이면 이전 쪽 유지)
+        // 조준 방향으로 랜스를 공전시킨다. 방패는 좌우 중 조준 쪽을 따른다 (수직 조준이면 이전 쪽 유지)
         public void SetAim(Vector2 direction)
         {
             if (_isStopped || direction.sqrMagnitude <= Mathf.Epsilon)
@@ -99,7 +100,7 @@ namespace KnightTower.Players
             }
 
             _thrustDirection = direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : new Vector2(_facingSign, 0f);
-            float holdDistance = Vector2.Dot(GetHoldPosition(), _thrustDirection);
+            float holdDistance = Vector2.Dot(GetHoldPosition(_thrustDirection), _thrustDirection);
             _thrustDistance = Mathf.Max(_minThrustDistance, reach - _lanceLength - holdDistance);
             StartMotion(false, duration);
         }
@@ -113,6 +114,18 @@ namespace KnightTower.Players
             }
 
             StartMotion(true, duration);
+        }
+
+        // 데이터의 랜스·방패 그림을 입힌다. 랜스 그림은 오른쪽을 가리키고 피벗이 가운데인 것을 기준으로, 손잡이에서 길이의 절반만큼 앞에 둔다
+        public void ApplySkin(Sprite lanceSprite, float lanceLength, Sprite shieldSprite, float shieldHeight)
+        {
+            if (SpriteFit.ApplyWidth(_lanceRenderer, lanceSprite, lanceLength))
+            {
+                _lanceLength = lanceLength;
+                _lanceRenderer.transform.localPosition = new Vector3(lanceLength * 0.5f, 0f, 0f);
+            }
+
+            SpriteFit.ApplyHeight(_shieldRenderer, shieldSprite, shieldHeight);
         }
 
         public void SetShield(bool isRaised)
@@ -138,7 +151,7 @@ namespace KnightTower.Players
 
         private void ApplyIdlePose()
         {
-            SetLancePose(GetHoldPosition(), _aimAngle);
+            SetLancePose(GetHoldPosition(_aimAngle), _aimAngle);
         }
 
         // 앞으로 뻗었다가 돌아오는 왕복을 사인 곡선으로 그린다
@@ -146,7 +159,7 @@ namespace KnightTower.Players
         {
             float extend = Mathf.Sin(progress * Mathf.PI) * _thrustDistance;
             float angle = Mathf.Atan2(_thrustDirection.y, _thrustDirection.x) * Mathf.Rad2Deg;
-            SetLancePose(GetHoldPosition() + _thrustDirection * extend, angle);
+            SetLancePose(GetHoldPosition(_thrustDirection) + _thrustDirection * extend, angle);
         }
 
         // 조준 각도를 기준으로 들어 올리기 → 내려찍기 → 유지 → 원위치 순서로 각도를 바꾼다. 왼쪽을 볼 때는 회전 방향을 뒤집는다
@@ -171,7 +184,7 @@ namespace KnightTower.Players
                 angle = Mathf.Lerp(_slamStrikeAngle, 0f, Mathf.InverseLerp(_slamHoldEnd, 1f, progress));
             }
 
-            SetLancePose(GetHoldPosition(), _aimAngle + (_facingSign > 0f ? angle : -angle));
+            SetLancePose(GetHoldPosition(_aimAngle), _aimAngle + (_facingSign > 0f ? angle : -angle));
         }
 
         private void ApplyShieldPose()
@@ -180,9 +193,16 @@ namespace KnightTower.Players
             _shieldRenderer.flipX = _facingSign < 0f;
         }
 
-        private Vector2 GetHoldPosition()
+        // 손잡이 위치: 공전 중심에서 주어진 방향으로 반지름만큼 떨어진 원 위의 점
+        private Vector2 GetHoldPosition(float angle)
         {
-            return new Vector2(_lanceHoldOffset.x * _facingSign, _lanceHoldOffset.y);
+            float radian = angle * Mathf.Deg2Rad;
+            return GetHoldPosition(new Vector2(Mathf.Cos(radian), Mathf.Sin(radian)));
+        }
+
+        private Vector2 GetHoldPosition(Vector2 direction)
+        {
+            return _lanceOrbitCenter + direction * _lanceOrbitRadius;
         }
 
         // 랜스 기준점은 손잡이다. 왼쪽을 향할 때는 스프라이트가 뒤집혀 보이지 않게 flipY를 켠다

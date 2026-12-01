@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace KnightTower
@@ -55,20 +55,20 @@ namespace KnightTower
                     return dist <= radius + targetRadius;
 
                 case ShapeType.Sector:
-                {
-                    if (dist > radius + targetRadius) return false;
-                    if (dist <= targetRadius + 0.01f) return true; // 꼭짓점에 겹쳐 있음
-                    // 대상 몸 반경만큼 각도 여유
-                    float tolerance = Mathf.Asin(Mathf.Clamp01(targetRadius / dist)) * Mathf.Rad2Deg;
-                    return Vector2.Angle(dir, d) <= angle * 0.5f + tolerance;
-                }
+                    {
+                        if (dist > radius + targetRadius) return false;
+                        if (dist <= targetRadius + 0.01f) return true; // 꼭짓점에 겹쳐 있음
+                                                                       // 대상 몸 반경만큼 각도 여유
+                        float tolerance = Mathf.Asin(Mathf.Clamp01(targetRadius / dist)) * Mathf.Rad2Deg;
+                        return Vector2.Angle(dir, d) <= angle * 0.5f + tolerance;
+                    }
 
                 case ShapeType.Line:
-                {
-                    float along = Vector2.Dot(d, dir);
-                    float side = Mathf.Abs(d.x * dir.y - d.y * dir.x);
-                    return along >= -targetRadius && along <= length + targetRadius && side <= width * 0.5f + targetRadius;
-                }
+                    {
+                        float along = Vector2.Dot(d, dir);
+                        float side = Mathf.Abs(d.x * dir.y - d.y * dir.x);
+                        return along >= -targetRadius && along <= length + targetRadius && side <= width * 0.5f + targetRadius;
+                    }
 
                 default:
                     return false;
@@ -89,7 +89,15 @@ namespace KnightTower
 
         static void TryHit(ITargetable t, AttackShape shape, Vector2 origin, Vector2 dir, Action<ITargetable> action)
         {
-            if (BattleTargets.IsValid(t) && shape.Contains(origin, dir, t.Position, t.Radius)) action(t);
+            if (!BattleTargets.IsValid(t)) return;
+            if (t is ISurfaceTarget)
+            {
+                // 사각 벽 대상: 범위 기준점에서 가장 가까운 벽 위의 점 또는 중심이 범위 안이면 맞는다
+                Vector2 near = BattleTargets.ClosestPoint(t, shape.Anchor(origin, dir));
+                if (shape.Contains(origin, dir, near, 0f) || shape.Contains(origin, dir, t.Position, 0f)) action(t);
+                return;
+            }
+            if (shape.Contains(origin, dir, t.Position, t.Radius)) action(t);
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KnightTower.Data
 {
@@ -10,6 +11,8 @@ namespace KnightTower.Data
         [SerializeField] private string _description = "최대 체력 +20%";
         [SerializeField] private UpgradeTarget _target = UpgradeTarget.Player;
         [SerializeField] private UpgradeKind _kind = UpgradeKind.Stat;
+        [FormerlySerializedAs("_background")]
+        [SerializeField] private Sprite _artwork;
 
         [Header("능력치 강화")]
         [SerializeField] private StatType _statType = StatType.MaxHealth;
@@ -23,6 +26,7 @@ namespace KnightTower.Data
         public string Description => Loc.Data("upgrade." + name + ".desc", _description);
         public UpgradeTarget Target => _target;
         public UpgradeKind Kind => _kind;
+        public Sprite Artwork => _artwork;
         public StatType StatType => _statType;
         public float BonusRate => _bonusRate;
         public BoonData Boon => _boon;

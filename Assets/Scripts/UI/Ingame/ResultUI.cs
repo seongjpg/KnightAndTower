@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace KnightTower.UI.InGame
 {
-    // 결과 화면. 설정창과 같은 톤(UIFactory)으로 런타임에 만든다. 승리/패배, 패배 원인, 도달 웨이브, 처치 수를 보여 주고 재시작·타이틀로·종료 클릭을 알린다
+    // 결과 화면. 설정창과 같은 톤(UiFactory)으로 런타임에 만든다. 승리/패배, 패배 원인, 도달 웨이브, 처치 수를 보여 주고 재시작·타이틀로·종료 클릭을 알린다
     public class ResultUI : MonoBehaviour
     {
         private const float PanelWidth = 640f;
@@ -35,7 +35,7 @@ namespace KnightTower.UI.InGame
 
         private void Awake()
         {
-            UIFactory.EnsureEventSystem();
+            UiFactory.EnsureEventSystem();
             Build();
             _window.SetActive(false);
             Loc.Changed += HandleLanguageChanged;
@@ -52,7 +52,7 @@ namespace KnightTower.UI.InGame
         {
             _shownInfo = info;
             _titleText.text = Loc.Get(info.IsVictory ? "result.victory" : "result.defeat");
-            _titleText.color = info.IsVictory ? UIFactory.SelectedColor : DefeatColor;
+            _titleText.color = info.IsVictory ? UiFactory.SelectedColor : DefeatColor;
             _reasonText.text = GetReasonText(info.Reason);
             _waveText.text = $"{info.ReachedWave} / {info.TotalWaves}";
             _killText.text = info.KillCount.ToString();
@@ -68,18 +68,18 @@ namespace KnightTower.UI.InGame
 
         private void Build()
         {
-            RectTransform canvas = UIFactory.Canvas(transform, "ResultCanvas", _sortingOrder);
-            Image overlay = UIFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
+            RectTransform canvas = UiFactory.Canvas(transform, "ResultCanvas", _sortingOrder);
+            Image overlay = UiFactory.Fill(canvas, "Window", new Color(0f, 0f, 0f, 0.55f), 0f, true);
             _window = overlay.gameObject;
 
             Vector2 center = new Vector2(0.5f, 0.5f);
-            RectTransform panel = UIFactory.Rect(overlay.transform, "Panel", center, center, Vector2.zero, new Vector2(PanelWidth, PanelHeight));
-            UIFactory.Fill(panel, "Background", UIFactory.PanelColor, 0f, true);
+            RectTransform panel = UiFactory.Rect(overlay.transform, "Panel", center, center, Vector2.zero, new Vector2(PanelWidth, PanelHeight));
+            UiFactory.Fill(panel, "Background", UiFactory.PanelColor, 0f, true);
 
             Vector2 topCenter = new Vector2(0.5f, 1f);
-            _titleText = UIFactory.Label(panel, "Title", Loc.Get("result.victory"), 44, TextAlignmentOptions.Center, UIFactory.SelectedColor,
+            _titleText = UiFactory.Label(panel, "Title", Loc.Get("result.victory"), 44, TextAlignmentOptions.Center, UiFactory.SelectedColor,
                 topCenter, center, new Vector2(0f, -56f), new Vector2(PanelWidth, 60f));
-            _reasonText = UIFactory.Label(panel, "Reason", string.Empty, 20, TextAlignmentOptions.Center, UIFactory.DimTextColor,
+            _reasonText = UiFactory.Label(panel, "Reason", string.Empty, 20, TextAlignmentOptions.Center, UiFactory.DimTextColor,
                 topCenter, center, new Vector2(0f, -102f), new Vector2(PanelWidth, 30f));
 
             float y = 160f;
@@ -93,25 +93,24 @@ namespace KnightTower.UI.InGame
             float gap = 18f;
             float buttonX = (PanelWidth - (buttonWidth * 3f + gap * 2f)) * 0.5f;
             float buttonY = PanelHeight - 56f;
-            Button quit = UIFactory.Button(panel, "Quit", string.Empty, TopLeft, MiddleLeft, new Vector2(buttonX, -buttonY), new Vector2(buttonWidth, 52f), HandleQuitClicked);
+            Button quit = UiFactory.Button(panel, "Quit", string.Empty, TopLeft, MiddleLeft, new Vector2(buttonX, -buttonY), new Vector2(buttonWidth, 52f), HandleQuitClicked);
             LocalizedText.BindButton(quit, "ui.quit");
-            Button toTitle = UIFactory.Button(panel, "ToTitle", string.Empty, TopLeft, MiddleLeft, new Vector2(buttonX + buttonWidth + gap, -buttonY),
+            Button toTitle = UiFactory.Button(panel, "ToTitle", string.Empty, TopLeft, MiddleLeft, new Vector2(buttonX + buttonWidth + gap, -buttonY),
                 new Vector2(buttonWidth, 52f), HandleTitleClicked);
             LocalizedText.BindButton(toTitle, "ui.to_title");
-            Button restart = UIFactory.Button(panel, "Restart", string.Empty, TopLeft, MiddleLeft, new Vector2(buttonX + (buttonWidth + gap) * 2f, -buttonY),
+            Button restart = UiFactory.Button(panel, "Restart", string.Empty, TopLeft, MiddleLeft, new Vector2(buttonX + (buttonWidth + gap) * 2f, -buttonY),
                 new Vector2(buttonWidth, 52f), HandleRestartClicked);
             LocalizedText.BindButton(restart, "ui.restart");
-            restart.targetGraphic.color = UIFactory.SelectedColor;
-            restart.GetComponentInChildren<TMP_Text>().color = UIFactory.DarkTextColor;
+            UiFactory.MarkPrimary(restart);
         }
 
-        // 설정창의 소제목과 같은 모양: 금색 글자 + 아래 얇은 선. text는 번역 키
+        // 설정창의 소제목과 같은 모양: 금색 글자 + 아래 얇은 선. key는 번역 키
         private static void CreateHeader(RectTransform panel, string key, float y)
         {
-            TMP_Text header = UIFactory.Label(panel, "Header_" + key, string.Empty, 24, TextAlignmentOptions.Left, UIFactory.SelectedColor,
+            TMP_Text header = UiFactory.Label(panel, "Header_" + key, string.Empty, 24, TextAlignmentOptions.Left, UiFactory.SelectedColor,
                 TopLeft, MiddleLeft, new Vector2(LabelX - 8f, -y), new Vector2(300f, 36f));
             LocalizedText.Bind(header, key);
-            RectTransform line = UIFactory.Rect(panel, "Line", TopLeft, MiddleLeft, new Vector2(LabelX - 8f, -(y + 22f)),
+            RectTransform line = UiFactory.Rect(panel, "Line", TopLeft, MiddleLeft, new Vector2(LabelX - 8f, -(y + 22f)),
                 new Vector2(PanelWidth - 2f * (LabelX - 8f), 2f));
             line.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
         }
@@ -119,10 +118,10 @@ namespace KnightTower.UI.InGame
         // label은 번역 키
         private static TMP_Text CreateRow(RectTransform panel, string label, float y)
         {
-            TMP_Text labelText = UIFactory.Label(panel, "Label_" + label, string.Empty, 22, TextAlignmentOptions.Left, UIFactory.TextColor,
+            TMP_Text labelText = UiFactory.Label(panel, "Label_" + label, string.Empty, 22, TextAlignmentOptions.Left, UiFactory.TextColor,
                 TopLeft, MiddleLeft, new Vector2(LabelX, -y), new Vector2(260f, 36f));
             LocalizedText.Bind(labelText, label);
-            return UIFactory.Label(panel, "Value_" + label, "0", 26, TextAlignmentOptions.Right, UIFactory.TextColor,
+            return UiFactory.Label(panel, "Value_" + label, "0", 26, TextAlignmentOptions.Right, UiFactory.TextColor,
                 TopLeft, MiddleLeft, new Vector2(PanelWidth - LabelX - 240f, -y), new Vector2(240f, 36f));
         }
 

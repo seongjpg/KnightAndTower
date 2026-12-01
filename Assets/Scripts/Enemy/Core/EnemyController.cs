@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using KnightTower.Audio;
 using UnityEngine;
 
@@ -152,7 +152,7 @@ namespace KnightTower.Enemies
                 return;
             }
 
-            float edgeDistance = Vector2.Distance(Position, target.Position) - target.Radius - Radius;
+            float edgeDistance = BattleTargets.EdgeDistance(target, Position) - Radius;
             float reach = data.attackRange + (CurrentState == State.Attack ? rangeHysteresis : 0f);
 
             if (edgeDistance <= reach)
@@ -182,14 +182,14 @@ namespace KnightTower.Enemies
                 Target = target,
                 Origin = Position,
                 Direction = (target.Position - Position).normalized,
-                // 단일 공격: 대상 발밑에 몸보다 조금 큰 원 표식
-                Shape = single ? AttackShape.Single(target.Radius + 0.25f) : data.attackShape,
+                // 단일 공격: 대상 발밑에 몸보다 조금 큰 원 표식. 사각 벽(타워)은 맞는 벽 지점에 이 적 크기의 표식
+                Shape = single ? AttackShape.Single((target is ISurfaceTarget ? Radius : target.Radius) + 0.25f) : data.attackShape,
             };
             attackCooldown = data.attackInterval;
             if (data.attackWindup > 0f) data.windupSound.PlayAt(ctx.Origin);
             // 설정창 "몬스터 공격 예고"를 반영. 보스 예고는 항상 데이터대로(진하게)
             var style = data.isBoss ? data.telegraphStyle : GameSettings.ResolveMobTelegraph(data.telegraphStyle);
-            attack.Begin(ctx.Shape, single ? target.Position : ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
+            attack.Begin(ctx.Shape, single ? MarkPoint(target) : ctx.Origin, ctx.Direction, data.attackWindup, data.attackRecover,
                 Team.Enemy, style, behaviour.PlaysStrikeFx, () =>
                 {
                     if (!IsAlive) return;
@@ -197,8 +197,12 @@ namespace KnightTower.Enemies
                     behaviour.Strike(this, ctx);
                     if (View != null) View.PlayAttack();
                 },
-                single ? (Func<Vector2>)(() => BattleTargets.IsValid(target) ? target.Position : Position) : null);
+                single ? (Func<Vector2>)(() => BattleTargets.IsValid(target) ? MarkPoint(target) : Position) : null);
         }
+
+        // 단일 공격 표식 위치. 원형 대상은 중심, 타워 벽은 이 적에게 가장 가까운 벽 위의 점
+        Vector2 MarkPoint(ITargetable target) =>
+            target is ISurfaceTarget ? BattleTargets.ClosestPoint(target, Position) : target.Position;
 
         void OnDamaged(DamageInfo info, float applied)
         {

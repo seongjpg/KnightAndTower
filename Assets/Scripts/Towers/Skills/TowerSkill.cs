@@ -3,11 +3,12 @@ using UnityEngine;
 
 namespace KnightTower.Towers.Skills
 {
-    // 타워 특수능력의 공통 부모. 조준 미리보기와 발동을 정의하고, 피해는 공격력 × 계수 × 레벨 배율이다
+    // 타워 특수능력의 공통 부모. 조준 미리보기와 발동을 정의하고, 피해는 공격력 × 계수 × 레벨 배율이다. HUD Q 슬롯에 보일 아이콘을 가진다
     public abstract class TowerSkill : BoonData
     {
         [SerializeField] private float _cooldown;
         [SerializeField] private float _damageRate;
+        [SerializeField] private Sprite _icon;
 
         // 새 에셋을 만들 때 쓰일 능력별 기본값
         protected TowerSkill(float cooldown, float damageRate)
@@ -18,6 +19,7 @@ namespace KnightTower.Towers.Skills
 
         public float Cooldown => _cooldown;
         public float DamageRate => _damageRate;
+        public Sprite Icon => _icon;
 
         public abstract void ShowAim(TowerSkillContext context, Vector2 aimPoint);
 

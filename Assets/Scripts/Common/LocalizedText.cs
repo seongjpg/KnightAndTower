@@ -35,6 +35,32 @@ namespace KnightTower
             return loc;
         }
 
+        /// <summary>
+        /// 프리팹에 고정으로 적힌 글자를 한꺼번에 연결한다. root 아래 글자 중 내용이 번역표 원본(ko)과 똑같고,
+        /// 키가 prefixes 중 하나로 시작하는 것에 LocalizedText를 붙인다. 이미 붙은 글자는 건너뛴다.
+        /// 프리팹을 다시 만들어도 실행할 때 다시 연결되므로 프리팹을 따로 고칠 필요가 없다.
+        /// 코드가 실행 중에 바꾸는 글자(제목 "일시정지/설정" 등)는 이 함수보다 먼저 Bind로 직접 연결할 것.
+        /// </summary>
+        public static int BindChildren(Transform root, params string[] prefixes)
+        {
+            if (root == null) return 0;
+            int count = 0;
+            foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
+                if (TryBindByText(t, t.text, prefixes)) count++;
+            foreach (var t in root.GetComponentsInChildren<Text>(true))
+                if (TryBindByText(t, t.text, prefixes)) count++;
+            return count;
+        }
+
+        static bool TryBindByText(Component text, string content, string[] prefixes)
+        {
+            if (text.GetComponent<LocalizedText>() != null || string.IsNullOrEmpty(content)) return false;
+            string key = Loc.FindKeyBySource(content.Trim(), prefixes);
+            if (key == null) return false;
+            Bind(text, key);
+            return true;
+        }
+
         /// <summary>버튼 라벨(자식 글자)에 붙인다.</summary>
         public static LocalizedText BindButton(Button button, string key, string fallback = null)
         {
