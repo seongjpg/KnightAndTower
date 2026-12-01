@@ -12320,6 +12320,29 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1026821120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1402908091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 946c4a8a25bd402890526171996a2c48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ringSprite: {fileID: 21300000, guid: 5660fe7d3e083994183814ea6728e75a, type: 3}
+  fillColor: {r: 1, g: 0.86, b: 0.1, a: 1}
+  backColor: {r: 0.12, g: 0.12, b: 0.12, a: 0.75}
+  trailColor: {r: 1, g: 1, b: 1, a: 0.85}
+  diameter: 0
+  autoScale: 1.2
+  offset: {x: 0, y: 0}
+  sortingOffset: -1
+  trailDelay: 0.35
+  trailSpeed: 1.5
+  hideWorldHealthBar: 1
 --- !u!1 &1096883284
 GameObject:
   m_ObjectHideFlags: 0
@@ -12831,6 +12854,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1395812727}
   - component: {fileID: 1395812726}
+  - component: {fileID: 1395812728}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -12904,6 +12928,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &1395812728
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1395812725}
+  m_Enabled: 1
 --- !u!1 &1402908091
 GameObject:
   m_ObjectHideFlags: 0
@@ -12919,6 +12951,7 @@ GameObject:
   - component: {fileID: 1402908095}
   - component: {fileID: 1402908094}
   - component: {fileID: 1402908098}
+  - component: {fileID: 1026821120}
   m_Layer: 0
   m_Name: Tower
   m_TagString: Untagged
@@ -13846,6 +13879,26 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1800453586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895978318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a88fac5fad9b3774dabd998912e74a9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  battleBgm: {fileID: 11400000, guid: 4d3925b00b7f218459a300b9488f07b8, type: 2}
+  bossBgm: {fileID: 11400000, guid: f85e2b7eed5529143a300426f408cf7b, type: 2}
+  bgmFade: 1.2
+  levelUp: {fileID: 11400000, guid: a3e079e86825fd5438017f97b3ce4c69, type: 2}
+  cardOffer: {fileID: 11400000, guid: 6445e2b0526308d4ea251ed0062150ac, type: 2}
+  cardChoose: {fileID: 11400000, guid: f07dce233d32b234783b2d559f5deaf0, type: 2}
+  victory: {fileID: 11400000, guid: 5afd6af6fd1bc274e9e548d15a3d0e72, type: 2}
+  defeat: {fileID: 11400000, guid: b18db7ab178682d43b54093dae4f633e, type: 2}
 --- !u!114 &1827413466 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8594839306972684458, guid: 79452299072d19245a5b0a7390ba2edd, type: 3}
@@ -14069,6 +14122,8 @@ GameObject:
   - component: {fileID: 1895978321}
   - component: {fileID: 1895978320}
   - component: {fileID: 1895978319}
+  - component: {fileID: 1800453586}
+  - component: {fileID: 1933683634}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -14146,6 +14201,34 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1933683634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895978318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80cb7f38ba5a420c97bc615e802f3ddc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  knightSlots:
+  - SlamSlot
+  - ShieldSlot
+  - LanceSlot
+  towerSlots:
+  - TowerSkillSlot
+  knightIconSize: 0.36
+  knightSpacing: 0.4
+  knightOffset: {x: 0.06, y: -0.55}
+  towerIconSize: 0.6
+  towerAngle: 45
+  towerRingScale: 1.2
+  towerRingGap: 0.12
+  towerOffset: {x: 0.08, y: 0}
+  iconColor: {r: 1, g: 1, b: 1, a: 1}
+  sortingOrder: 60
 --- !u!1 &1942783129
 GameObject:
   m_ObjectHideFlags: 0

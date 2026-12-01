@@ -510,6 +510,7 @@ GameObject:
   - component: {fileID: 1843623408}
   - component: {fileID: 1843623407}
   - component: {fileID: 1843623406}
+  - component: {fileID: 1947163055}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -517,6 +518,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1947163055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1843623405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff6aedce3c72f9742a4b306ab114881c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bgm: {fileID: 11400000, guid: f1bf528aa0eef40459f71ba03652b175, type: 2}
+  fade: 1
 --- !u!81 &1843623406
 AudioListener:
   m_ObjectHideFlags: 0

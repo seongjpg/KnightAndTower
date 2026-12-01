@@ -239,7 +239,23 @@ namespace KnightTower.Enemies
 
         // 설정창에서 어그로 표시를 켜고 끄면 바로 반영
         void OnEnable() => GameSettings.Changed += RefreshAggroVisibility;
-        void OnDisable() => GameSettings.Changed -= RefreshAggroVisibility;
+        void OnDisable()
+        {
+            GameSettings.Changed -= RefreshAggroVisibility;
+            RestoreLook();
+        }
+
+        // 풀로 돌아가 꺼질 때 색(사망 반투명·피격 색)을 원래대로 돌려 둔다.
+        // 다시 켜질 때 Animator가 '그때의 색'을 기본값으로 기억해 매 프레임 덮어쓰므로, 반투명인 채로 꺼지면 다음 스폰에도 반투명이 남는다
+        void RestoreLook()
+        {
+            flashTimer = 0f;
+            if (body != null) body.color = baseColor;
+            if (modelRoot == null || modelRenderers == null) return;
+            for (int i = 0; i < modelRenderers.Length; i++)
+                if (modelRenderers[i] != null) modelRenderers[i].color = modelBaseColors[i];
+            modelTinted = false;
+        }
 
         void RefreshAggroVisibility()
         {

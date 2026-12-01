@@ -1511,6 +1511,7 @@ GameObject:
   - component: {fileID: 989703134}
   - component: {fileID: 989703136}
   - component: {fileID: 989703139}
+  - component: {fileID: 1275711203}
   m_Layer: 0
   m_Name: Tower
   m_TagString: Untagged
@@ -1518,6 +1519,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1275711203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 989703133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 946c4a8a25bd402890526171996a2c48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ringSprite: {fileID: 21300000, guid: 5660fe7d3e083994183814ea6728e75a, type: 3}
 --- !u!114 &989703134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2154,7 +2168,8 @@ MonoBehaviour:
   _lance: {fileID: 556981534}
   _lanceRenderer: {fileID: 1148954903}
   _lanceLength: 1.2
-  _lanceHoldOffset: {x: 0.15, y: -0.2}
+  _lanceOrbitCenter: {x: 0, y: 0}
+  _lanceOrbitRadius: -1
   _minThrustDistance: 0.3
   _slamRaiseAngle: 75
   _slamStrikeAngle: -40

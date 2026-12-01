@@ -324,7 +324,7 @@ namespace KnightTower.EditorTools
             return popupObject;
         }
 
-        // 카드 한 장: 회색 테두리(버튼) 안에 대상별 색 배경(Background), 그 위 카드 이미지(Artwork, 비율 유지), 위쪽 반투명 이름 칸, 아래 반투명 설명 칸. 글자는 외곽선
+        // 카드 한 장(세로 3단): 위 이름 칸 92 · 가운데 카드 이미지 260×260(비율 유지) · 아래 설명 칸 172(어두운 반투명, 가운데 정렬). 회색 테두리(버튼) 안에 대상별 색 배경. 글자는 외곽선
         private static UpgradeCardSlotUI CreateCardSlot(Transform parent, string name, Vector2 position)
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
@@ -342,7 +342,13 @@ namespace KnightTower.EditorTools
             artwork.sprite = null;
             artwork.preserveAspect = true;
             artwork.enabled = false;
-            Stretch(artwork.rectTransform);
+            // 이름 칸과 설명 칸 사이 가운데에 고정 크기로 둔다(글자와 겹치지 않게)
+            RectTransform artworkRect = artwork.rectTransform;
+            artworkRect.anchorMin = new Vector2(0.5f, 1f);
+            artworkRect.anchorMax = new Vector2(0.5f, 1f);
+            artworkRect.pivot = new Vector2(0.5f, 1f);
+            artworkRect.anchoredPosition = new Vector2(0f, -124f);
+            artworkRect.sizeDelta = new Vector2(260f, 260f);
 
             Image namePanel = CreateImage(frame.transform, "NamePanel", new Color(1f, 1f, 1f, 0.35f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
             namePanel.type = Image.Type.Sliced;
@@ -353,17 +359,22 @@ namespace KnightTower.EditorTools
             nameRect.offsetMin = new Vector2(18f, -110f);
             nameRect.offsetMax = new Vector2(-18f, -18f);
 
-            Image descriptionPanel = CreateImage(frame.transform, "DescriptionPanel", new Color(1f, 1f, 1f, 0.3f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
+            Image descriptionPanel = CreateImage(frame.transform, "DescriptionPanel", new Color(0f, 0f, 0f, 0.4f), TopLeft, TopLeft, Vector2.zero, Vector2.zero);
             descriptionPanel.type = Image.Type.Sliced;
-            Inset(descriptionPanel.rectTransform, 18f, 18f, 136f, 18f);
+            RectTransform descriptionRect = descriptionPanel.rectTransform;
+            descriptionRect.anchorMin = new Vector2(0f, 0f);
+            descriptionRect.anchorMax = new Vector2(1f, 0f);
+            descriptionRect.pivot = new Vector2(0.5f, 0f);
+            descriptionRect.offsetMin = new Vector2(18f, 18f);
+            descriptionRect.offsetMax = new Vector2(-18f, 190f);
 
             Text title = CreateText(namePanel.transform, "NameText", "Card Name", 46, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Color.white);
             Stretch(title.rectTransform);
             title.fontStyle = FontStyle.Bold;
             AddOutline(title);
 
-            Text description = CreateText(descriptionPanel.transform, "DescriptionText", "Subscribe card ability", 34, Vector2.zero, Vector2.zero, TextAnchor.UpperLeft, Color.white);
-            Inset(description.rectTransform, 20f, 20f, 22f, 20f);
+            Text description = CreateText(descriptionPanel.transform, "DescriptionText", "Subscribe card ability", 30, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Color.white);
+            Inset(description.rectTransform, 20f, 20f, 16f, 16f);
             description.horizontalOverflow = HorizontalWrapMode.Wrap;
             description.verticalOverflow = VerticalWrapMode.Truncate;
             AddOutline(description);
